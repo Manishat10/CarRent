@@ -1,6 +1,4 @@
-# gym-app
-
-
+# car-rent
 
 ## Getting started
 
@@ -15,14 +13,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://git.epam.com/epm-edai/project-runs/run-8-2/team-5/serverless/gym-app.git
+git remote add origin https://git.epam.com/epm-edai/project-runs/run-8-2/team-5/serverless/car-rent.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://git.epam.com/epm-edai/project-runs/run-8-2/team-5/serverless/gym-app/-/settings/integrations)
+- [ ] [Set up project integrations](https://git.epam.com/epm-edai/project-runs/run-8-2/team-5/serverless/car-rent/-/settings/integrations)
 
 ## Collaborate with your team
 
