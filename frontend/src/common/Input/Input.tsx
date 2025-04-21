@@ -1,5 +1,5 @@
 import React from 'react';
-//props
+
 interface InputProps {
   labelText: string;
   placeholderText?: string;
