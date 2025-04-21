@@ -1,5 +1,25 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
+
 @import "tailwindcss";
+
 input::-ms-reveal,
       input::-ms-clear {
         display: none;
       }
+
+body {
+    font-family: "Inter", sans-serif;
+    background-color: #FFFBF3;
+    padding: 0;
+    margin: 0;
+}
+
+@theme {
+    --color-red-primary: #CC1D1D;
+    --color-red-accent: #E22D0D;
+    --color-gray-light: #DCDCDD;
+    --color-gray-medium: #666666;
+    --color-gray-soft: #F0F0F0;
+    --color-beige: #FFFBF3;
+    --color-green: #149E32;
+}
