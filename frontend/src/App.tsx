@@ -1,47 +1,50 @@
-import { Button } from "./components/Button";
-import { useAlert } from "./hooks";
+import { useEffect, useState } from "react";
+import CarCard from "./components/car/Card";
+import { CarCardT } from "./types/car/car";
+import PersonalInfo from "./components/bookings/PersonalInfo";
 
 function App() {
-    const { showAlert, AlertComponent, hideAlert } = useAlert();
+    const [cars, setCars] = useState<CarCardT[]>([]);
 
-    const handleShowAlert = () => {
-        showAlert(
-            <>
-                <h2 className="text-lg font-semibold">Alert Title</h2>
-                <p>This is the alert message content.</p>
-                <Button type="button" variant="primary-m" onClick={hideAlert}>
-                    Close
-                </Button>
-                <Button type="button" variant="link" onClick={hideAlert}>
-                    Close
-                </Button>
-                <Button type="button" variant="primary-s" onClick={hideAlert}>
-                    Close
-                </Button>
-                <Button type="button" variant="secondary-m" onClick={hideAlert}>
-                    Close
-                </Button>
-                <Button type="button" variant="secondary-s" onClick={hideAlert}>
-                    Close
-                </Button>
-                <Button type="button" variant="tertiary-m" onClick={hideAlert}>
-                    Close
-                </Button>
-            </>
-        );
-    };
+    async function fetchData() {
+        const response = await fetch("http://localhost:8080/api/v1/cars/popular", {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+            },
+        });
+        const data = await response.json();
+        setCars(data.content);
+    }
+
+    useEffect(() => {
+        fetchData();
+    }, []);
 
     return (
-        <div className="p-4">
-            <h1 className="text-2xl font-bold">Welcome to the App</h1>
-            <button
-                onClick={handleShowAlert}
-                className="mt-4 px-6 py-2 bg-green-500 text-white rounded hover:bg-green-600"
-            >
-                Show Alert
-            </button>
-            {AlertComponent()}
-        </div>
+        <>
+            <div className="p-8">
+                <h1 className="text-2xl font-bold mb-4">Popular Cars</h1>
+                <div className="inline-flex mx-auto flex-wrap gap-x-3 gap-y-4 xl:gap-x-4 overflow-x-auto">
+                    {cars?.map((car) => (
+                        <CarCard
+                            key={car.carId}
+                            imageUrl={car.imageUrl}
+                            status={car.status}
+                            name={car.model}
+                            location={car.location}
+                            rating={car.carRating}
+                            pricePerDay={car.pricePerDay}
+                            onBook={() => alert(`Booking ${car.carId}`)}
+                            onViewDetails={() => console.log(`Viewing details for ${car.model}`)}
+                        />
+                    ))}
+                </div>
+            </div>
+        //     <div className="p-4">
+        //         <PersonalInfo />
+        //     </div>
+        </>
     );
 }
 

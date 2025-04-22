@@ -22,7 +22,7 @@ export default function CarCard({
     onViewDetails,
 }: CarCardProps) {
     return (
-        <div className="w-[332px] rounded-lg bg-gray-soft shadow p-4 space-y-3">
+        <div className="rounded-lg bg-gray-soft p-4 space-y-3 h-fit">
             <div className="relative">
                 <img
                     src={imageUrl}
@@ -36,8 +36,8 @@ export default function CarCard({
 
             <div className="space-y-1">
                 <div className="flex justify-between items-center">
-                    <h3 className="font-semibold text-lg">{name}</h3>
-                    <div className="flex items-center space-x-1 text-sm text-gray-700">
+                    <h3 className="font-normal text-lg">{name.length > 20 ? name.slice(0, 20) + "..." : name}</h3>
+                    <div className="flex items-center space-x-1 text-sm text-gray-medium">
                         <span>{rating}</span>
                         <span className="text-yellow-500">★</span>
                     </div>
