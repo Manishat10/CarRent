@@ -41,11 +41,8 @@ function App() {
                     ))}
                 </div>
             </div>
-        //     <div className="p-4">
-        //         <PersonalInfo />
-        //     </div>
         </>
-    );
+    )
 }
 
 export default App;
