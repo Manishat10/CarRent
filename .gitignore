@@ -1,3 +1,6 @@
+### IntelliJ IDEA ###
+.idea
+
 # Logs
 logs
 *.log
@@ -25,3 +28,4 @@ dist-ssr
 
 # git
 .git
+
