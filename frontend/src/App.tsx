@@ -1,19 +1,10 @@
-
+import MainPage from "./pages/MainPage";
 
 function App() {
-
     return (
-        <>
-            <nav>
-                <ul className="flex space-x-4">
-                    <li>Home</li>
-                    <li>About</li>
-                    <li>Contact</li>
-                </ul>
-            </nav>
+        <MainPage role="Client" />
+    )
 
-        </>
-    );
 }
 
 export default App;
