@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 
 interface InputProps {
   labelText: string;
@@ -8,13 +8,15 @@ interface InputProps {
   value: string | number;
   inputId: string;
   className?: string;
+  onFocus?:(e: React.FocusEvent<HTMLInputElement>) => void;
   name?: string;
   min?: number;
   minLength?: number;
   pattern?: string;
   required?: boolean;
-  supportiveText?: string;
+  supportiveText?: string | ReactNode;
   icon?: React.ReactNode; 
+  errors?:string
 }
 
 const Input: React.FC<InputProps> = ({
@@ -25,6 +27,7 @@ const Input: React.FC<InputProps> = ({
   value,
   inputId,
   className = '',
+  onFocus,
   name,
   min,
   minLength,
@@ -32,10 +35,11 @@ const Input: React.FC<InputProps> = ({
   required,
   supportiveText,
   icon,
+  errors,
 }) => {
   return (
     <div className={`grid gap-1 ${className}`}>
-      <label htmlFor={inputId} className={`font-inter text-gray-600 text-sm ${className}`}>
+      <label htmlFor={inputId} className={`font-inter text-gray-600 text-xs ${className}`}>
         {labelText}
       </label>
       <div className="relative">
@@ -46,12 +50,15 @@ const Input: React.FC<InputProps> = ({
           value={value}
           id={inputId}
           name={name}
+          onFocus={(e) => onFocus?.(e)}
           min={min}
           minLength={minLength}
           pattern={pattern}
           required={required}
-          className={`border border-gray-300 rounded-lg pl-3 pr-10 py-2 text-sm placeholder-gray-400 focus:outline-none focus:ring focus:ring-blue-300 w-full`}
-        />
+          className={`border gap-1 ${
+            errors ? 'border-red-500': 'border-gray-300'
+          } focus:outline-none focus:border-black rounded-lg pl-3 pr-10 py-2 text-sm placeholder-gray-600 focus:ring w-full`}
+         />
 
         {icon && (
           <div className={`absolute inset-y-0 right-3 flex items-center pointer-events-auto text-gray-600 ${className}`}>
@@ -59,9 +66,14 @@ const Input: React.FC<InputProps> = ({
           </div>
         )}
       </div>
-      {supportiveText && (
-        <span className={`text-gray-600 text-sm ${className}`}>{supportiveText}</span>
-      )}
+      {/* {supportiveText && (
+        <span className={`text-gray-600 text-xs ${className}`}>{supportiveText}</span>
+      // )} */}
+      {/* Always reserve space for supportive text to prevent layout shift */}
+<span className={`text-xs min-h-[1.25rem] ${errors ? 'text-red-500' : 'text-gray-600'} ${className}`}>
+  {errors ?? supportiveText ?? ' '}
+</span>
+
     </div>
   );
 };

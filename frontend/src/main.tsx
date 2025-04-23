@@ -5,10 +5,12 @@ import App from "./App.tsx";
 import Login from "./pages/Login/Login.tsx";
 
 createRoot(document.getElementById("root")!).render(
-    <BrowserRouter>
+    <Provider store={store}>
+       <BrowserRouter>
         <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/" element={<App />} />
         </Routes>
-    </BrowserRouter>,
+    </BrowserRouter>
+    </Provider>
 );
