@@ -1,9 +1,16 @@
 import { useState } from 'react'
 import image from '../../assets/side-picture.png'
-import Input from '../input/Input'
-import { Button } from '../Button'
+import Input from '../../Component/input/Input'
+import { Button } from '../../Component/Button'
 import Alert from '../../hooks/Alertfile'
-import data from './user.json'
+import data from '../../assets/user.json'
+import { IoMdEye } from 'react-icons/io'
+import { IoMdEyeOff } from 'react-icons/io'
+import { useNavigate } from 'react-router-dom'
+
+
+
+
 
 // const data = require('./user.json')
 interface User {
@@ -21,8 +28,9 @@ function Login() {
     const [error, seterror] = useState<validstionError>({});
     const [vaild, setvalid] = useState(false)
     const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string; sub?: string } | null>(null);
-
-
+    const [showPassword, setShowPassword] = useState(false);
+    const toggleShowPassword = () => setShowPassword((prev) => !prev);
+    const navigate = useNavigate();
 
     interface validstionError {
         email?: string;
@@ -47,7 +55,7 @@ function Login() {
 
         if (password === "" || password === null) {
             isvalid = false
-            validstionError.password = "Email is not correct;"
+            validstionError.password = "Please enter your details"
             errorMessages.push(validstionError.password);
         }
         else if (password.length < 8) {
@@ -57,12 +65,12 @@ function Login() {
         }
         else if (!/\d/.test(password)) {
             isvalid = false
-            validstionError.password = "password requied altest one number "
+            validstionError.password = "Password requied altest one number "
             errorMessages.push(validstionError.password);
         }
         else if ((!/[A-Z]/.test(password))) {
             isvalid = false
-            validstionError.password = "password requied altest one capital letter "
+            validstionError.password = "Password requied altest one capital letter "
             errorMessages.push(validstionError.password);
         }
         seterror(validstionError)
@@ -85,17 +93,13 @@ function Login() {
 
             if (unserfound) {
                 console.log("user exist")
-                setAlert({
-                    message: 'Congratulations!',
-                    sub: 'You have successfully created your account! ',
-                    type: 'success'
-                })
+                navigate("/");
             }
             else {
                 console.log("user does not exist")
                 setAlert({
                     message: 'Failed',
-                    sub: 'user not exit ',
+                    sub: 'User not found  ',
                     type: 'error'
                 })
             }
@@ -106,29 +110,32 @@ function Login() {
 
     return (
         <div className='flex'>
-            <div className="side-picture h-screen w-1/2 ">
-                <img src={image} alt="" className='w-screen' />
+            <div className="side-picture    md:w-1/2 ">
+                <img src={image} alt="" className='md:block  object-cover hidden h-screen w-full' />
 
             </div>
-            <div className=" w-1/2  items-center justify-center">
-                <div className=" fixed z-10 w-1/2">
-                    {alert && (
-                        <Alert
-                            type={alert.type}
-                            message={alert.message}
-                            subMessage={alert.sub}
-                            onClose={() => setAlert(null)}
+            <div className=" w-screen md:w-1/2  relative items-center justify-center">
 
-                        />
-                    )}
+                <div className="p-4  fixed lg:left-4/6 ">
+                    <div className="   z-30">
+                        {alert && (
+                            <Alert
+                                type={alert.type}
+                                message={alert.message}
+                                subMessage={alert.sub}
+                                onClose={() => setAlert(null)}
+                            />
+                        )}
+                    </div>
                 </div>
-                <div className=" h-screen flex flex-col items-center justify-center ">
+
+                <div className=" h-screen flex flex-col   items-center justify-center ">
 
                     <h1 className='text-6xl font-bold '>Log in </h1>
                     <span className='text-gray-400 text-xl'>Glad to see you again</span>
 
 
-                    <form onSubmit={handleSubmit} className='flex pt-10 flex-col  w-2/3 pb-5 w-1/2 '>
+                    <form onSubmit={handleSubmit} className='flex  md:p-9  lg:pl-38 lg:pr-30  md:w-full flex-col pb-5'>
 
                         <Input
                             inputId="email"
@@ -137,21 +144,35 @@ function Login() {
                             value={email}
                             onChange={(value: string) => setEmail(value)}
                             placeholderText=" Write your email"
-                            min={5}
-                            errors={error.email} // Pass email error
-                        //supportiveText="Enter a valid email address"
 
+                            errors={error.email} // Pass email error
+                            supportiveText={
+                                error.email
+                                    ? undefined
+                                    : "          "
+                            }
                         />
+                        {error.email && (
+                            <span className="error text-xs" style={{ color: "red" }}>{error.email}</span>
+                        )}
                         {/* <input type="Email" value={email} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setemail(e.target.value)} placeholder=" Write your email" className='p-2  text-gray-400 bg-white  rounded-xl  border-2 border-gray-300' /> */}
 
                         <Input
                             inputId="password"
-                            labelText="password"
-                            type="password"
+                            labelText="Password"
+                            type={showPassword ? "text" : "password"}
                             value={password}
                             onChange={(value: string) => setPassword(value)}
                             placeholderText=" Write your password"
                             min={8}
+                            errors={error.password}
+                            icon={
+                                showPassword ? (
+                                    <IoMdEyeOff onClick={toggleShowPassword} className="cursor-pointer" />
+                                ) : (
+                                    <IoMdEye onClick={toggleShowPassword} className="cursor-pointer" />
+                                )
+                            }
                             supportiveText={
                                 error.password
                                     ? undefined

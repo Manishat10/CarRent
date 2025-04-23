@@ -18,3 +18,8 @@ body {
     --color-beige: #FFFBF3;
     --color-green: #149E32;
 }
+
+input::-ms-reveal,
+input::-ms-clear {
+    display: none;
+}

@@ -36,11 +36,11 @@ const Input: React.FC<InputProps> = ({
     errors,
 }) => {
     return (
-        <div className={`grid gap-1 ${className}`}>
+        <div className={`grid m-2  gap-1 ${className}`}>
             <label htmlFor={inputId} className={`font-inter text-gray-600 text-xs ${className}`}>
                 {labelText}
             </label>
-            <div className="relative">
+            <div className="relative ">
                 <input
                     type={type}
                     placeholder={placeholderText}
@@ -53,7 +53,7 @@ const Input: React.FC<InputProps> = ({
                     pattern={pattern}
                     required={required}
                     className={`border ${errors ? 'border-red-500' : 'border-gray-300'
-                        } focus:outline-none focus:border-black rounded-lg pl-3 pr-10 py-2 text-sm placeholder-gray-600 focus:ring w-full`}
+                        } focus:outline-none focus:border-black rounded-lg pl-3 pr-10 py-2 md:h-15  md:text-lg    text-sm  placeholder-gray-600 focus:ring w-full`}
                 />
 
                 {icon && (

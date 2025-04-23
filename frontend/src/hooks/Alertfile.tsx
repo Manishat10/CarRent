@@ -31,8 +31,8 @@ const Alert: React.FC<AlertProps> = ({
       className={classNames(
         'flex items-start justify-between p-4 border rounded-md shadow-md w-full max-w-xl mx-auto mt-4 transition-all',
         {
-          'bg-green-100 border-green-400 text-green-800': type === 'success',
-          'bg-red-100 border-red-400 text-red-800': type === 'error',
+          'bg-green-100 w-20 border-green-400 text-green-800': type === 'success',
+          'bg-red-100 w-20 border-red-400 text-red-800': type === 'error',
         }
       )}
     >
