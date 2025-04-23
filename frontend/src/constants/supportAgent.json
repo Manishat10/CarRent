@@ -1,0 +1,28 @@
+{
+    "supportAgent": [
+        {
+            "id": "87865279-a73e-4f92-9b05-f33a77859136",
+            "email": "mark.patterson@example.com",
+            "name": "Mark",
+            "surname": "Patterson"
+        },
+        {
+            "id": "abf8596f-0922-4e2f-9e4a-bdb7a88bf876",
+            "email": "oliva.green@example.com",
+            "name": "Olivia",
+            "surname": "Green"
+        },
+        {
+            "id": "d32e303b-1efd-423f-a950-11f192c6d3fd",
+            "email": "simon.carter@example.com",
+            "name": "Simon",
+            "surname": "Carter"
+        },
+        {
+            "id": "645d9cdf-f239-4726-b011-184bb210b927",
+            "email": "mia.roberts@example.com",
+            "name": "Mia",
+            "surname": "Roberts"
+        }
+    ]
+}

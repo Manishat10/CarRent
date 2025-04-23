@@ -1,0 +1,38 @@
+[
+    {
+      "id": "8a4f7f1b-2f49-4a44-a786-1f998e593ef1",
+      "name": "Kajol",
+      "surname": "Patterson",
+      "email": "kajolk.patterson@example.com",
+      "password": "SecurePass123!"
+    },
+    {
+      "id": "2e6a5c4e-9810-4f0c-9410-6cf1230a6e70",
+      "name": "Arjun",
+      "surname": "Verma",
+      "email": "arjun.verma@example.com",
+      "password": "Arjun!2024"
+    },
+    {
+      "id": "d236be74-4705-4d5a-b0e7-b118e04f58c1",
+      "name": "Sara",
+      "surname": "Chen",
+      "email": "sara.chen@example.com",
+      "password": "Sara#Pass098"
+    },
+    {
+      "id": "56a0ecbb-5d93-4471-bf14-98bc9bc9e03f",
+      "name": "Leo",
+      "surname": "Martinez",
+      "email": "leo.martinez@example.com",
+      "password": "Leo2025$$"
+    },
+    {
+      "id": "13dcfd6c-09e0-4035-a63b-0e1b59be1d5e",
+      "name": "Fatima",
+      "surname": "Ali",
+      "email": "fatima.ali@example.com",
+      "password": "Fatima@321"
+    }
+  ]
+  
