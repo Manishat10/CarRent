@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 
 interface InputProps {
   labelText: string;
@@ -8,12 +8,13 @@ interface InputProps {
   value: string | number;
   inputId: string;
   className?: string;
+  onFocus?:(e: React.FocusEvent<HTMLInputElement>) => void;
   name?: string;
   min?: number;
   minLength?: number;
   pattern?: string;
   required?: boolean;
-  supportiveText?: string;
+  supportiveText?: string | ReactNode;
   icon?: React.ReactNode; 
   errors?:string
 }
@@ -26,6 +27,7 @@ const Input: React.FC<InputProps> = ({
   value,
   inputId,
   className = '',
+  onFocus,
   name,
   min,
   minLength,
@@ -48,6 +50,7 @@ const Input: React.FC<InputProps> = ({
           value={value}
           id={inputId}
           name={name}
+          onFocus={(e) => onFocus?.(e)}
           min={min}
           minLength={minLength}
           pattern={pattern}
@@ -63,9 +66,14 @@ const Input: React.FC<InputProps> = ({
           </div>
         )}
       </div>
-      {supportiveText && (
+      {/* {supportiveText && (
         <span className={`text-gray-600 text-xs ${className}`}>{supportiveText}</span>
-      )}
+      // )} */}
+      {/* Always reserve space for supportive text to prevent layout shift */}
+<span className={`text-xs min-h-[1.25rem] ${errors ? 'text-red-500' : 'text-gray-600'} ${className}`}>
+  {errors ?? supportiveText ?? ' '}
+</span>
+
     </div>
   );
 };
