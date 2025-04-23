@@ -1,46 +1,107 @@
 import { useState } from 'react'
 import image from '../../assets/side-picture.png'
-//import { useNavigate } from 'react-router-dom'
 import Input from '../input/Input'
 import { Button } from '../Button'
 import Alert from '../../hooks/Alertfile'
-//import { useAlert } from '../../hooks/usealert'
+import data from './user.json'
+
+// const data = require('./user.json')
+interface User {
+    id: number;
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+    registration_date: string;
+}
 
 function Login() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
+    const [error, seterror] = useState<validstionError>({});
+    const [vaild, setvalid] = useState(false)
     const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string; sub?: string } | null>(null);
 
 
-    // const navigation = useNavigate();
-    function checkPassword(password: string) {
-        let valid = [0, 0];
-        for (let i of password) {
-            if (/^[0-9]$/.test(i))
-                valid[0] = 1;
-            else if (/^[A-Z]$/.test(i))
-                valid[1] = 1;
-        }
-        return valid[0] && valid[1];
-    }
 
+    interface validstionError {
+        email?: string;
+        password?: string
+    }
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!checkPassword(password)) {
-            setAlert({
-                type: 'error',
-                message: 'Invalid Password!',
-                sub: 'Must include 1 uppercase letter and 1 digit.',
-            });
-            return;
+        let isvalid = true;
+        let validstionError: validstionError = {}
+        let errorMessages: string[] = [];
+        if (email === "" || email === null) {
+            isvalid = false
+            validstionError.email = "Email required;"
+            errorMessages.push(validstionError.email);
+        }
+        else if (!/\S+@\S+\.\S+/.test(email)) {
+            isvalid = false;
+            validstionError.email = "Email is not valid;"
+            errorMessages.push(validstionError.email);
         }
 
-        setAlert({
-            type: 'success',
-            message: 'Login Successful!',
-            sub: 'Welcome back 👋',
-        });
+        if (password === "" || password === null) {
+            isvalid = false
+            validstionError.password = "Email is not correct;"
+            errorMessages.push(validstionError.password);
+        }
+        else if (password.length < 8) {
+            isvalid = false
+            validstionError.password = "password lengthis less than requied"
+            errorMessages.push(validstionError.password);
+        }
+        else if (!/\d/.test(password)) {
+            isvalid = false
+            validstionError.password = "password requied altest one number "
+            errorMessages.push(validstionError.password);
+        }
+        else if ((!/[A-Z]/.test(password))) {
+            isvalid = false
+            validstionError.password = "password requied altest one capital letter "
+            errorMessages.push(validstionError.password);
+        }
+        seterror(validstionError)
+        setvalid(isvalid)
+        // if (!isvalid) {
+        //     setAlert({
+        //         type: 'error',
+        //         message: 'Validation Failed',
+        //         sub: errorMessages.join(' | '),
+
+        //     });
+        //     return;
+        // }
+
+
+        if (isvalid) {
+            const unserfound = (data.registrations as User[]).find(
+                (user) => user.email === email && user.password === password
+            );
+
+            if (unserfound) {
+                console.log("user exist")
+                setAlert({
+                    message: 'Congratulations!',
+                    sub: 'You have successfully created your account! ',
+                    type: 'success'
+                })
+            }
+            else {
+                console.log("user does not exist")
+                setAlert({
+                    message: 'Failed',
+                    sub: 'user not exit ',
+                    type: 'error'
+                })
+            }
+        }
+
+
     };
 
     return (
@@ -50,14 +111,17 @@ function Login() {
 
             </div>
             <div className=" w-1/2  items-center justify-center">
-                {alert && (
-                    <Alert
-                        type={alert.type}
-                        message={alert.message}
-                        subMessage={alert.sub}
-                        onClose={() => setAlert(null)}
-                    />
-                )}
+                <div className=" fixed z-10 w-1/2">
+                    {alert && (
+                        <Alert
+                            type={alert.type}
+                            message={alert.message}
+                            subMessage={alert.sub}
+                            onClose={() => setAlert(null)}
+
+                        />
+                    )}
+                </div>
                 <div className=" h-screen flex flex-col items-center justify-center ">
 
                     <h1 className='text-6xl font-bold '>Log in </h1>
@@ -74,6 +138,8 @@ function Login() {
                             onChange={(value: string) => setEmail(value)}
                             placeholderText=" Write your email"
                             min={5}
+                            errors={error.email} // Pass email error
+                        //supportiveText="Enter a valid email address"
 
                         />
                         {/* <input type="Email" value={email} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setemail(e.target.value)} placeholder=" Write your email" className='p-2  text-gray-400 bg-white  rounded-xl  border-2 border-gray-300' /> */}
@@ -86,11 +152,20 @@ function Login() {
                             onChange={(value: string) => setPassword(value)}
                             placeholderText=" Write your password"
                             min={8}
+                            supportiveText={
+                                error.password
+                                    ? undefined
+                                    : "Minimum 8 characters with at least one capital letter and one digit"
+                            }
                         />
+                        {error.password && (
+                            <span className="error text-xs" style={{ color: "red" }}>{error.password}</span>
+                        )}
+
 
                         {/* <input type="password" value={password} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} placeholder="Write your password" name="" id="password" className='p-2 text-gray-400  bg-white  rounded-xl  border-2 border-gray-300' /> */}
-                        <span className='text-gray-400 mb-6'>Minimum 8 characters with at least 1 capital letter and 1 digit</span>
-                        <Button variant='primary-m' className='p-4' >
+
+                        <Button variant='primary-m' className='p-4 mt-6' >
                             Login
                         </Button>
                     </form>
