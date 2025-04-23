@@ -46,7 +46,7 @@ const Header: React.FC<HeaderProps> = ({ name, email }) => {
 
   return (
     <div>
-      <nav className="flex justify-between bg-[#e2dbcc]">
+      <nav className="flex justify-between bg-[#FFFBF3]">
         <div className="p-3 justify-start">
           <img src={img} alt="Logo" className="w-32 sm:w-28 xs:w-24 p-2" />
         </div>
@@ -86,6 +86,9 @@ const Header: React.FC<HeaderProps> = ({ name, email }) => {
           </div>
         </div>
       </nav>
+      <div className="bg-amber-100">
+        hello
+      </div>
     </div>
   );
 };
