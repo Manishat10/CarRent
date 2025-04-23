@@ -1,68 +1,93 @@
-import React,{useState} from "react";
-import img from '../../assets/Logo.png';
-import notification_img from '../../assets/notification.png';
-import {NavLink, Link, useNavigate} from 'react-router';
+import React, { useState, useEffect } from "react";
+import Menu from "./Menu";
+import img from "../../assets/Logo.png";
+import notification_img from "../../assets/notification.png";
+import supportAgentsData from "../../constants/supportAgent.json";
+import adminData from "../../constants/admin.json";
+import profileimg from "../../assets/photo.png";
 
-interface HeaderProps{
-    name:string;
-    role_type:string;
-    
-
+interface HeaderProps {
+  name: string;
+  email: string;
 }
-interface LanguageOption{
-    lang_code:string;
-    lang_name:string;
+interface LanguageOption {
+  lang_code: string;
+  lang_name: string;
 }
-const Header:React.FC<HeaderProps>=({
-    name,
-    role_type,
-})=>{
+const Header: React.FC<HeaderProps> = ({ name, email }) => {
+  const [roleType, setRoleType] = useState<string>("");
 
-    const [selectLanguage,setSelectLanguage]=useState<string>('EN');
+  // Admin and support agent data
+  const admins = adminData.admin || [];
+  const supportAgents = supportAgentsData.supportAgent || [];
 
-    const languages:LanguageOption[]=[
-        {lang_code:'EN', lang_name:'English'},
-        {lang_code:'ES', lang_name: 'Spanish' },
-        {lang_code:'FR', lang_name: 'French' },
-        {lang_code:'DE', lang_name: 'German' },
-        {lang_code:'ZH', lang_name: 'Chinese' },
-    ];
+  // checks the user's role based on email
+  useEffect(() => {
+    if (!email) {
+      setRoleType("Guest");
+    } else if (admins.some((admin) => admin.email === email)) {
+      setRoleType("Admin");
+    } else if (supportAgents.some((agent) => agent.email === email)) {
+      setRoleType("Support Agent");
+    } else {
+      setRoleType("Client");
+    }
+  }, [email, admins, supportAgents]);
 
-    return(
-        <div>
-            <nav className="flex justify-between bg-amber-200">
-                <div className="p-3">
-                <img src={img} alt="Logo" /*style={{ width: "55px" }} *//>
+  const [selectLanguage, setSelectLanguage] = useState<string>("EN");
 
-                </div>
-                <div className="p-3 menu">
-                    <ul className="flex justify-center gap-2">
-                        <li>Home</li>
-                        <li>Cars</li>
-                        <li>My Bookings</li>
-                        <li>Clients</li>
-                        <li>Dashboard</li>
-                        </ul>
-                </div>
-                <div className="flex justify-end gap-2 p-3">
-                    <div>Log in</div>
-                    {/* <div>
-                        <Link to='/login'>Log in</Link>
-                    </div> */}
-                    <div className="hello_user">
-                        <p>Hello, {name} ({role_type})</p>
-                    </div>
-                    <div className="notification_bell">
-                       <img src={notification_img} alt="notificatiobell" />
-                    </div>
-                    <div className="application_language">
-    
-                    </div>
-                </div>
-            </nav>
-            
+  const languages: LanguageOption[] = [
+    { lang_code: "En", lang_name: "English" },
+    { lang_code: "Es", lang_name: "Spanish" },
+    { lang_code: "Fr", lang_name: "French" },
+    { lang_code: "De", lang_name: "German" },
+    { lang_code: "Zf", lang_name: "Chinese" },
+  ];
+
+  return (
+    <div>
+      <nav className="flex justify-between bg-[#e2dbcc]">
+        <div className="p-3 justify-start">
+          <img src={img} alt="Logo" className="w-32 sm:w-28 xs:w-24 p-2" />
         </div>
-    )
+        <Menu role_type={roleType} />
+
+        <div className="hidden md:flex justify-end items-center text-sm md:text-base gap-2 p-2">
+          {roleType !== "Guest" && (
+            <div>
+              <img
+                src={profileimg}
+                alt="Profile"
+                className="w-10 h-10 bg-gray-100 rounded-full"
+              />
+            </div>
+          )}
+
+          <div className="hello_user">
+            <p>
+              Hello, {name} ({roleType})
+            </p>
+          </div>
+          <div className="notification_bell">
+            <img src={notification_img} alt="notification bell" />
+          </div>
+          <div className="application_language">
+            <select
+              className="text-sm rounded-md px-2 py-1 focus:outline-none"
+              value={selectLanguage}
+              onChange={(e) => setSelectLanguage(e.target.value)}
+            >
+              {languages.map((lang) => (
+                <option key={lang.lang_code} value={lang.lang_code}>
+                  {lang.lang_code}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </nav>
+    </div>
+  );
 };
 
 export default Header;
