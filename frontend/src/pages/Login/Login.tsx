@@ -6,7 +6,7 @@ import Alert from '../../hooks/Alertfile'
 import data from '../../assets/user.json'
 import { IoMdEye } from 'react-icons/io'
 import { IoMdEyeOff } from 'react-icons/io'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 
 
@@ -132,7 +132,7 @@ function Login() {
                 <div className=" h-screen flex flex-col   items-center justify-center ">
 
                     <h1 className='text-6xl font-bold '>Log in </h1>
-                    <span className='text-gray-400 text-xl'>Glad to see you again</span>
+                    <span className='text-gray-400 text-xl pt-2'>Glad to see you again</span>
 
 
                     <form onSubmit={handleSubmit} className='flex  md:p-9  lg:pl-38 lg:pr-30  md:w-full flex-col pb-5'>
@@ -191,7 +191,12 @@ function Login() {
                         </Button>
                     </form>
                     <span className='flex '><h2 className='text-gray-400'>New here? </h2>
-                        <a href="# " className='text-black-400 ml-2'>Create an account</a></span>
+                        <Link to="/registration" className='text-black-600 ml-2'>
+                            <strong> Create an account</strong>
+                        </Link>
+
+                    </span>
+
 
                 </div>
             </div>
