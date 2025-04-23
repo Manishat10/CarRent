@@ -3,8 +3,13 @@ import { CarCardT } from "../types/car/car";
 import CarCard from "../components/car/Card";
 import { Button } from "../components/Button";
 import { useNavigate } from "react-router";
-
-const MainPage = () => {
+import AboutUs from "../components/About";
+import FAQComponent from "../components/FAQs";
+import Footer from "../components/Footer";
+interface MainPageProps{
+    role:string;
+}
+const MainPage = ({role}:MainPageProps) => {
     const [cars, setCars] = useState<CarCardT[]>([]);
     const navigate = useNavigate();
 
@@ -24,7 +29,8 @@ const MainPage = () => {
     }, []);
 
     return (
-        <>
+        
+        <div className=" m-8 bg-[#FFFBF3] p-3 space-y-12">
             {/* header */}
             <div className="p-8 flex flex-col gap-4">
                 <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
@@ -50,8 +56,16 @@ const MainPage = () => {
                     View all cars
                 </Button>
             </div>
-            {/* footer */}
-        </>
+            
+            {/*About us */}
+            <AboutUs/>
+            {/*FAQ component */}
+            <FAQComponent/>
+            {/*Footer component */}
+            <Footer role={role}/>
+        </div>
+        
+        
     );
 };
 
