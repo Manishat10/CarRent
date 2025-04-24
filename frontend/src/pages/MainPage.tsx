@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
 import Footer from "../components/Footer";
+import Header from "../common/Header/Header";
 import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
 interface MainPageProps{
     role:string;
@@ -38,9 +39,11 @@ const MainPage = ({ role }: MainPageProps) => {
     const username=localStorage.getItem('name')
     const useremail=localStorage.getItem('email')
     return (
-        
+        <>
+        <Header name={username} email={useremail}/>
         <div className=" m-8 bg-[#FFFBF3] p-3 space-y-12">
             {/* header */}
+            
             <div className="p-8 sm:p-1 flex flex-col gap-4">
                 <FilteringComponent setFilterRequest={setFilterRequest} />
                 <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
@@ -75,6 +78,7 @@ const MainPage = ({ role }: MainPageProps) => {
             {/*Footer component */}
             <Footer role={role} />
         </div>
+        </>
         
         
     );
