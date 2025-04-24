@@ -8,9 +8,7 @@ import { Link } from "react-router-dom";
 import { VscBell, VscThreeBars, VscClose } from "react-icons/vsc";
 import {HeaderProps} from "../../types/Header/header";
 import { LanguageOption } from "../../types/Header/header";
-
-
-type UserRole = "Visitor" | "Admin" | "Support" | "Client";
+import { UserRole } from "../../types/Header/header";
 
 const Header: React.FC<HeaderProps> = ({ name, email }) => {
   // Admin and support agent data
