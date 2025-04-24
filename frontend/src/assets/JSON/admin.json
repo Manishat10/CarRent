@@ -1,0 +1,20 @@
+[
+    {
+      "name": "Alex",
+      "surname": "Wilson",
+      "email": "alex.wilson@example.com",
+      "password": "$2a$10$92IXUNpkjO0rOQ5by2.uheWG/igi"  
+    },
+    {
+      "name": "Priya",
+      "surname": "Patel",
+      "email": "priya.patel@example.com",
+      "password": "$2a$10$92IXUNpkjO0rOQ5byM/at2.uheWG/igi" 
+    }, 
+    {
+      "name": "James",
+      "surname": "Garcia",
+      "email": "james.garcia@example.com",
+      "password": "$2a$12.uheWG/igi" 
+    }
+  ]

@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Sarah",
+    "surname": "Johnson",
+    "email": "sarah.johnson@support.com",
+    "password": "$2a2.uheWG/igi"  
+  },
+  {
+    "name": "Michael",
+    "surname": "Chen",
+    "email": "michael.chen@support.com",
+    "password": "$2aG/igi"  
+  },
+  {
+    "name": "Emma",
+    "surname": "Rodriguez",
+    "email": "emma.rodriguez@support.com",
+    "password": "$2a$10$9eWG/igi"
+  }
+]

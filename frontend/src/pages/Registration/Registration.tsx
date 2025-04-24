@@ -12,7 +12,6 @@ interface FormData {
   email: string;
   password: string;
   confirmpassword: string;
-  Role: string;
 }
 
 interface Errors {
@@ -29,7 +28,6 @@ const Registration: React.FC = () => {
     email: "",
     password: "",
     confirmpassword: "",
-    Role: "Visitor",
   });
 
   const [errors, setErrors] = useState<Errors>({
