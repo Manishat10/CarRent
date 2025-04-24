@@ -12,13 +12,12 @@ import { Link, useNavigate } from 'react-router-dom'
 
 
 
-// const data = require('./user.json')
 interface User {
 
     id: string;
     name: string;
     email: string;
-
+    Role: string;
     password: string;
 
 }
@@ -38,6 +37,12 @@ function Login() {
         email?: string;
         password?: string
     }
+
+    //added get user type->by feature/EPMEDAI-16580
+
+
+    //
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -77,56 +82,62 @@ function Login() {
         }
         seterror(validstionError)
         setvalid(isvalid)
-        // if (!isvalid) {
-        //     setAlert({
-        //         type: 'error',
-        //         message: 'Validation Failed',
-        //         sub: errorMessages.join(' | '),
-
-        //     });
-        //     return;
-        // }
-
-
-
-
-
 
 
 
         if (isvalid) {
             const unserfound = (data.registrations as User[]).find(
                 (user) => user.email === email && user.password === password
+
             );
 
             if (unserfound) {
                 console.log("user exist")
-                navigate("/");
+                console.log(unserfound)
+                if (unserfound.Role === "Visitor") {
+                    console.log("Visitor")
+                    navigate("/")
+
+                } else if (unserfound.Role === "Admin") {
+
+                    console.log("Admin")
+                    navigate("/admin")
+                } else if (unserfound.Role === "Support") {
+                    console.log("Support")
+                    navigate("/support")
 
 
-            }
-            else {
-                console.log("user does not exist")
-                setAlert({
-                    message: 'Failed',
-                    sub: 'User not found  ',
-                    type: 'error'
-                })
+                } else {
+                    console.log("Client")
+                    return "Client";
+                }
             }
         }
 
 
-    };
+
+        else {
+            console.log("user does not exist")
+            setAlert({
+                message: 'Failed',
+                sub: 'User not found  ',
+                type: 'error'
+            })
+        }
+    }
+
+
+
 
     return (
-        <div className='flex'>
-            <div className="side-picture    md:w-1/2 ">
+        <div className=''>
+            {/* <div className="side-picture    md:w-1/2 ">
                 <img src={image} alt="" className='md:block  object-cover hidden h-screen w-full' />
 
-            </div>
-            <div className=" w-screen md:w-1/2  relative items-center justify-center">
+            </div> */}
+            <div className=" w-full md:w-1/2  fixed items-center justify-center">
 
-                <div className="p-4  fixed lg:left-4/6 ">
+                <div className=" sm:p-4 md:w-2/3 pl-6 ">
                     <div className="   z-30">
                         {alert && (
                             <Alert

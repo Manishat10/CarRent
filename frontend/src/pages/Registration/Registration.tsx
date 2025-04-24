@@ -12,6 +12,7 @@ interface FormData {
   email: string;
   password: string;
   confirmpassword: string;
+  Role: string;
 }
 
 interface Errors {
@@ -28,6 +29,7 @@ const Registration: React.FC = () => {
     email: "",
     password: "",
     confirmpassword: "",
+    Role: "Visitor",
   });
 
   const [errors, setErrors] = useState<Errors>({
@@ -158,6 +160,7 @@ const Registration: React.FC = () => {
         surname: formData.surname,
         email: formData.email,
         password: formData.password,
+        Role: formData.Role,
       };
       console.log(newUser)
       // localStorage.setItem("user", JSON.stringify(newUser));
@@ -181,12 +184,13 @@ const Registration: React.FC = () => {
   // console.log('Stored registration data:', registrationData);
   return (
     <div className="flex flex-col md:flex-row bg-[#FFFBF3] registration-page">
-      <div className="w-full md:w-1/2 h-[30vh] md:h-auto overflow-hidden">
+      {/* <div className="w-full md:w-1/2 h-[30vh] md:h-auto overflow-hidden">
         <img src={img} alt="img" className="w-full h-full object-cover" />
-      </div>
-      <div className="w-full md:w-1/2 justify-center registration-form-section">
-        <div className=" pt-10 md:pt-20">
-          <div className="text-center registration-header text-3xl md:text-4xl lg:text-[56px] font-semibold">
+      </div> */}
+      <div className=" w-full items-center justify-center">
+
+        <div className=" sm:p-4 md:w-2/3 pl-6 ">
+          <div className="text-center items-center justify-center registration-header text-2xl md:text-3xl  font-semibold">
             <h1>Create an account</h1>
           </div>
           <div>
@@ -198,7 +202,7 @@ const Registration: React.FC = () => {
         <div>
           <form
             onSubmit={handleSubmit}
-            className="registration-form pt-5 pl-5 pr-5 gap-1 md:pt-10 md:pl-28 md:pr-28 md:gap-2"
+            className="registration-form  gap-1  p-15"
           >
             <div className="uuser-name flex flex-col lg:flex-row lg:justify-between gap-3 md:gap-4">
               <div>
