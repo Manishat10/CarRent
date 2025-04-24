@@ -1,15 +1,7 @@
 import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
-
-interface MenuItem {
-  label: string;
-  link: string;
-  
-}
-
-interface MenuProps {
-  role_type: string;
-}
+import { MenuItem } from "../../../types/Header/menu";
+import { MenuProps } from "../../../types/Header/menu";
 
 const Menu: React.FC<MenuProps> = ({ role_type }) => {
   const location = useLocation();

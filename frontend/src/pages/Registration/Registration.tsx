@@ -4,7 +4,7 @@ import { Button } from "../../components/Button.tsx";
 import img from "../../assets/car_reg.png";
 import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import userData from '../../assets/user.json';
+import userData from '../../assets/JSON/user.json';
 
 interface FormData {
   name: string;

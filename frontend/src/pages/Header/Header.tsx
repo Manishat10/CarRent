@@ -2,20 +2,13 @@ import React, { useState } from "react";
 import Menu from "./utils/Menu";
 import img from "../../assets/Logo.png";
 import profileimg from "../../assets/photo.png";
-import supportAgentsData from "../../constants/supportAgent.json";
-import adminData from "../../constants/admin.json";
+import supportAgentsData from "../../assets/JSON/supportAgent.json"
+import adminData from "../../assets/JSON/admin.json";
 import { Link } from "react-router-dom";
 import { VscBell, VscThreeBars, VscClose } from "react-icons/vsc";
+import {HeaderProps} from "../../types/Header/header";
+import { LanguageOption } from "../../types/Header/header";
 
-interface HeaderProps {
-  name: string | null;
-  email: string | null;
-}
-
-interface LanguageOption {
-  lang_code: string;
-  lang_name: string;
-}
 
 type UserRole = "Visitor" | "Admin" | "Support" | "Client";
 
