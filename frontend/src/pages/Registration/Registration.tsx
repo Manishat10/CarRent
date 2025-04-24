@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import Input from "../../common/Input/Input.tsx";
-import { Button } from "../Button.tsx";
+import { Button } from "../../components/Button.tsx";
 import img from "../../assets/car_reg.png";
 import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import userData from './users.json';
+import userData from '../../assets/JSON/user.json';
 
 interface FormData {
   name: string;
@@ -12,6 +12,14 @@ interface FormData {
   email: string;
   password: string;
   confirmpassword: string;
+}
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  registration_date: string;
 }
 interface Errors {
   name: string;
@@ -55,7 +63,7 @@ const Registration: React.FC = () => {
       [fieldName]: "",
     });
   };
-  const users = userData.users || [];
+  const users = userData.registrations as User[] || [];
   const validateForm = (): boolean => {
     const regex = /^[A-Za-z]+$/;
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -127,7 +135,7 @@ const Registration: React.FC = () => {
 
     return Object.values(newErrors).every((value) => value === "");
   };
-  
+
   const handleFocus = (fieldName: keyof FormData) => () => {
     setErrors((prevErrors) => ({
       ...prevErrors,
@@ -135,14 +143,14 @@ const Registration: React.FC = () => {
     }));
   };
 
-  const navigate=useNavigate();
+  const navigate = useNavigate();
   // const dispatch = useDispatch();
   // const registrationData = useSelector((state: RootState) => state.registration.user);
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     // dispatch(storeRegistrationData(formData));
-    
+
     if (validateForm()) {
 
       // const emailExists = await checkEmailExists(formData.email);
@@ -154,16 +162,25 @@ const Registration: React.FC = () => {
         email: formData.email,
         password: formData.password,
       };
+      
+      //updated Add
+
+      localStorage.setItem("name",formData.name);
+      localStorage.setItem("surname",formData.surname);
+      localStorage.setItem("email", formData.email);
+      localStorage.setItem("password", formData.password);
+
+      
       localStorage.setItem("user", JSON.stringify(newUser));
       localStorage.setItem("accountCreated", "true"); // Set toast trigger
-      navigate('login');
+      navigate('/login');
     }
   };
   // console.log('Stored registration data:', registrationData);
   return (
     <div className="flex flex-col md:flex-row bg-[#FFFBF3] registration-page">
       <div className="w-full md:w-1/2 h-[30vh] md:h-auto overflow-hidden">
-        <img src={img} alt="img" className="w-full h-full object-cover"/>
+        <img src={img} alt="img" className="w-full h-full object-cover" />
       </div>
       <div className="w-full md:w-1/2 justify-center registration-form-section">
         <div className=" pt-10 md:pt-20">
@@ -327,7 +344,7 @@ const Registration: React.FC = () => {
               )} */}
             </div>
             <div className="btn-section flex justify-between md:pt-8 md:pb-8 gap-1 pt-4 pb-4">
-              <Button variant={"secondary-m"} className="w-[216px]" onClick={() => navigate("/mainpage")}>
+              <Button variant={"secondary-m"} className="w-[216px]" onClick={() => navigate("/")}>
                 Cancel
               </Button>
               <Button variant={"primary-m"} className="w-[216px]" type="submit">

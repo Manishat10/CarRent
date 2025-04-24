@@ -1,0 +1,57 @@
+{
+  "AboutUs":{
+    "years": {
+      "title": "years",
+      "number": "15",
+      "description": "in car rentals highlights a steadfast commitment to excellence, marked by a track record of trust and satisfaction among thousands of clients worldwide."
+    },
+    "locations": {
+      "title": "locations",
+      "number": "6",
+      "description": "we make car rentals accessible and convenient for customers no matter where their travels take them, ensuring quality service and easy access."
+    },
+    "carBrands": {
+      "title": "car brands",
+      "number": "25",
+      "description": "we cater to every kind of traveler, from business professionals to families and adventure seekers, ensuring the perfect vehicle is always available."
+    },
+    "cars": {
+      "title": "cars",
+      "number": "100+",
+      "description": "we cater to every kind of traveler, from business professionals to families and adventure seekers, ensuring the perfect vehicle is always available."
+    }
+  },
+  "FAQs":
+    [
+      {
+        "question": "What documents do I need to rent a car?",
+        "answer": "To rent car, you will need a valid driver's license, a credit card in your name, and a government-issued photo ID (such as a passport or national ID). International renters may also need to present an International Driving Permit (IDP) in addition to their home country driver’s license."
+      },
+      {
+        "question": "Is there an age requirement to rent a car?",
+        "answer": "Most car rental companies require drivers to be at least 21 years old, and drivers under 25 may be subject to young driver surcharges. Requirements vary by location and rental company."
+      },
+      {
+        "question": "What documents do I need to rent a car?",
+        "answer": "To rent a car, you will need a valid driver's license, a credit card in your name, and a government-issued photo ID (such as a passport or national ID). International renters may also need to present an International Driving Permit (IDP) in addition to their home country driver’s license."
+      },
+      {
+        "question": "Can I add an additional driver to my rental?",
+        "answer": "Yes, most rental companies allow you to add additional drivers, although there may be an extra fee. The additional driver must meet the same age and license requirements as the primary renter."
+      },
+      {
+        "question": "What should I do if the rental car breaks down or I get into an accident?",
+        "answer": "Contact the rental company immediately for assistance. Most companies offer 24/7 roadside assistance and will guide you through the next steps, including vehicle replacement or accident reporting."
+      },
+      {
+        "question": "Can I add an additional driver to my rental?",
+        "answer": "Yes, most rental companies allow you to add additional drivers, although there may be an extra fee.The additional driver must meet the same age and license requirements as the primary renter."
+      },
+      {
+        "question": "Is there a mileage limit on my rental?",
+        "answer": "Mileage policies vary by rental company and rate plan. Some rentals offer unlimited mileage, while others may have daily mileage caps with extra charges for exceeding them."
+      }
+    ]
+  
+  }
+  

@@ -1,0 +1,20 @@
+{
+    "registrations": [
+        {
+            "id": 1,
+            "name": "Amit Sharma",
+            "email": "amit.sharma@example.com",
+            "phone": "+919876543210",
+            "password": "Sakshi12345",
+            "registration_date": "2025-04-22T10:30:00Z"
+        },
+        {
+            "id": 2,
+            "name": "Sneha Reddy",
+            "email": "sneha.reddy@example.com",
+            "phone": "+919812345678",
+            "password": "Sakshi12345",
+            "registration_date": "2025-04-22T10:45:00Z"
+        }
+    ]
+}
