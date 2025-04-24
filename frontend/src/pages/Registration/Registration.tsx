@@ -1,26 +1,17 @@
 import React, { useState } from "react";
-import Input from "../../components/Input.tsx";
+import Input from "../../common/Input/Input.tsx";
 import { Button } from "../../components/Button.tsx";
 import img from "../../assets/car_reg.png";
 import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import userData from '../../db.json';
+import userData from "../../assets/JSON/user.json";
+import {
+  FormData,
+  Errors,
+  User,
+} from "../../types/Registration/registration.ts";
 import axios from "axios";
-interface FormData {
-  name: string;
-  surname: string;
-  email: string;
-  password: string;
-  confirmpassword: string;
-}
 
-interface Errors {
-  name: string;
-  surname: string;
-  email: string;
-  password: string;
-  confirmpassword: string;
-}
 const Registration: React.FC = () => {
   const [formData, setFormData] = useState<FormData>({
     name: "",
@@ -46,7 +37,6 @@ const Registration: React.FC = () => {
     setShowConfirmPassword((prev) => !prev);
 
   const handleChange = (fieldName: keyof FormData) => (value: string) => {
-
     setFormData({
       ...formData,
       [fieldName]: value,
@@ -57,7 +47,7 @@ const Registration: React.FC = () => {
       [fieldName]: "",
     });
   };
-  const users = userData.registrations || [];
+  const users = (userData.registrations as User[]) || [];
   const validateForm = (): boolean => {
     const regex = /^[A-Za-z]+$/;
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -85,7 +75,7 @@ const Registration: React.FC = () => {
       newErrors.email = "The email is invalid";
     } else if (
       users.some(
-        (users) => users.email.toLowerCase() === formData.email.toLowerCase()
+        (user) => user.email.toLowerCase() === formData.email.toLowerCase()
       )
     ) {
       newErrors.email = "This email is already registered.";
@@ -137,52 +127,49 @@ const Registration: React.FC = () => {
   const navigate = useNavigate();
   // const dispatch = useDispatch();
   // const registrationData = useSelector((state: RootState) => state.registration.user);
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-
-
 
     // dispatch(storeRegistrationData(formData));
 
     if (validateForm()) {
-    
       const newUser = {
         name: formData.name,
         surname: formData.surname,
         email: formData.email,
         password: formData.password,
-        Role: formData.Role,
       };
-      console.log(newUser)
-      // localStorage.setItem("user", JSON.stringify(newUser));
-      // localStorage.setItem("accountCreated", "true"); // Set toast trigger
-      axios.post('http://localhost:8000/registrations', newUser)
+
+      //updated Add
+
+      localStorage.setItem("name", formData.name);
+      localStorage.setItem("email", formData.email);
+      localStorage.setItem("accountCreated", "true"); // Set toast trigger
+
+      axios
+        .post("http://localhost:8000/registrations", newUser)
         .then((response) => {
           console.log("User registered successfully:", response.data);
-          navigate("/login"); // <-- this line is commented out in your code
+          navigate("/login");
         })
         .catch((error) => {
-          console.error("Registration failed:", error.response || error.message);
+          console.error(
+            "Registration failed:",
+            error.response || error.message
+          );
           alert("Registration failed. Please check the console.");
         });
-
-
-
-      // navigate("/login");
-
     }
   };
   // console.log('Stored registration data:', registrationData);
   return (
-    <div className="flex flex-col md:flex-row bg-[#FFFBF3] registration-page">
-      {/* <div className="w-full md:w-1/2 h-[30vh] md:h-auto overflow-hidden">
+    <div className="flex flex-col  h-[100vh] md:flex-row bg-[#FFFBF3] registration-page">
+      <div className="w-full hidden md:block md:w-1/2 md:h-auto overflow-hidden">
         <img src={img} alt="img" className="w-full h-full object-cover" />
-      </div> */}
-      <div className=" w-full items-center justify-center">
-
-        <div className=" sm:p-4 md:w-2/3 pl-6 ">
-          <div className="text-center items-center justify-center registration-header text-2xl md:text-3xl  font-semibold">
+      </div>
+      <div className="w-full md:w-1/2 justify-center md:justify-center md:items-center registration-form-section">
+        <div className=" pt-18 md:pt-8">
+          <div className="text-center registration-header text-3xl md:text-3xl lg:text-[56px] font-semibold">
             <h1>Create an account</h1>
           </div>
           <div>
@@ -194,7 +181,7 @@ const Registration: React.FC = () => {
         <div>
           <form
             onSubmit={handleSubmit}
-            className="registration-form  gap-1  p-15"
+            className="registration-form pt-6 pl-10 pr-10 gap-1  lg:pt-6 lg:pr-24 lg:pl-24"
           >
             <div className="gap-4 flex flex-col md:flex-row  md:gap-6 lg:gap-8">
               <div className="flex-1">

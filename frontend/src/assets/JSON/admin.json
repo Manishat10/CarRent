@@ -1,20 +1,17 @@
-[
-    {
-      "name": "Alex",
-      "surname": "Wilson",
-      "email": "alex.wilson@example.com",
-      "password": "$2a$10$92IXUNpkjO0rOQ5by2.uheWG/igi"  
-    },
-    {
-      "name": "Priya",
-      "surname": "Patel",
-      "email": "priya.patel@example.com",
-      "password": "$2a$10$92IXUNpkjO0rOQ5byM/at2.uheWG/igi" 
-    }, 
-    {
-      "name": "James",
-      "surname": "Garcia",
-      "email": "james.garcia@example.com",
-      "password": "$2a$12.uheWG/igi" 
-    }
-  ]
+{
+    "admin":[
+        {
+            "id": "9f4d5d8e-2d45-4c02-a2df-4b7b9d8e1af0",
+            "email": "john.dawson@example.com",
+            "name": "John",
+            "surname": "Dawson"
+        },
+        {
+            "id": "c5f79115-6ae5-4f61-9333-9864ff1a0af4",
+            "email": "emma.collins@example.com",
+            "name": "Emma",
+            "surname": "Collins"
+        }
+      ]
+      
+}

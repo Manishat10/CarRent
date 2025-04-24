@@ -6,7 +6,7 @@ import { useNavigate } from "react-router";
 import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
 import Footer from "../components/Footer";
-import Header from "./Header/Header";
+import Header from "../common/Header/Header";
 interface MainPageProps{
     role:string;
 }
