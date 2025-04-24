@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 
-const MainLayout = () => {
+const Main_layout = () => {
     return (
         <div className="p-4">
             <header className="mb-4">
@@ -13,4 +13,4 @@ const MainLayout = () => {
     );
 };
 
-export default MainLayout;
+export default Main_layout;
