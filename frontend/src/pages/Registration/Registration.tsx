@@ -350,7 +350,7 @@ const Registration: React.FC = () => {
               )} */}
             </div>
             <div className="btn-section flex justify-between md:pt-8 md:pb-8 gap-1 pt-4 pb-4">
-              <Button variant={"secondary-m"} className="w-[216px]" onClick={() => navigate("/mainpage")}>
+              <Button variant={"secondary-m"} className="w-[216px]" onClick={() => navigate("/")}>
                 Cancel
               </Button>
               <Button variant={"primary-m"} className="w-[216px]" type="submit">
