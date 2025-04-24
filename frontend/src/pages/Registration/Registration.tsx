@@ -47,7 +47,7 @@ const Registration: React.FC = () => {
       [fieldName]: "",
     });
   };
-  const users = (userData.registrations as User[]) || [];
+  const users = userData.registrations || [];
   const validateForm = (): boolean => {
     const regex = /^[A-Za-z]+$/;
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -123,11 +123,11 @@ const Registration: React.FC = () => {
       [fieldName]: "", // Reset the error when input is focused
     }));
   };
-
+  
   const navigate = useNavigate();
   // const dispatch = useDispatch();
   // const registrationData = useSelector((state: RootState) => state.registration.user);
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     // dispatch(storeRegistrationData(formData));
@@ -147,7 +147,7 @@ const Registration: React.FC = () => {
       localStorage.setItem("accountCreated", "true"); // Set toast trigger
 
       axios
-        .post("http://localhost:8000/registrations", newUser)
+        .post("http://localhost:8000/registration", newUser)
         .then((response) => {
           console.log("User registered successfully:", response.data);
           navigate("/login");
