@@ -102,7 +102,7 @@ const Menu: React.FC<MenuProps> = ({ role_type }) => {
     case "Admin":
       menuItems = [{ label: "Dashboard", link: "/" }];
       break;
-    case "Support Agent":
+    case "Support":
       menuItems = [
         { label: "Bookings", link: "/" },
         { label: "Cars", link: "/cars" },
