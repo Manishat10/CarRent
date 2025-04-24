@@ -8,14 +8,27 @@ import store from "./store/index.ts";
 
 
 import Registration from "./pages/Registration/Registration.tsx";
+import Support from "./pages/dummy pages/Support.tsx";
+import Admin from "./pages/dummy pages/Admin.tsx";
+import AuthLayout from "./components/login_layout.tsx";
+import Main_layout from "./Main_laout.tsx";
 
 createRoot(document.getElementById("root")!).render(
     <Provider store={store}>
         <BrowserRouter>
+
+
             <Routes>
-                <Route path="/login" element={<Login />} />
-                <Route path="/registration" element={<Registration />} />
-                <Route path="/" element={<App />} />
+                <Route element={<AuthLayout />}>
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/registration" element={<Registration />} />
+                </Route>
+
+                <Route element={<Main_layout />}>
+                    <Route path="/" element={<App />} />
+                    <Route path="/support" element={<Support />} />
+                    <Route path="/admin" element={<Admin />} />
+                </Route>
             </Routes>
         </BrowserRouter>
     </Provider>
