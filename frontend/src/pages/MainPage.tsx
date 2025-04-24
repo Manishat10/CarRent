@@ -6,16 +6,21 @@ import { useNavigate } from "react-router";
 import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
 import Footer from "../components/Footer";
-import Header from "../common/Header/Header";
+import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
 interface MainPageProps{
     role:string;
 }
-const MainPage = ({role}:MainPageProps) => {
+
+const MainPage = ({ role }: MainPageProps) => {
     const [cars, setCars] = useState<CarCardT[]>([]);
+    const [filterRequest, setFilterRequest] = useState<FilterRequest>({})
+    useEffect(() => {
+        console.log(filterRequest)
+    })
     const navigate = useNavigate();
 
     async function fetchData() {
-        const response = await fetch("http://localhost:8080/api/v1/cars/popular", {
+        const response = await fetch("https://hackend.in/api/v1/cars/popular", {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
@@ -33,13 +38,14 @@ const MainPage = ({role}:MainPageProps) => {
     const username=localStorage.getItem('name')
     const useremail=localStorage.getItem('email')
     return (
-        <>
-        <Header name={username} email={useremail}/>
+        
         <div className=" m-8 bg-[#FFFBF3] p-3 space-y-12">
             {/* header */}
-            <div className="p-8 flex flex-col gap-4">
+            <div className="p-8 sm:p-1 flex flex-col gap-4">
+                <FilteringComponent setFilterRequest={setFilterRequest} />
                 <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
-                <div className="grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-3 md:grid-cols-12 md:gap-x-3 xl:grid-cols-12 xl:gap-x-4">
+
+                {/* <div className="grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-3 md:grid-cols-12 md:gap-x-3 xl:grid-cols-12 xl:gap-x-4">
                     {cars?.map((car) => (
                         <div
                             key={car.carId}
@@ -56,20 +62,19 @@ const MainPage = ({role}:MainPageProps) => {
                             />
                         </div>
                     ))}
-                </div>
+                </div> */}
                 <Button variant="link" className="font-semibold text-sm ml-auto" onClick={() => navigate("/cars")}>
                     View all cars
                 </Button>
             </div>
-            
+
             {/*About us */}
-            <AboutUs/>
+            <AboutUs />
             {/*FAQ component */}
-            <FAQComponent/>
+            <FAQComponent />
             {/*Footer component */}
-            <Footer role={role}/>
+            <Footer role={role} />
         </div>
-        </>
         
         
     );

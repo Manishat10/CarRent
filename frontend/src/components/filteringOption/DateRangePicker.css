@@ -1,0 +1,73 @@
+ 
+
+ .datepicker-container {
+    max-width: 700px;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background: #fdf8f3;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  }
+  
+  .calendar-row {
+    display: flex;
+    justify-content: center;
+  }
+  
+  .time-inputs {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+    gap: 1rem;
+  }
+  
+  .time-inputs label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+  }
+  
+  .time-inputs input {
+    padding: 0.5rem;
+    border: 1px solid #333;
+    border-radius: 6px;
+    width: 130px;
+  }
+  
+  .booking {
+    margin-top: 1.5rem;
+    padding: 1rem;
+    font-weight: 500;
+    color: #050f0b;
+    background-color: #d8f3dc;
+    border-radius: 8px;
+    text-align: center;
+  }
+  
+  .rdp-day_selected,
+  .rdp-day_selected:focus,
+  .rdp-day_selected:hover {
+    background: black !important;
+    color: white !important;
+    border-radius: 100%;
+  }
+  
+  .rdp-day_disabled {
+    color: #aaa !important;
+    background-color: #e6e6e6 !important;
+    border-radius: 100%;
+    cursor: not-allowed;
+  }
+  
+  .rdp-day_selected {
+    background: black !important;
+    color: white !important;
+    border-radius: 100%;
+  }
+  
+  .rdp-day_disabled {
+    background-color: #e6e6e6 !important;
+    color: #aaa !important;
+    cursor: not-allowed;
+  }
+   

@@ -1,0 +1,256 @@
+import React, { useState, ChangeEvent } from 'react';
+import DualHandleSlider from './DualHandleSlider';
+import DateRangePicker from './DateRangePicker';
+import DropdownComponent from './DropdownComponent';
+
+type Filters = {
+  pickupLocation: string;
+  dropoffLocation: string;
+  pickupDate: Date | undefined;
+  dropoffDate: Date | undefined;
+  category: string;
+  gearbox: string;
+  engine: string;
+  priceRange: [number, number];
+};
+export type FilterRequest = {
+  pickupLocationId?: string;
+  dropOffLocationId?: string;
+  pickupDateTime?: Date | undefined;
+  dropOffDateTime?: Date | undefined;
+  category?: string;
+  gearBoxType?: string;
+  fuelType?: string;
+  minPrice?: number,
+  maxPrice?: number
+};
+interface FilteringComponentProps {
+  setFilterRequest: (value: FilterRequest) => void;
+}
+
+const FilteringComponent: React.FC<FilteringComponentProps> = ({
+  setFilterRequest
+}) => {
+  // Initialize with default dates
+  const today = new Date();
+  const twoDaysLater = new Date();
+  twoDaysLater.setDate(today.getDate() + 2);
+
+  const [filters, setFilters] = useState<Filters>({
+    pickupLocation: '',
+    dropoffLocation: '',
+    pickupDate: today,
+    dropoffDate: twoDaysLater,
+    category: 'Passenger car',
+    gearbox: 'Automatic',
+    engine: 'Gasoline',
+    priceRange: [52, 400],
+  });
+
+  // State to control the visibility of the date picker
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFilters((prev) => ({ ...prev, [name]: value }));
+  };
+  const handleSliderChange = (value: number[]) => {
+    setFilters((prev) => ({ ...prev, priceRange: [value[0], value[1]] }));
+  };
+
+  const handleDateChange = (startDate: Date | undefined, endDate: Date | undefined) => {
+    setFilters((prev) => ({
+      ...prev,
+      pickupDate: startDate,
+      dropoffDate: endDate,
+    }));
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      pickupLocation: '',
+      dropoffLocation: '',
+      pickupDate: today,
+      dropoffDate: twoDaysLater,
+      category: 'Passenger car',
+      gearbox: 'Automatic',
+      engine: 'Gasoline',
+      priceRange: [52, 400],
+    });
+  };
+
+  // Format date for display
+  const formatDate = (date: Date | undefined): string => {
+    if (!date) return '';
+    return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  };
+
+  // Define dropdown options
+  const locationOptions = [
+    { value: 'NYC', label: 'New York' },
+    { value: 'LAX', label: 'Los Angeles' }
+  ];
+
+  const categoryOptions = [
+    { value: 'Passenger car', label: 'Passenger car' },
+    { value: 'SUV', label: 'SUV' },
+    { value: 'Luxury', label: 'Luxury' },
+    { value: 'Van', label: 'Van' }
+  ];
+
+  const gearboxOptions = [
+    { value: 'Automatic', label: 'Automatic' },
+    { value: 'Manual', label: 'Manual' }
+  ];
+
+  const engineOptions = [
+    { value: 'Gasoline', label: 'Gasoline' },
+    { value: 'Diesel', label: 'Diesel' },
+    { value: 'Electric', label: 'Electric' },
+    { value: 'Hybrid', label: 'Hybrid' }
+  ];
+
+  function handleSubmit() {
+    const request: FilterRequest = {};
+    if (filters.pickupLocation) request.pickupLocationId = filters.pickupLocation;
+    if (filters.dropoffLocation) request.dropOffLocationId = filters.dropoffLocation;
+    if (filters.pickupDate) request.pickupDateTime = filters.pickupDate;
+    if (filters.dropoffDate) request.dropOffDateTime = filters.dropoffDate;
+    if (filters.category) request.category = filters.category;
+    if (filters.gearbox) request.gearBoxType = filters.gearbox;
+    if (filters.engine) request.fuelType = filters.engine;
+    if (filters.priceRange[0]) request.minPrice = filters.priceRange[0];
+    if (filters.priceRange[1]) request.maxPrice = filters.priceRange[1];
+    setFilterRequest(request);
+  }
+
+  return (
+    <div className="p-6 sm:p-2 min-h-screen">
+      <h1 className="text-4xl font-bold mb-6 pb-2 inline-block">
+        Choose a car for rental
+      </h1>
+
+      <div className="border border-1 rounded-lg p-6">
+        <div className="flex justify-end mb-4">
+          <button
+            onClick={clearFilters}
+            className="text-red-600 text-sm font-medium hover:underline"
+          >
+            Clear all filters
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+          {/* First row */}
+          <DropdownComponent
+            name="pickupLocation"
+            id="pickupLocation"
+            value={filters.pickupLocation}
+            onChange={handleChange}
+            options={locationOptions}
+            label="Pick-up location"
+            placeholder="Choose location"
+          />
+
+          <DropdownComponent
+            name="dropoffLocation"
+            id="dropoffLocation"
+            value={filters.dropoffLocation}
+            onChange={handleChange}
+            options={locationOptions}
+            label="Drop-off location"
+            placeholder="Choose location"
+          />
+
+          <div>
+            <label htmlFor="pickupDate" className="block text-sm text-gray-600 mb-1">Pick-up date</label>
+            <div
+              className="relative bg-[#FFFBF3] p-3 border border-gray-300 rounded-md w-full flex justify-between items-center cursor-pointer"
+              onClick={() => setIsDatePickerOpen(true)}
+            >
+              <span>{formatDate(filters.pickupDate)}</span>
+              <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="dropoffDate" className="block text-sm text-gray-600 mb-1">Drop-off date</label>
+            <div
+              className="relative p-3 border border-gray-300 rounded-md w-full flex justify-between items-center cursor-pointer"
+              onClick={() => setIsDatePickerOpen(true)}
+            >
+              <span>{formatDate(filters.dropoffDate)}</span>
+              <svg className="w-5 h-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-[0.298fr_0.298fr_0.298fr_0.391fr_0.311fr] gap-4 items-center mt-6">
+          {/* Second row */}
+          <DropdownComponent
+            name="category"
+            id="category"
+            value={filters.category}
+            onChange={handleChange}
+            options={categoryOptions}
+            label="Car category"
+          />
+
+          <DropdownComponent
+            name="gearbox"
+            id="gearbox"
+            value={filters.gearbox}
+            onChange={handleChange}
+            options={gearboxOptions}
+            label="Gearbox"
+          />
+
+          <DropdownComponent
+            name="engine"
+            id="engine"
+            value={filters.engine}
+            onChange={handleChange}
+            options={engineOptions}
+            label="Type of engine"
+          />
+          <div className="flex flex-col items-center lg:col-start-4 lg:col-end-5 lg:row-start-1 lg:row-end-2 sm:col-start-1 sm:col-end-3 sm:row-start-2 sm:row-end-3 ">
+            <DualHandleSlider
+              label="Price per day"
+              sliderMin={20}
+              sliderMax={900}
+              currMinValue={filters.priceRange[0]}
+              currMaxValue={filters.priceRange[1]}
+              onchange={handleSliderChange}
+            />
+          </div>
+
+          <div className="flex justify-end">
+            <button onClick={handleSubmit} className="bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-8 rounded-full transition-colors">
+              Find a car
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Date Range Picker Modal/Popup */}
+      {isDatePickerOpen && (
+        <div className="fixed inset-0 flex items-center justify-center z-50">
+          <div className="bg-[#FFFBF3] p-6 rounded-lg shadow-xl max-w-3xl w-full animate-fade-in">
+            <DateRangePicker
+              startDate={filters.pickupDate}
+              endDate={filters.dropoffDate}
+              onChange={handleDateChange}
+              onClose={() => setIsDatePickerOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default FilteringComponent;
