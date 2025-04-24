@@ -12,9 +12,9 @@ const buttonVariants = cva(
                 "primary-m":
                     "bg-red-primary text-white text-base font-medium rounded-full px-4 py-2 gap-2 hover:bg-[#851010] disabled:bg-gray-light disabled:text-[#A29E9E]",
                 "secondary-s":
-                    "bg-transparent px-4 py-2 gap-2 text-black font-medium text-sm border border-black rounded-[30px] hover:bg-black hover:text-white hover:border-none disabled:text-[#A29E9E] disabled:hover:bg-transparent disabled:hover:text-[#A29E9E] disabled:border disabled:border-gray-light",
+                    "bg-transparent px-3 py-2 gap-2 text-black font-medium text-sm border border-black rounded-[30px] hover:bg-black hover:text-white hover:border-none disabled:text-[#A29E9E] disabled:hover:bg-transparent disabled:hover:text-[#A29E9E] disabled:border disabled:border-gray-light",
                 "secondary-m":
-                    "bg-transparent px-4 py-2 gap-2 text-black font-medium text-lg border border-black rounded-[30px] hover:bg-black hover:text-white hover:border-none disabled:text-[#A29E9E] disabled:hover:bg-transparent disabled:hover:text-[#A29E9E] disabled:border disabled:border-gray-light",
+                    "bg-transparent px-3 py-1 gap-2 text-black font-medium text-lg border border-black rounded-[30px] hover:bg-black hover:text-white hover:border-none disabled:text-[#A29E9E] disabled:hover:bg-transparent disabled:hover:text-[#A29E9E] disabled:border disabled:border-gray-light",
                 "tertiary-m":
                     "bg-transparent text-black font-medium text-lg hover:bg-black hover:text-white hover:px-4 hover:py-2 hover:rounded-[30px] disabled:text-[#A29E9E] disabled:hover:bg-transparent disabled:hover:text-[#A29E9E]",
                 "link":

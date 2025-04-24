@@ -3,9 +3,9 @@
 @import "tailwindcss";
 
 input::-ms-reveal,
-      input::-ms-clear {
-        display: none;
-      }
+input::-ms-clear {
+    display: none;
+}
 
 body {
     font-family: "Inter", sans-serif;

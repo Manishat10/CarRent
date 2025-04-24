@@ -23,15 +23,27 @@ const Header: React.FC<HeaderProps> = ({ name, email }) => {
 
   // checks the user's role based on email
   useEffect(() => {
+    // Early return if no email (Guest case)
     if (!email) {
       setRoleType("Guest");
-    } else if (admins.some((admin) => admin.email === email)) {
-      setRoleType("Admin");
-    } else if (supportAgents.some((agent) => agent.email === email)) {
-      setRoleType("Support Agent");
-    } else {
-      setRoleType("Client");
+      return;
     }
+  
+    // Memoize the checks if the arrays are large
+    const isAdmin = admins.some(admin => admin.email === email);
+    if (isAdmin) {
+      setRoleType("Admin");
+      return;
+    }
+  
+    const isSupportAgent = supportAgents.some(agent => agent.email === email);
+    if (isSupportAgent) {
+      setRoleType("Support");
+      return;
+    }
+  
+    // Default case
+    setRoleType("Client");
   }, [email, admins, supportAgents]);
 
   const [selectLanguage, setSelectLanguage] = useState<string>("EN");
