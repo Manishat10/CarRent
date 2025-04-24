@@ -25,7 +25,7 @@ interface User {
 function Login() {
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
-    const [error, seterror] = useState<validstionError>({});
+    const [error, seterror] = useState<validationError>({});
     const [vaild, setvalid] = useState(false)
     const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string; sub?: string } | null>(null);
     const [showPassword, setShowPassword] = useState(false);
@@ -33,7 +33,7 @@ function Login() {
     const toggleShowPassword = () => setShowPassword((prev) => !prev);
     const navigate = useNavigate();
 
-    interface validstionError {
+    interface validationError {
         email?: string;
         password?: string
     }
@@ -47,40 +47,40 @@ function Login() {
         e.preventDefault();
 
         let isvalid = true;
-        let validstionError: validstionError = {}
+        let validationError: validationError = {}
         let errorMessages: string[] = [];
         if (email === "" || email === null) {
             isvalid = false
-            validstionError.email = "Email requireds"
-            errorMessages.push(validstionError.email);
+            validationError.email = "Email requireds"
+            errorMessages.push(validationError.email);
         }
         else if (!/\S+@\S+\.\S+/.test(email)) {
             isvalid = false;
-            validstionError.email = "Email is not valid"
-            errorMessages.push(validstionError.email);
+            validationError.email = "Email is not valid"
+            errorMessages.push(validationError.email);
         }
 
         if (password === "" || password === null) {
             isvalid = false
-            validstionError.password = "Please enter your details"
-            errorMessages.push(validstionError.password);
+            validationError.password = "Please enter your details"
+            errorMessages.push(validationError.password);
         }
         else if (password.length < 8) {
             isvalid = false
-            validstionError.password = "password lengthis less than requied"
-            errorMessages.push(validstionError.password);
+            validationError.password = "password lengthis less than requied"
+            errorMessages.push(validationError.password);
         }
         else if (!/\d/.test(password)) {
             isvalid = false
-            validstionError.password = "Password requied altest one number "
-            errorMessages.push(validstionError.password);
+            validationError.password = "Password requied altest one number "
+            errorMessages.push(validationError.password);
         }
         else if ((!/[A-Z]/.test(password))) {
             isvalid = false
-            validstionError.password = "Password requied altest one capital letter "
-            errorMessages.push(validstionError.password);
+            validationError.password = "Password requied altest one capital letter "
+            errorMessages.push(validationError.password);
         }
-        seterror(validstionError)
+        seterror(validationError)
         setvalid(isvalid)
 
 
