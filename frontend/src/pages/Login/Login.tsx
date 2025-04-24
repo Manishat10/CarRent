@@ -3,7 +3,7 @@ import image from '../../assets/side-picture.png'
 import Input from '../../components/Input'
 import { Button } from '../../components/Button'
 import Alert from '../../hooks/Alertfile'
-import data from '../../assets/user.json'
+import data from '../../db.json'
 import { IoMdEye } from 'react-icons/io'
 import { IoMdEyeOff } from 'react-icons/io'
 import { Link, useNavigate } from 'react-router-dom'
@@ -14,12 +14,13 @@ import { Link, useNavigate } from 'react-router-dom'
 
 // const data = require('./user.json')
 interface User {
-    id: number;
+
+    id: string;
     name: string;
     email: string;
-    phone: string;
+
     password: string;
-    registration_date: string;
+
 }
 
 function Login() {
@@ -29,6 +30,7 @@ function Login() {
     const [vaild, setvalid] = useState(false)
     const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string; sub?: string } | null>(null);
     const [showPassword, setShowPassword] = useState(false);
+
     const toggleShowPassword = () => setShowPassword((prev) => !prev);
     const navigate = useNavigate();
 
@@ -44,12 +46,12 @@ function Login() {
         let errorMessages: string[] = [];
         if (email === "" || email === null) {
             isvalid = false
-            validstionError.email = "Email required;"
+            validstionError.email = "Email requireds"
             errorMessages.push(validstionError.email);
         }
         else if (!/\S+@\S+\.\S+/.test(email)) {
             isvalid = false;
-            validstionError.email = "Email is not valid;"
+            validstionError.email = "Email is not valid"
             errorMessages.push(validstionError.email);
         }
 
@@ -86,6 +88,12 @@ function Login() {
         // }
 
 
+
+
+
+
+
+
         if (isvalid) {
             const unserfound = (data.registrations as User[]).find(
                 (user) => user.email === email && user.password === password
@@ -94,6 +102,8 @@ function Login() {
             if (unserfound) {
                 console.log("user exist")
                 navigate("/");
+
+
             }
             else {
                 console.log("user does not exist")
@@ -140,7 +150,7 @@ function Login() {
                         <Input
                             inputId="email"
                             labelText="Email"
-                            type="email"
+                            type=""
                             value={email}
                             onChange={(value: string) => setEmail(value)}
                             placeholderText=" Write your email"
@@ -152,9 +162,9 @@ function Login() {
                                     : "          "
                             }
                         />
-                        {error.email && (
+                        {/* {error.email && (
                             <span className="error text-xs" style={{ color: "red" }}>{error.email}</span>
-                        )}
+                        )} */}
                         {/* <input type="Email" value={email} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setemail(e.target.value)} placeholder=" Write your email" className='p-2  text-gray-400 bg-white  rounded-xl  border-2 border-gray-300' /> */}
 
                         <Input
@@ -179,9 +189,9 @@ function Login() {
                                     : "Minimum 8 characters with at least one capital letter and one digit"
                             }
                         />
-                        {error.password && (
+                        {/* {error.password && (
                             <span className="error text-xs" style={{ color: "red" }}>{error.password}</span>
-                        )}
+                        )} */}
 
 
                         {/* <input type="password" value={password} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} placeholder="Write your password" name="" id="password" className='p-2 text-gray-400  bg-white  rounded-xl  border-2 border-gray-300' /> */}

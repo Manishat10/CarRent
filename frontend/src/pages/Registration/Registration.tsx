@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import Input from "../../common/Input/Input.tsx";
+import Input from "../../components/Input.tsx";
 import { Button } from "../../components/Button.tsx";
 import img from "../../assets/car_reg.png";
 import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import userData from '../../assets/user.json';
-
+import userData from '../../db.json';
+import axios from "axios";
 interface FormData {
   name: string;
   surname: string;
@@ -13,14 +13,7 @@ interface FormData {
   password: string;
   confirmpassword: string;
 }
-interface User {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  password: string;
-  registration_date: string;
-}
+
 interface Errors {
   name: string;
   surname: string;
@@ -53,6 +46,7 @@ const Registration: React.FC = () => {
     setShowConfirmPassword((prev) => !prev);
 
   const handleChange = (fieldName: keyof FormData) => (value: string) => {
+
     setFormData({
       ...formData,
       [fieldName]: value,
@@ -63,7 +57,7 @@ const Registration: React.FC = () => {
       [fieldName]: "",
     });
   };
-  const users = userData.registrations as User[] || [];
+  const users = userData.registrations || [];
   const validateForm = (): boolean => {
     const regex = /^[A-Za-z]+$/;
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -93,7 +87,7 @@ const Registration: React.FC = () => {
     }
     else if (
       users.some(
-        (user) => user.email.toLowerCase() === formData.email.toLowerCase()
+        (users) => users.email.toLowerCase() === formData.email.toLowerCase()
       )
     ) {
       newErrors.email = "This email is already registered.";
@@ -146,8 +140,11 @@ const Registration: React.FC = () => {
   const navigate = useNavigate();
   // const dispatch = useDispatch();
   // const registrationData = useSelector((state: RootState) => state.registration.user);
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+
+
 
     // dispatch(storeRegistrationData(formData));
 
@@ -162,9 +159,23 @@ const Registration: React.FC = () => {
         email: formData.email,
         password: formData.password,
       };
-      localStorage.setItem("user", JSON.stringify(newUser));
-      localStorage.setItem("accountCreated", "true"); // Set toast trigger
-      navigate('login');
+      console.log(newUser)
+      // localStorage.setItem("user", JSON.stringify(newUser));
+      // localStorage.setItem("accountCreated", "true"); // Set toast trigger
+      axios.post('http://localhost:8000/registrations', newUser)
+        .then((response) => {
+          console.log("User registered successfully:", response.data);
+          navigate("/login"); // <-- this line is commented out in your code
+        })
+        .catch((error) => {
+          console.error("Registration failed:", error.response || error.message);
+          alert("Registration failed. Please check the console.");
+        });
+
+
+
+      // navigate("/login");
+
     }
   };
   // console.log('Stored registration data:', registrationData);

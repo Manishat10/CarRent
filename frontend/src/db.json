@@ -1,0 +1,32 @@
+{
+  "registrations": [
+    {
+      "id": "1894",
+      "name": "kumari",
+      "surname": "sakshi",
+      "email": "kumari_sakshi@epam.com",
+      "password": "Ssfdgf@12345"
+    },
+    {
+      "id": "4036",
+      "name": "Kajol",
+      "surname": "Murmu",
+      "email": "kajol1234@gmail.com",
+      "password": "Kajol@1234"
+    },
+    {
+      "id": "f767",
+      "name": "K",
+      "surname": "A",
+      "email": "ka12@gmail.com",
+      "password": "Ka@12345678"
+    },
+    {
+      "id": "c0de",
+      "name": "K",
+      "surname": "A",
+      "email": "ka12@gmail.com",
+      "password": "Ka@12345678"
+    }
+  ]
+}
