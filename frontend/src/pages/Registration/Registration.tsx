@@ -4,7 +4,7 @@ import { Button } from "../../components/Button.tsx";
 import img from "../../assets/car_reg.png";
 import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import userData from '../../assets/user.json';
+import userData from '../../assets/JSON/user.json';
 
 interface FormData {
   name: string;
@@ -162,9 +162,18 @@ const Registration: React.FC = () => {
         email: formData.email,
         password: formData.password,
       };
+      
+      //updated Add
+
+      localStorage.setItem("name",formData.name);
+      localStorage.setItem("surname",formData.surname);
+      localStorage.setItem("email", formData.email);
+      localStorage.setItem("password", formData.password);
+
+      
       localStorage.setItem("user", JSON.stringify(newUser));
       localStorage.setItem("accountCreated", "true"); // Set toast trigger
-      navigate('login');
+      navigate('/login');
     }
   };
   // console.log('Stored registration data:', registrationData);
@@ -335,7 +344,7 @@ const Registration: React.FC = () => {
               )} */}
             </div>
             <div className="btn-section flex justify-between md:pt-8 md:pb-8 gap-1 pt-4 pb-4">
-              <Button variant={"secondary-m"} className="w-[216px]" onClick={() => navigate("/mainpage")}>
+              <Button variant={"secondary-m"} className="w-[216px]" onClick={() => navigate("/")}>
                 Cancel
               </Button>
               <Button variant={"primary-m"} className="w-[216px]" type="submit">

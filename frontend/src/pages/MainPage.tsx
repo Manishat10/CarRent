@@ -6,6 +6,7 @@ import { useNavigate } from "react-router";
 import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
 import Footer from "../components/Footer";
+import Header from "./Header/Header";
 interface MainPageProps{
     role:string;
 }
@@ -28,8 +29,12 @@ const MainPage = ({role}:MainPageProps) => {
         fetchData();
     }, []);
 
+    //added by feature/EPMEDAI-16580
+    const username=localStorage.getItem('name')
+    const useremail=localStorage.getItem('email')
     return (
-        
+        <>
+        <Header name={username} email={useremail}/>
         <div className=" m-8 bg-[#FFFBF3] p-3 space-y-12">
             {/* header */}
             <div className="p-8 flex flex-col gap-4">
@@ -64,6 +69,7 @@ const MainPage = ({role}:MainPageProps) => {
             {/*Footer component */}
             <Footer role={role}/>
         </div>
+        </>
         
         
     );
