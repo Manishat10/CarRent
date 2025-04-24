@@ -126,27 +126,48 @@ const Menu: React.FC<MenuProps> = ({ role_type }) => {
   }
 
   return (
+    // <div className="p-5 menu">
+    //   <ul className="flex justify-center items-center gap-6 text-sm md:text-base text-center">
+    //     {menuItems.map((item, index) => {
+    //       const isActive = location.pathname === item.link;
+    //       return (
+    //         <li key={index}>
+    //           <NavLink
+    //             to={item.link}
+    //             className={`text-black pb-1 transition-all duration-200 ${
+    //               isActive 
+    //                 ? "border-b-3 border-red-700 font-medium" 
+    //                 : "hover:border-b-3 hover:border-red-700"
+    //             }`}
+    //           >
+    //             {item.label}
+    //           </NavLink>
+    //         </li>
+    //       );
+    //     })}
+    //   </ul>
+    // </div>
     <div className="p-5 menu">
-      <ul className="flex justify-center items-center gap-6 text-sm md:text-base text-center">
-        {menuItems.map((item, index) => {
-          const isActive = location.pathname === item.link;
-          return (
-            <li key={index}>
-              <NavLink
-                to={item.link}
-                className={`text-black pb-1 transition-all duration-200 ${
-                  isActive 
-                    ? "border-b-3 border-red-700 font-medium" 
-                    : "hover:border-b-3 hover:border-red-700"
-                }`}
-              >
-                {item.label}
-              </NavLink>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+  <ul className="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-6 text-sm md:text-base">
+    {menuItems.map((item, index) => {
+      const isActive = location.pathname === item.link;
+      return (
+        <li key={index} className="w-full md:w-auto">
+          <NavLink
+            to={item.link}
+            className={`block text-black py-2 md:py-0 md:pb-1 transition-all duration-200 ${
+              isActive
+                ? "border-b-3 border-red-700 font-medium"
+                : "hover:border-b-3 hover:border-red-700"
+            }`}
+          >
+            {item.label}
+          </NavLink>
+        </li>
+      );
+    })}
+  </ul>
+</div>
   );
 };
 
