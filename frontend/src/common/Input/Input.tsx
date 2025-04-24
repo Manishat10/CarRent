@@ -36,6 +36,7 @@ const Input: React.FC<InputProps> = ({
   supportiveText,
   icon,
   errors,
+  errors,
 }) => {
   return (
     <div className={`grid gap-1 ${className}`}>
@@ -53,6 +54,7 @@ const Input: React.FC<InputProps> = ({
           value={value}
           id={inputId}
           name={name}
+          onFocus={(e) => onFocus?.(e)}
           onFocus={(e) => onFocus?.(e)}
           min={min}
           minLength={minLength}
