@@ -4,30 +4,13 @@ import { Button } from "../../components/Button.tsx";
 import img from "../../assets/car_reg.png";
 import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import userData from '../../assets/JSON/user.json';
+import userData from "../../assets/JSON/user.json";
+import {
+  FormData,
+  Errors,
+  User,
+} from "../../types/Registration/registration.ts";
 
-interface FormData {
-  name: string;
-  surname: string;
-  email: string;
-  password: string;
-  confirmpassword: string;
-}
-interface User {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  password: string;
-  registration_date: string;
-}
-interface Errors {
-  name: string;
-  surname: string;
-  email: string;
-  password: string;
-  confirmpassword: string;
-}
 const Registration: React.FC = () => {
   const [formData, setFormData] = useState<FormData>({
     name: "",
@@ -63,11 +46,10 @@ const Registration: React.FC = () => {
       [fieldName]: "",
     });
   };
-  const users = userData.registrations as User[] || [];
+  const users = (userData.registrations as User[]) || [];
   const validateForm = (): boolean => {
     const regex = /^[A-Za-z]+$/;
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    // const passwordRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
     const newErrors: Errors = {
       name: "",
@@ -90,8 +72,7 @@ const Registration: React.FC = () => {
     if (!formData.email) newErrors.email = "Email is required";
     else if (!emailRegex.test(formData.email)) {
       newErrors.email = "The email is invalid";
-    }
-    else if (
+    } else if (
       users.some(
         (user) => user.email.toLowerCase() === formData.email.toLowerCase()
       )
@@ -127,8 +108,7 @@ const Registration: React.FC = () => {
     }
     if (!formData.confirmpassword) {
       newErrors.confirmpassword = "Password is required";
-    }
-    else if (formData.confirmpassword !== formData.password)
+    } else if (formData.confirmpassword !== formData.password)
       newErrors.confirmpassword = "Passwords should match";
 
     setErrors(newErrors);
@@ -152,39 +132,35 @@ const Registration: React.FC = () => {
     // dispatch(storeRegistrationData(formData));
 
     if (validateForm()) {
-
-      // const emailExists = await checkEmailExists(formData.email);
-      // if (emailExists) return;
-
+    
       const newUser = {
         name: formData.name,
         surname: formData.surname,
         email: formData.email,
         password: formData.password,
       };
-      
+
       //updated Add
 
-      localStorage.setItem("name",formData.name);
-      localStorage.setItem("surname",formData.surname);
+      localStorage.setItem("name", formData.name);
+      localStorage.setItem("surname", formData.surname);
       localStorage.setItem("email", formData.email);
       localStorage.setItem("password", formData.password);
 
-      
       localStorage.setItem("user", JSON.stringify(newUser));
       localStorage.setItem("accountCreated", "true"); // Set toast trigger
-      navigate('/login');
+      navigate("/login");
     }
   };
   // console.log('Stored registration data:', registrationData);
   return (
-    <div className="flex flex-col md:flex-row bg-[#FFFBF3] registration-page">
-      <div className="w-full md:w-1/2 h-[30vh] md:h-auto overflow-hidden">
+    <div className="flex flex-col  h-[100vh] md:flex-row bg-[#FFFBF3] registration-page">
+      <div className="w-full hidden md:block md:w-1/3 lg:w-1/2 md:h-auto overflow-hidden">
         <img src={img} alt="img" className="w-full h-full object-cover" />
       </div>
-      <div className="w-full md:w-1/2 justify-center registration-form-section">
-        <div className=" pt-10 md:pt-20">
-          <div className="text-center registration-header text-3xl md:text-4xl lg:text-[56px] font-semibold">
+      <div className="w-full md:w-1/2 justify-center md:justify-center md:items-center registration-form-section">
+        <div className=" pt-18 md:pt-8">
+          <div className="text-center registration-header text-3xl md:text-3xl lg:text-[56px] font-semibold">
             <h1>Create an account</h1>
           </div>
           <div>
@@ -196,10 +172,10 @@ const Registration: React.FC = () => {
         <div>
           <form
             onSubmit={handleSubmit}
-            className="registration-form pt-5 pl-5 pr-5 gap-1 md:pt-10 md:pl-28 md:pr-28 md:gap-2"
+            className="registration-form pt-6 pl-10 pr-10 gap-1  lg:pt-6 lg:pr-24 lg:pl-24"
           >
-            <div className="uuser-name flex flex-col lg:flex-row lg:justify-between gap-3 md:gap-4">
-              <div>
+            <div className="gap-4 flex flex-col md:flex-row  md:gap-6 lg:gap-8">
+              <div className="flex-1">
                 <Input
                   type="text"
                   name="name"
@@ -210,11 +186,7 @@ const Registration: React.FC = () => {
                   inputId="name"
                   onFocus={handleFocus("name")}
                   errors={errors.name}
-                  supportiveText={
-                    errors.name
-                      ? undefined
-                      : " "
-                  }
+                  supportiveText={errors.name ? undefined : " "}
                 />
                 {/* {errors.name && (
                   <span className="error text-xs" style={{ color: "red" }}>
@@ -223,7 +195,7 @@ const Registration: React.FC = () => {
                 )} */}
               </div>
 
-              <div>
+              <div className="flex-1">
                 <Input
                   type="text"
                   name="Surame"
@@ -234,11 +206,7 @@ const Registration: React.FC = () => {
                   inputId="Surname"
                   onFocus={handleFocus("surname")}
                   errors={errors.surname}
-                  supportiveText={
-                    errors.surname
-                      ? undefined
-                      : " "
-                  }
+                  supportiveText={errors.surname ? undefined : " "}
                 />
                 {/* {errors.surname && (
                   <span className="error text-xs block min-h-[18px]" style={{ color: "red" }}>
@@ -249,7 +217,7 @@ const Registration: React.FC = () => {
             </div>
             <div className="">
               <Input
-                type="email"
+                type=""
                 name="email"
                 value={formData.email}
                 onChange={handleChange("email")}
@@ -259,11 +227,7 @@ const Registration: React.FC = () => {
                 onFocus={handleFocus("email")}
                 className="pb-1"
                 errors={errors.email}
-                supportiveText={
-                  errors.email
-                    ? undefined
-                    : <p></p>
-                }
+                supportiveText={errors.email ? undefined : <p></p>}
               />
               {/* {errors.email && (
                 <span className="error text-xs" style={{ color: "red" }}>
@@ -331,11 +295,7 @@ const Registration: React.FC = () => {
                     />
                   )
                 }
-                supportiveText={
-                  errors.confirmpassword
-                    ? undefined
-                    : <p></p>
-                }
+                supportiveText={errors.confirmpassword ? undefined : <p></p>}
               />
               {/* {errors.confirmpassword && (
                 <span className="error text-xs" style={{ color: "red" }}>
@@ -343,15 +303,24 @@ const Registration: React.FC = () => {
                 </span>
               )} */}
             </div>
-            <div className="btn-section flex justify-between md:pt-8 md:pb-8 gap-1 pt-4 pb-4">
-              <Button variant={"secondary-m"} className="w-[216px]" onClick={() => navigate("/")}>
+
+            <div className="btn-section flex flex-row justify-center gap-4 md:gap-10 lg:gap:15 pt-4 pb-4 md:pt-4 md:pb-8">
+              <Button
+                variant={"secondary-m"}
+                className="flex-1 w-full"
+                onClick={() => navigate("/")}
+              >
                 Cancel
               </Button>
-              <Button variant={"primary-m"} className="w-[216px]" type="submit">
+              <Button
+                variant={"primary-m"}
+                className="flex-1 w-full"
+                type="submit"
+              >
                 Register
               </Button>
             </div>
-            <div className="pb-8">
+            <div className="pb-5">
               <p className="text-center">
                 Already here?{" "}
                 <Link to="/login">
@@ -366,4 +335,3 @@ const Registration: React.FC = () => {
   );
 };
 export default Registration;
-
