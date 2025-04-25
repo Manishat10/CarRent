@@ -5,12 +5,15 @@ import img from "../../assets/car_reg.png";
 import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 import userData from "../../assets/JSON/user.json";
+import data from '../../assets/JSON/db.json'
+
 import {
   FormData,
   Errors,
   User,
 } from "../../types/Registration/registration.ts";
 import axios from "axios";
+import { getUserRole } from "../../helpers/roleAssign.ts";
 
 const Registration: React.FC = () => {
   const [formData, setFormData] = useState<FormData>({
@@ -19,6 +22,7 @@ const Registration: React.FC = () => {
     email: "",
     password: "",
     confirmpassword: "",
+    Role:""
   });
 
   const [errors, setErrors] = useState<Errors>({
@@ -47,7 +51,7 @@ const Registration: React.FC = () => {
       [fieldName]: "",
     });
   };
-  const users = userData.registrations || [];
+  const users = data.registrations || [];
   const validateForm = (): boolean => {
     const regex = /^[A-Za-z]+$/;
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -131,6 +135,7 @@ const Registration: React.FC = () => {
     e.preventDefault();
 
     // dispatch(storeRegistrationData(formData));
+    const role=getUserRole(formData.email);
 
     if (validateForm()) {
       const newUser = {
@@ -138,6 +143,7 @@ const Registration: React.FC = () => {
         surname: formData.surname,
         email: formData.email,
         password: formData.password,
+        Role:role
       };
 
       //updated Add
@@ -147,7 +153,7 @@ const Registration: React.FC = () => {
       localStorage.setItem("accountCreated", "true"); // Set toast trigger
 
       axios
-        .post("http://localhost:8000/registration", newUser)
+        .post("http://localhost:8000/registrations", newUser)
         .then((response) => {
           console.log("User registered successfully:", response.data);
           navigate("/login");
@@ -163,11 +169,11 @@ const Registration: React.FC = () => {
   };
   // console.log('Stored registration data:', registrationData);
   return (
-    <div className="flex flex-col  h-[100vh] md:flex-row bg-[#FFFBF3] registration-page">
-      <div className="w-full hidden md:block md:w-1/2 md:h-auto overflow-hidden">
-        <img src={img} alt="img" className="w-full h-full object-cover" />
+    <div className="flex flex-col h-[100vh] max-h-max md:flex-row bg-[#FFFBF3] registration-page">
+      <div className="w-full h-full hidden md:block md:w-1/2 md:h-auto overflow-hidden">
+        <img src={img} alt="img" className="w-full object-cover" />
       </div>
-      <div className="w-full md:w-1/2 justify-center md:justify-center md:items-center registration-form-section">
+      <div className="w-full h-full md:w-1/2 justify-center md:justify-center md:items-center registration-form-section">
         <div className=" pt-18 md:pt-8">
           <div className="text-center registration-header text-3xl md:text-3xl lg:text-[56px] font-semibold">
             <h1>Create an account</h1>

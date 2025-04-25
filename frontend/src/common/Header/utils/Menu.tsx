@@ -9,11 +9,11 @@ const Menu: React.FC<MenuProps> = ({ role_type }) => {
 
   switch (role_type) {
     case "Admin":
-      menuItems = [{ label: "Dashboard", link: "/" }];
+      menuItems = [{ label: "Dashboard", link: "/admin" }];
       break;
     case "Support":
       menuItems = [
-        { label: "Bookings", link: "/" },
+        { label: "Bookings", link: "/support" },
         { label: "Cars", link: "/cars" },
         { label: "Clients", link: "/clients" },
       ];
@@ -43,10 +43,10 @@ const Menu: React.FC<MenuProps> = ({ role_type }) => {
             <li key={index} className="w-full md:w-auto">
               <NavLink
                 to={item.link}
-                className={`block text-black py-2 md:py-0 md:pb-1 transition-all duration-200 ${
+                className={`block text-black py-2 md:py-0 md:pb-1 transition-all duration-200 border-b-3 ${
                   isActive
-                    ? "border-b-3 border-red-700 font-medium"
-                    : "hover:border-b-3 hover:border-red-700"
+                    ? "border-red-700 font-medium"
+                    : "border-transparent hover:border-red-700"
                 }`}
               >
                 {item.label}

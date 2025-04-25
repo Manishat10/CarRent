@@ -76,7 +76,7 @@ const Input: React.FC<InputProps> = ({
       // )} */}
       {/* Always reserve space for supportive text to prevent layout shift */}
       <span
-        className={`text-xs min-h-[1.25rem] ${
+        className={`text-xs ${
           errors ? "text-red-500" : "text-gray-600"
         } ${className}`}
       >

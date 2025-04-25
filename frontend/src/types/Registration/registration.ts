@@ -4,6 +4,7 @@ export interface FormData {
   email: string;
   password: string;
   confirmpassword: string;
+  Role:string|null;
 }
 export interface User {
   id: number;
