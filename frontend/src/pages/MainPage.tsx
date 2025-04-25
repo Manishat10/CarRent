@@ -44,9 +44,10 @@ const MainPage = ({ role = "Visitor" }: { role?: string }) => {
                 <FilteringComponent setFilterRequest={setFilterRequest} />
                 <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
 
-                <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-3 md:grid-cols-4 md:gap-x-4">
+                <div className="carCards grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-3 md:grid-cols-4 md:gap-x-4">
                     {cars?.map((car) => (
                         <div
+                            id={car.carId}
                             key={car.carId}
                             className="col-span-1 sm:col-span-1 md:col-span-1">
                             <CarCard
