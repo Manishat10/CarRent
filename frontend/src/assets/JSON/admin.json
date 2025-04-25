@@ -1,3 +1,12 @@
 {
-    "admin": []
+    "admin": [
+        {
+            "id": "120-432423-3298923",
+            "email": "ramzan@shareef.com",
+            "firstName": "Ramzan",
+            "lastName": "Shareef",
+            "password": "G!o7&Hg3712xM%",
+            "role": "Admin"
+        }
+    ]
 }

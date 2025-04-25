@@ -15,8 +15,8 @@ interface DateRangePickerProps {
 }
 
 const DateRangePicker: React.FC<DateRangePickerProps> = ({
-    startDate,
-    endDate,
+    // startDate,
+    // endDate,
     onClose,
     onChange
 }) => {

@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useAppSelector } from "../../store/hooks"; // Assuming this is where your Redux hooks are defined
 import Menu from "./utils/Menu";
 import img from "../../assets/Logo.png";
 import profileimg from "../../assets/photo.png";

@@ -58,7 +58,7 @@ const Registration: React.FC = () => {
             [fieldName]: "",
         });
     };
-    const users = userData.registrations || [];
+    const users = userData.userData || [];
     const validateForm = (): boolean => {
         const regex = /^[A-Za-z]+$/;
         const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -88,7 +88,7 @@ const Registration: React.FC = () => {
         }
         else if (
             users.some(
-                (users) => users.email.toLowerCase() === formData.email.toLowerCase()
+                (users) => users.email?.toLowerCase() === formData.email.toLowerCase()
             )
         ) {
             newErrors.email = "This email is already registered.";
@@ -155,16 +155,15 @@ const Registration: React.FC = () => {
             // if (emailExists) return;
 
             const newUser = {
-                name: formData.name,
-                surname: formData.surname,
+                firstName: formData.name,
+                lastName: formData.surname,
                 email: formData.email,
                 password: formData.password,
-                Role: formData.Role,
             };
             console.log(newUser);
             // localStorage.setItem("user", JSON.stringify(newUser));
             // localStorage.setItem("accountCreated", "true"); // Set toast trigger
-            axios.post("http://localhost:8000/registrations", newUser)
+            axios.post("https://demodata-9bjf.onrender.com/api/v1/auth/sign-up", newUser)
                 .then((response) => {
                     console.log("User registered successfully:", response.data);
                     navigate("/login"); // <-- this line is commented out in your code
@@ -174,13 +173,9 @@ const Registration: React.FC = () => {
                     alert("Registration failed. Please check the console.");
                 });
 
-
-
-            // navigate("/login");
-
         }
     };
-    // console.log('Stored registration data:', registrationData);
+    
     return (
         <div className="flex flex-col md:flex-row bg-[#FFFBF3] registration-page">
             {/* <div className="w-full md:w-1/2 h-[30vh] md:h-auto overflow-hidden">

@@ -3,25 +3,15 @@ import { useState } from "react";
 import Input from "../../components/Input";
 import { Button } from "../../components/Button";
 import Alert from "../../hooks/Alertfile";
-import data from "../../assets/JSON/db.json";
 import { IoMdEye } from "react-icons/io";
 import { IoMdEyeOff } from "react-icons/io";
 import { Link, useNavigate } from "react-router-dom";
-
-
-interface User {
-    id: string;
-    name: string;
-    email: string;
-    Role: string;
-    password: string;
-}
+import axios from "axios";
 
 function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, seterror] = useState<validationError>({});
-    const [vaild, setvalid] = useState(false);
     const [alert, setAlert] = useState<{ type: "success" | "error"; message: string; sub?: string } | null>(null);
     const [showPassword, setShowPassword] = useState(false);
 
@@ -33,7 +23,7 @@ function Login() {
         password?: string
     }
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
         let isvalid = true;
@@ -71,41 +61,34 @@ function Login() {
             errorMessages.push(validationError.password);
         }
         seterror(validationError);
-        setvalid(isvalid);
 
 
 
         if (isvalid) {
-            const unserfound = (data.registrations as User[]).find(
-                (user) => user.email === email && user.password === password
-
-            );
-
-            if (unserfound) {
-                console.log("user exist");
-                console.log(unserfound);
-                if (unserfound.Role === "Visitor") {
-                    console.log("Visitor");
-                    navigate("/");
-
-                } else if (unserfound.Role === "Admin") {
-
-                    console.log("Admin");
-                    navigate("/admin");
-                } else if (unserfound.Role === "Support") {
-                    console.log("Support");
-                    navigate("/support");
-
-
-                } else {
-                    console.log("Client");
-                    return "Client";
-                }
-            }
-
+            const newUser = {
+                email: email,
+                password: password,
+            };
+            console.log(newUser);
+            // localStorage.setItem("user", JSON.stringify(newUser));
+            // localStorage.setItem("accountCreated", "true"); // Set toast trigger
+            axios.post("https://demodata-9bjf.onrender.com/api/v1/auth/sign-in", newUser)
+                .then((response) => {
+                    const role = response.data.role;
+                    if (role === "Visitor") {
+                        navigate("/");
+                    } else if (role === "Admin") {
+                        navigate("/admin");
+                    } else if (role === "Support") {
+                        navigate("/support");
+                    } else {
+                        return "Client";
+                    }
+                })
+                .catch((error) => {
+                    console.log("Login failed", error);
+                });
         }
-
-
 
         else {
             console.log("user does not exist");
