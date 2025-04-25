@@ -1,17 +1,12 @@
 {
-    "admin":[
+    "admin": [
         {
-            "id": "9f4d5d8e-2d45-4c02-a2df-4b7b9d8e1af0",
-            "email": "john.dawson@example.com",
-            "name": "John",
-            "surname": "Dawson"
-        },
-        {
-            "id": "c5f79115-6ae5-4f61-9333-9864ff1a0af4",
-            "email": "emma.collins@example.com",
-            "name": "Emma",
-            "surname": "Collins"
+            "id": "120-432423-3298923",
+            "email": "ramzan@shareef.com",
+            "firstName": "Ramzan",
+            "lastName": "Shareef",
+            "password": "G!o7&Hg3712xM%",
+            "role": "Admin"
         }
-      ]
-      
+    ]
 }

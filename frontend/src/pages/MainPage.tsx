@@ -11,7 +11,7 @@ import FilteringComponent, { FilterRequest } from "../components/filteringOption
 import { useSelector } from "react-redux";
 import { RootState } from "../store";
 
-const MainPage = ({ role = "Visitor" }: { role?: string }) => {
+const MainPage = () => {
     const [cars, setCars] = useState<CarCardT[]>([]);
     const [filterRequest, setFilterRequest] = useState<FilterRequest>({});
     useEffect(() => {
