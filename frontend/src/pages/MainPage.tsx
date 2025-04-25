@@ -9,7 +9,6 @@ import { cars as popularCars } from "../assets/JSON/MainPg.json";
 import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
 import { useSelector } from "react-redux";
 import { RootState } from "../store";
-import Footer from "../components/Footer";
 
 const MainPage = ({ role = "Visitor" }: { role?: string }) => {
     const [cars, setCars] = useState<CarCardT[]>([]);
@@ -39,17 +38,17 @@ const MainPage = ({ role = "Visitor" }: { role?: string }) => {
     console.log(user);
     return (
 
-        <div className=" m-8 bg-[#FFFBF3] p-3 space-y-12">
+        <div className="bg-[#FFFBF3] p-8 space-y-12">
             {/* header */}
             <div className="p-8 sm:p-1 flex flex-col gap-4">
                 <FilteringComponent setFilterRequest={setFilterRequest} />
                 <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
 
-                <div className="grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-3 md:grid-cols-12 md:gap-x-3 xl:grid-cols-12 xl:gap-x-4">
+                <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-3 md:grid-cols-4 md:gap-x-4">
                     {cars?.map((car) => (
                         <div
                             key={car.carId}
-                            className="col-span-4 sm:col-span-3 md:col-span-4 xl:col-span-3">
+                            className="col-span-1 sm:col-span-1 md:col-span-1">
                             <CarCard
                                 imageUrl={car.imageUrl}
                                 status={car.status}
@@ -72,9 +71,7 @@ const MainPage = ({ role = "Visitor" }: { role?: string }) => {
             <AboutUs />
             {/*FAQ component */}
             <FAQComponent />
-            {/*Footer component */}
-            <Footer role={role} />
-        </div>
+        </div >
     );
 };
 

@@ -4,7 +4,6 @@ import Footer from "../components/Footer";
 
 const MainLayout = ({ role = "Visitor" }: { role?: string }) => {
 
-    // to be changed
     const username = localStorage.getItem("name");
     const useremail = localStorage.getItem("email");
     return (
