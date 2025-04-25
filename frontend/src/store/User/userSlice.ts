@@ -1,15 +1,15 @@
-// userSlice.ts
+// store/user/userSlice.ts
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 interface LoginUser {
-  name: string|null;
-  email: string|null;
+  name: string;
+  email: string;
+  role: string;
   isAuth: boolean;
-  role: string | null;
 }
 
 interface UserState {
-  user: LoginUser | null;  // Better to use just 'user' instead of 'LoginUser'
+  user: LoginUser | null;
 }
 
 const initialState: UserState = {
@@ -20,20 +20,22 @@ const userSlice = createSlice({
   name: 'user',
   initialState,
   reducers: {
-    loginSuccess(state, action: PayloadAction<{
-      name: string;
-      email: string;
-      isAuth: boolean;
-      role: string | null;
-    }>) {
+    loginSuccess: (
+      state,
+      action: PayloadAction<{
+        name: string;
+        email: string;
+        role: string;
+      }>
+    ) => {
       state.user = {
         name: action.payload.name,
         email: action.payload.email,
-        isAuth: true,  // Always true when login succeeds
         role: action.payload.role,
+        isAuth: true,
       };
     },
-    logout(state) {
+    logout: (state) => {
       state.user = null;
     },
   },

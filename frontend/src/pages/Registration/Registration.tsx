@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import Input from "../../components/Input.tsx";
 import { Button } from "../../components/Button.tsx";
-import img from "../../assets/car_reg.png";
+// import img from "../../assets/car_reg.png";
 import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import userData from '../../db.json';
+import userData from '../../assets/JSON/db.json';
 import axios from "axios";
 interface FormData {
   name: string;
