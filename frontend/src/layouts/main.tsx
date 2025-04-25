@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import Header from "../pages/Header/Header";
+import Header from "../common/Header/Header";
 import Footer from "../components/Footer";
 
 const MainLayout = ({ role = "Visitor" }: { role?: string }) => {

@@ -20,7 +20,8 @@ createRoot(document.getElementById("root")!).render(
             <Routes>
                 <Route element={<AuthLayout />}>
                     <Route path="/login" element={<Login />} />
-                    <Route path="/registration" element={<Registration />} />
+                    <Route path="/registration" element={<Registration />} /> 
+                     {/* // couses problem->renders both when registration is called   */}
                 </Route>
 
                 <Route element={<MainLayout />}>

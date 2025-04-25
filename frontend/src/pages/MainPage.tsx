@@ -5,6 +5,7 @@ import { Button } from "../components/Button";
 import { useNavigate } from "react-router";
 import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
+import Header from "../common/Header/Header";
 import { cars as popularCars } from "../assets/JSON/MainPg.json";
 import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
 import { useSelector } from "react-redux";
@@ -36,10 +37,13 @@ const MainPage = () => {
     }, []);
     const user = useSelector((state: RootState) => state.user.user);
     console.log(user);
+    const useremail = localStorage.getItem('email')
+    const username=localStorage.getItem('name');
     return (
 
         <div className="bg-[#FFFBF3] p-8 space-y-12">
             {/* header */}
+            {/* <Header name={username} email={useremail}/> */}
             <div className="p-8 sm:p-1 flex flex-col gap-4">
                 <FilteringComponent setFilterRequest={setFilterRequest} />
                 <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
