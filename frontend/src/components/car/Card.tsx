@@ -27,7 +27,7 @@ export default function CarCard({
                 <img
                     src={imageUrl}
                     alt={name}
-                    className="rounded-[6px] w-full h-[180px] object-cover"
+                    className="rounded-[6px] w-full h-[180px] object-fill"
                 />
                 <div className="absolute top-0 left-0 bg-white text-sm font-normal px-2 py-1 rounded">
                     {status.toLowerCase().slice(0, 1).toUpperCase() + status.toLowerCase().slice(1)}

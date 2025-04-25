@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode } from "react";
 
 interface InputProps {
     labelText: string;
@@ -21,12 +21,12 @@ interface InputProps {
 
 const Input: React.FC<InputProps> = ({
     labelText,
-    placeholderText = '',
+    placeholderText = "",
     onChange,
-    type = 'text',
+    type = "text",
     value,
     inputId,
-    className = '',
+    className = "",
     onFocus,
     name,
     min,
@@ -55,7 +55,7 @@ const Input: React.FC<InputProps> = ({
                     minLength={minLength}
                     pattern={pattern}
                     required={required}
-                    className={`border gap-1 ${errors ? 'border-red-500' : 'border-gray-300'
+                    className={`border gap-1 ${errors ? "border-red-500" : "border-gray-300"
                         } focus:outline-none focus:border-black rounded-lg pl-3 pr-10 py-2 text-sm placeholder-gray-600 focus:ring w-full`}
                 />
 
@@ -72,8 +72,8 @@ const Input: React.FC<InputProps> = ({
             {/* <span className={`text-xs min-h-[1.25rem] ${errors ? 'text-red-500' : 'text-gray-600'} ${className}`}>
                 {errors ?? supportiveText ?? ' '}
             </span> */}
-            <span className={`text-xs min-h-[1.25rem] block ${errors ? 'text-red-500' : 'text-gray-600'} ${className}`}>
-                {errors ? String(errors) : supportiveText || '\u00A0'}
+            <span className={`text-xs min-h-[1.25rem] block ${errors ? "text-red-500" : "text-gray-600"} ${className}`}>
+                {errors ? String(errors) : supportiveText || "\u00A0"}
             </span>
 
 
