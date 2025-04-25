@@ -5,5 +5,5 @@ export interface MenuItem {
   }
   
 export interface MenuProps {
-    role_type: string;
+    role_type: string | null;
   }

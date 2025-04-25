@@ -71,16 +71,19 @@ const Input: React.FC<InputProps> = ({
           </div>
         )}
       </div>
-      {/* {supportiveText && (
-        <span className={`text-gray-600 text-xs ${className}`}>{supportiveText}</span>
-      // )} */}
-      {/* Always reserve space for supportive text to prevent layout shift */}
-      <span
+      {/* <span
         className={`text-xs ${
           errors ? "text-red-500" : "text-gray-600"
         } ${className}`}
       >
         {errors ?? supportiveText ?? " "}
+      </span> */}
+      <span
+        className={`text-xs ${
+          errors ? "text-red-500" : "text-gray-600"
+        } ${className} block min-h-[20px]`}
+      >
+        {errors || supportiveText || "\u00A0"}
       </span>
     </div>
   );

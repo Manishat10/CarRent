@@ -1,19 +1,14 @@
 import React, { useState } from "react";
 import Input from "../../common/Input/Input.tsx";
 import { Button } from "../../components/Button.tsx";
-import img from "../../assets/car_reg.png";
+// import img from "../../assets/car_reg.png";
 import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import userData from "../../assets/JSON/user.json";
 import data from '../../assets/JSON/db.json'
-
-import {
-  FormData,
-  Errors,
-  User,
-} from "../../types/Registration/registration.ts";
+import {FormData,Errors,} from "../../types/Registration/registration.ts";
 import axios from "axios";
-import { getUserRole } from "../../helpers/roleAssign.ts";
+
+// import { roleType } from "../../helpers/roleAssign.ts";
 
 const Registration: React.FC = () => {
   const [formData, setFormData] = useState<FormData>({
@@ -51,6 +46,11 @@ const Registration: React.FC = () => {
       [fieldName]: "",
     });
   };
+  const handleCancel = () => {
+    localStorage.clear(); // Clears all localStorage data
+    navigate('/');       // Redirects to homepage
+  };
+
   const users = data.registrations || [];
   const validateForm = (): boolean => {
     const regex = /^[A-Za-z]+$/;
@@ -135,7 +135,7 @@ const Registration: React.FC = () => {
     e.preventDefault();
 
     // dispatch(storeRegistrationData(formData));
-    const role=getUserRole(formData.email);
+    // const role=roleType(formData.email);
 
     if (validateForm()) {
       const newUser = {
@@ -143,13 +143,10 @@ const Registration: React.FC = () => {
         surname: formData.surname,
         email: formData.email,
         password: formData.password,
-        Role:role
+        Role:'Client'
       };
 
       //updated Add
-
-      localStorage.setItem("name", formData.name);
-      localStorage.setItem("email", formData.email);
       localStorage.setItem("accountCreated", "true"); // Set toast trigger
 
       axios
@@ -170,10 +167,10 @@ const Registration: React.FC = () => {
   // console.log('Stored registration data:', registrationData);
   return (
     <div className="flex flex-col h-[100vh] max-h-max md:flex-row bg-[#FFFBF3] registration-page">
-      <div className="w-full h-full hidden md:block md:w-1/2 md:h-auto overflow-hidden">
+      {/* <div className="w-full h-full hidden md:block md:w-1/2 md:h-auto overflow-hidden">
         <img src={img} alt="img" className="w-full object-cover" />
-      </div>
-      <div className="w-full h-full md:w-1/2 justify-center md:justify-center md:items-center registration-form-section">
+      </div> */}
+      <div className="w-full h-full  justify-center md:justify-center md:items-center registration-form-section">
         <div className=" pt-18 md:pt-8">
           <div className="text-center registration-header text-3xl md:text-3xl lg:text-[56px] font-semibold">
             <h1>Create an account</h1>
@@ -323,7 +320,7 @@ const Registration: React.FC = () => {
               <Button
                 variant={"secondary-m"}
                 className="flex-1 w-full"
-                onClick={() => navigate("/")}
+                onClick={handleCancel}
               >
                 Cancel
               </Button>

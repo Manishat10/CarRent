@@ -7,9 +7,14 @@ import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
 import Footer from "../components/Footer";
 import Header from "../common/Header/Header";
+import { useSelector } from "react-redux";
+import { RootState } from "../store";
+interface MainPageProps {
+    role: string;
+}
 import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
-interface MainPageProps{
-    role:string;
+interface MainPageProps {
+    role: string;
 }
 
 const MainPage = ({ role }: MainPageProps) => {
@@ -19,7 +24,8 @@ const MainPage = ({ role }: MainPageProps) => {
         console.log(filterRequest)
     })
     const navigate = useNavigate();
-
+    const name = "John Doe";  // Example user name (you can fetch this from Redux)
+    const email = "johndoe@example.com";  // Example user email (fetch from Redux)
     async function fetchData() {
         const response = await fetch("https://hackend.in/api/v1/cars/popular", {
             method: "GET",
@@ -36,14 +42,17 @@ const MainPage = ({ role }: MainPageProps) => {
     }, []);
 
     //added by feature/EPMEDAI-16580
-    const username=localStorage.getItem('name')
-    const useremail=localStorage.getItem('email')
+    const useremail = localStorage.getItem('email')
+    const username=localStorage.getItem('name');
+    
+    
+    const user = useSelector((state: RootState) => state.user.user);
+    console.log(user);
     return (
-        <>
-        <Header name={username} email={useremail}/>
+    
         <div className=" m-8 bg-[#FFFBF3] p-3 space-y-12">
             {/* header */}
-            
+            <Header name={username} email={useremail}/>
             <div className="p-8 sm:p-1 flex flex-col gap-4">
                 <FilteringComponent setFilterRequest={setFilterRequest} />
                 <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
@@ -78,9 +87,8 @@ const MainPage = ({ role }: MainPageProps) => {
             {/*Footer component */}
             <Footer role={role} />
         </div>
-        </>
-        
-        
+
+
     );
 };
 

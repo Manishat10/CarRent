@@ -12,6 +12,7 @@ import Support from "./pages/dummy pages/Support.tsx";
 import Admin from "./pages/dummy pages/Admin.tsx";
 import AuthLayout from "./components/login_layout.tsx";
 import Main_layout from "./Main_layout.tsx";
+import Booking_Status from "./pages/Booking_Status.tsx";
 
 createRoot(document.getElementById("root")!).render(
     <Provider store={store}>
@@ -21,15 +22,20 @@ createRoot(document.getElementById("root")!).render(
             <Routes>
                 <Route element={<AuthLayout />}>
                     <Route path="/login" element={<Login />} />
-                    {/* <Route path="/registration" element={<Registration />} />  // couses problem->renders both when registration is called*/}  
+                    <Route path="/registration" element={<Registration />} /> 
+                     {/* // couses problem->renders both when registration is called   */}
                 </Route>
-                <Route path="/registration" element={<Registration />} />
+                {/* <Route path="/registration" element={<Registration />} /> */}
                 <Route element={<Main_layout />}>
                     <Route path="/" element={<App />} />
                     <Route path="/support" element={<Support />} />
                     <Route path="/admin" element={<Admin />} />
+                    <Route path="/mybooking" element={<Booking_Status />} />
                 </Route>
             </Routes>
         </BrowserRouter>
     </Provider>
 );
+
+
+

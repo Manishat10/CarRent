@@ -1,11 +1,11 @@
 import Header from "../../common/Header/Header"
 
-const name=localStorage.getItem('name');
-const email=localStorage.getItem('email')
+const useremail = localStorage.getItem("email");
+const username = localStorage.getItem("name");
 function Admin() {
     return (
         <div>
-            <Header name={name} email={email}/>
+            <Header name={username} email={useremail}/>
         </div>
     )
 }

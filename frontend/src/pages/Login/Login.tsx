@@ -8,6 +8,8 @@ import { IoMdEye } from 'react-icons/io'
 import { IoMdEyeOff } from 'react-icons/io'
 import { Link, useNavigate } from 'react-router-dom'
 
+import { useAppDispatch } from '../../store/hooks';
+import { loginSuccess } from '../../store/User/userSlice';
 
 
 
@@ -43,6 +45,7 @@ function Login() {
 
     //
 
+    const dispatch = useAppDispatch();
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -92,26 +95,32 @@ function Login() {
             );
 
             if (unserfound) {
-                console.log("user exist")
-                console.log(unserfound)
-                if (unserfound.Role === "Visitor") {
-                    console.log("Visitor")
-                    navigate("/")
+                dispatch(loginSuccess({
+                    name: unserfound.name,
+                    email: unserfound.email,
+                    role: unserfound.Role,
+                }));
+                localStorage.setItem('email',unserfound.email);
+                localStorage.setItem('name',unserfound.name);
+                localStorage.setItem('role',unserfound.Role);
 
-                } else if (unserfound.Role === "Admin") {
-
-                    console.log("Admin")
-                    navigate("/admin")
-                } else if (unserfound.Role === "Support") {
-                    console.log("Support")
-                    navigate("/support")
-
-
-                } else {
-                    console.log("Client")
-                    return "Client";
+                console.log(unserfound.Role)
+                switch (unserfound.Role) {
+                    case "Visitor":
+                        navigate("/");
+                        break;
+                    case "Admin":
+                        navigate("/admin");
+                        break;
+                    case "Support":
+                        navigate("/support");
+                        break;
+                    default:
+                        navigate("/");
+                        break;
                 }
             }
+
         }
 
 

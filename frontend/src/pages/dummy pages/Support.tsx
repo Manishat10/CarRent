@@ -1,13 +1,13 @@
-import Header from "../../common/Header/Header"
+import Header from "../../common/Header/Header";
 
-const name=localStorage.getItem('name');
-const email=localStorage.getItem('email');
+const useremail = localStorage.getItem("email");
+const username = localStorage.getItem("name");
 function Support() {
-    return (
-        <div>
-            <Header name={name} email={email}/>
-        </div>
-    )
+  return (
+    <div>
+      {username && useremail && <Header name={username} email={useremail} />}
+    </div>
+  );
 }
 
-export default Support
+export default Support;

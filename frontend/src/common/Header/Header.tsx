@@ -2,17 +2,26 @@ import React, { useState } from "react";
 import Menu from "./utils/Menu";
 import img from "../../assets/Logo.png";
 import profileimg from "../../assets/photo.png";
-import supportAgentsData from "../../assets/JSON/supportAgent.json"
-import adminData from "../../assets/JSON/admin.json";
 import { Link } from "react-router-dom";
 import { VscBell, VscThreeBars, VscClose } from "react-icons/vsc";
-import {HeaderProps} from "../../types/Header/header";
-import { LanguageOption } from "../../types/Header/header";
-import { UserRole } from "../../types/Header/header";
-import { getUserRole } from "../../helpers/roleAssign";
-const Header: React.FC<HeaderProps> = ({ name, email }) => {
+// import { roleType } from "../../helpers/roleAssign";
 
-  const roleType=getUserRole(email);
+interface HeaderProps {
+  name: string | null;
+  email: string | null;
+}
+
+interface LanguageOption {
+  lang_code: string;
+  lang_name: string;
+}
+
+type UserRole = "Visitor" | "Admin" | "Support" | "Client";
+
+const Header: React.FC<HeaderProps> = ({name}) => {
+   
+
+  const userName=localStorage.getItem('name');
 
   const [selectLanguage, setSelectLanguage] = useState<string>("EN");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -24,7 +33,10 @@ const Header: React.FC<HeaderProps> = ({ name, email }) => {
     { lang_code: "De", lang_name: "German" },
     { lang_code: "Zf", lang_name: "Chinese" },
   ];
-
+  
+  // const currentRole = roleType(email);
+  const currentRole=localStorage.getItem('role');
+  //console.log(currentRole);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -50,12 +62,12 @@ const Header: React.FC<HeaderProps> = ({ name, email }) => {
 
         {/* Desktop Menu */}
         <div className="hidden md:flex justify-center">
-          <Menu role_type={roleType} />
+          <Menu role_type={currentRole} />
         </div>
 
         {/* Desktop User Info */}
         <div className="hidden md:flex justify-end items-center text-sm md:text-base gap-2 p-2">
-          {roleType !== "Visitor" && (
+          {!currentRole || currentRole !== "Visitor" && (
             <div>
               <img
                 src={profileimg}
@@ -67,18 +79,18 @@ const Header: React.FC<HeaderProps> = ({ name, email }) => {
 
           <div className="hello_user">
             <p>
-              {roleType === "Visitor" ? (
+              {!currentRole || currentRole === "Visitor" ? (
                 <Link to="/login">Login</Link>
               ) : (
                 <>
-                  Hello, {name} ({roleType})
+                  Hello, {userName} ({currentRole})
                 </>
               )}
             </p>
           </div>
 
           <div className="notification_bell pl-2">
-            {roleType !== "Visitor" && <VscBell className="text-xl" />}
+            {currentRole !== "Visitor" && <VscBell className="text-xl" />}
           </div>
 
           <div className="application_language pl-1 pr-2">
@@ -119,7 +131,7 @@ const Header: React.FC<HeaderProps> = ({ name, email }) => {
                 </button>
               </div>
             </div>
-            {roleType !== "Visitor" && (
+            {currentRole !== "Visitor" && (
               <div className="mb-2">
                 <img
                   src={profileimg}
@@ -130,7 +142,7 @@ const Header: React.FC<HeaderProps> = ({ name, email }) => {
             )}
 
             <div className="text-center mb-2">
-              {roleType === "Visitor" ? (
+              {currentRole === "Visitor" ? (
                 <Link
                   to="/login"
                   className="hover:underline"
@@ -141,12 +153,12 @@ const Header: React.FC<HeaderProps> = ({ name, email }) => {
               ) : (
                 <div>
                   <p className="font-medium">Hello, {name}</p>
-                  <p className="text-sm text-gray-600">({roleType})</p>
+                  <p className="text-sm text-gray-600">({currentRole})</p>
                 </div>
               )}
             </div>
 
-            {roleType !== "Visitor" && (
+            {currentRole !== "Visitor" && (
               <div className="flex items-center justify-center space-x-4">
                 <button className="p-2 rounded-full hover:bg-gray-200">
                   <VscBell className="text-xl" />
@@ -172,7 +184,7 @@ const Header: React.FC<HeaderProps> = ({ name, email }) => {
 
           {/* Mobile Menu */}
           <div onClick={closeMenu} className="flex items-start">
-            <Menu role_type={roleType} />
+            <Menu role_type={currentRole} />
           </div>
         </div>
       </div>
