@@ -1,35 +1,28 @@
-import { useState } from 'react'
+import { useState } from "react";
 // import image from '../../assets/side-picture.png'
-import Input from '../../components/Input'
-import { Button } from '../../components/Button'
-import Alert from '../../hooks/Alertfile'
-import data from '../../assets/JSON/db.json'
-import { IoMdEye } from 'react-icons/io'
-import { IoMdEyeOff } from 'react-icons/io'
-import { Link, useNavigate } from 'react-router-dom'
-
-import { useAppDispatch } from '../../store/hooks';
-import { loginSuccess } from '../../store/User/userSlice';
-
-
+import Input from "../../components/Input";
+import { Button } from "../../components/Button";
+import Alert from "../../hooks/Alertfile";
+import data from "../../assets/JSON/db.json";
+import { IoMdEye } from "react-icons/io";
+import { IoMdEyeOff } from "react-icons/io";
+import { Link, useNavigate } from "react-router-dom";
 
 
 interface User {
-
     id: string;
     name: string;
     email: string;
     Role: string;
     password: string;
-
 }
 
 function Login() {
-    const [email, setEmail] = useState("")
-    const [password, setPassword] = useState("")
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
     const [error, seterror] = useState<validationError>({});
-    const [vaild, setvalid] = useState(false)
-    const [alert, setAlert] = useState<{ type: 'success' | 'error'; message: string; sub?: string } | null>(null);
+    const [vaild, setvalid] = useState(false);
+    const [alert, setAlert] = useState<{ type: "success" | "error"; message: string; sub?: string } | null>(null);
     const [showPassword, setShowPassword] = useState(false);
 
     const toggleShowPassword = () => setShowPassword((prev) => !prev);
@@ -40,51 +33,45 @@ function Login() {
         password?: string
     }
 
-    //added get user type->by feature/EPMEDAI-16580
-
-
-    //
-
-    const dispatch = useAppDispatch();
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
         let isvalid = true;
-        let validationError: validationError = {}
-        let errorMessages: string[] = [];
+        const validationError: validationError = {};
+        const errorMessages: string[] = [];
         if (email === "" || email === null) {
-            isvalid = false
-            validationError.email = "Email requireds"
+            isvalid = false;
+            validationError.email = "Email requireds";
             errorMessages.push(validationError.email);
         }
         else if (!/\S+@\S+\.\S+/.test(email)) {
             isvalid = false;
-            validationError.email = "Email is not valid"
+            validationError.email = "Email is not valid";
             errorMessages.push(validationError.email);
         }
 
         if (password === "" || password === null) {
-            isvalid = false
-            validationError.password = "Please enter your details"
+            isvalid = false;
+            validationError.password = "Please enter your details";
             errorMessages.push(validationError.password);
         }
         else if (password.length < 8) {
-            isvalid = false
-            validationError.password = "password lengthis less than requied"
+            isvalid = false;
+            validationError.password = "password lengthis less than requied";
             errorMessages.push(validationError.password);
         }
         else if (!/\d/.test(password)) {
-            isvalid = false
-            validationError.password = "Password requied altest one number "
+            isvalid = false;
+            validationError.password = "Password requied altest one number ";
             errorMessages.push(validationError.password);
         }
         else if ((!/[A-Z]/.test(password))) {
-            isvalid = false
-            validationError.password = "Password requied altest one capital letter "
+            isvalid = false;
+            validationError.password = "Password requied altest one capital letter ";
             errorMessages.push(validationError.password);
         }
-        seterror(validationError)
-        setvalid(isvalid)
+        seterror(validationError);
+        setvalid(isvalid);
 
 
 
@@ -93,31 +80,30 @@ function Login() {
                 (user) => user.email === email && user.password === password
 
             );
+            
 
             if (unserfound) {
-                dispatch(loginSuccess({
-                    name: unserfound.name,
-                    email: unserfound.email,
-                    role: unserfound.Role,
-                }));
                 localStorage.setItem('email',unserfound.email);
                 localStorage.setItem('name',unserfound.name);
                 localStorage.setItem('role',unserfound.Role);
+                console.log("user exist");
+                console.log(unserfound);
+                if (unserfound.Role === "Visitor") {
+                    console.log("Visitor");
+                    navigate("/");
 
-                console.log(unserfound.Role)
-                switch (unserfound.Role) {
-                    case "Visitor":
-                        navigate("/");
-                        break;
-                    case "Admin":
-                        navigate("/admin");
-                        break;
-                    case "Support":
-                        navigate("/support");
-                        break;
-                    default:
-                        navigate("/");
-                        break;
+                } else if (unserfound.Role === "Admin") {
+
+                    console.log("Admin");
+                    navigate("/admin");
+                } else if (unserfound.Role === "Support") {
+                    console.log("Support");
+                    navigate("/support");
+
+
+                } else {
+                    console.log("Client");
+                    return "Client";
                 }
             }
 
@@ -126,14 +112,14 @@ function Login() {
 
 
         else {
-            console.log("user does not exist")
+            console.log("user does not exist");
             setAlert({
-                message: 'Failed',
-                sub: 'User not found  ',
-                type: 'error'
-            })
+                message: "Failed",
+                sub: "User not found  ",
+                type: "error"
+            });
         }
-    }
+    };
 
 
 
@@ -231,7 +217,7 @@ function Login() {
                 </div>
             </div>
         </div >
-    )
+    );
 }
 
-export default Login
+export default Login;

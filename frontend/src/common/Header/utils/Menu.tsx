@@ -1,11 +1,12 @@
+/* eslint-disable indent */
 import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { MenuItem } from "../../../types/Header/menu";
 import { MenuProps } from "../../../types/Header/menu";
 
 const Menu: React.FC<MenuProps> = ({ role_type }) => {
-  const location = useLocation();
-  let menuItems: MenuItem[] = [];
+    const location = useLocation();
+    let menuItems: MenuItem[] = [];
 
   switch (role_type) {
     case "Admin":
