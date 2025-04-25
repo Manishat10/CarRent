@@ -5,10 +5,13 @@ import { Button } from "../components/Button";
 import { useNavigate } from "react-router";
 import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
-import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
 import { cars as popularCars } from "../assets/JSON/MainPg.json";
+import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
+import { useSelector } from "react-redux";
+import { RootState } from "../store";
+import Footer from "../components/Footer";
 
-const MainPage = ({ role }: { role?: string }) => {
+const MainPage = ({ role = "Visitor" }: { role?: string }) => {
     const [cars, setCars] = useState<CarCardT[]>([]);
     const [filterRequest, setFilterRequest] = useState<FilterRequest>({});
     useEffect(() => {
@@ -32,44 +35,46 @@ const MainPage = ({ role }: { role?: string }) => {
     useEffect(() => {
         getPopularCars();
     }, []);
-
-    //added by feature/EPMEDAI-16580
+    const user = useSelector((state: RootState) => state.user.user);
+    console.log(user);
     return (
-        <>
-            <div className="bg-[#FFFBF3] p-8 space-y-12">
-                {/* header */}
-                <div className="p-0 flex flex-col gap-4">
-                    <FilteringComponent setFilterRequest={setFilterRequest} />
-                    <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
-                    <div className="grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-3 md:grid-cols-12 md:gap-x-3 xl:grid-cols-12 xl:gap-x-4">
-                        {cars?.map((car) => (
-                            <div
-                                key={car.carId}
-                                className="col-span-4 sm:col-span-3 md:col-span-4 xl:col-span-3">
-                                <CarCard
-                                    imageUrl={car.imageUrl}
-                                    status={car.status}
-                                    name={car.model}
-                                    location={car.location}
-                                    rating={car.carRating}
-                                    pricePerDay={car.pricePerDay}
-                                    onBook={() => alert(`Booking ${car.carId}`)}
-                                    onViewDetails={() => alert(`Viewing details for ${car.model}`)}
-                                />
-                            </div>
-                        ))}
-                    </div>
-                    <Button variant="link" className="font-semibold text-sm ml-auto" onClick={() => navigate("/cars")}>
-                        View all cars
-                    </Button>
+
+        <div className=" m-8 bg-[#FFFBF3] p-3 space-y-12">
+            {/* header */}
+            <div className="p-8 sm:p-1 flex flex-col gap-4">
+                <FilteringComponent setFilterRequest={setFilterRequest} />
+                <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
+
+                <div className="grid grid-cols-4 gap-x-3 gap-y-4 sm:grid-cols-6 sm:gap-x-3 md:grid-cols-12 md:gap-x-3 xl:grid-cols-12 xl:gap-x-4">
+                    {cars?.map((car) => (
+                        <div
+                            key={car.carId}
+                            className="col-span-4 sm:col-span-3 md:col-span-4 xl:col-span-3">
+                            <CarCard
+                                imageUrl={car.imageUrl}
+                                status={car.status}
+                                name={car.model}
+                                location={car.location}
+                                rating={car.carRating}
+                                pricePerDay={car.pricePerDay}
+                                onBook={() => alert(`Booking ${car.carId}`)}
+                                onViewDetails={() => console.log(`Viewing details for ${car.model}`)}
+                            />
+                        </div>
+                    ))}
                 </div>
-                {/*About us */}
-                <AboutUs />
-                {/*FAQ component */}
-                <FAQComponent />
-                {/*Footer component */}
+                <Button variant="link" className="font-semibold text-sm ml-auto" onClick={() => navigate("/cars")}>
+                    View all cars
+                </Button>
             </div>
-        </>
+
+            {/*About us */}
+            <AboutUs />
+            {/*FAQ component */}
+            <FAQComponent />
+            {/*Footer component */}
+            <Footer role={role} />
+        </div>
     );
 };
 

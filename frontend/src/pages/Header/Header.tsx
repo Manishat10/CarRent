@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useAppSelector } from "../../store/hooks"; // Assuming this is where your Redux hooks are defined
 import Menu from "./utils/Menu";
 import img from "../../assets/Logo.png";
 import profileimg from "../../assets/photo.png";
@@ -6,6 +7,8 @@ import supportAgentsData from "../../assets/JSON/supportAgent.json";
 import adminData from "../../assets/JSON/admin.json";
 import { Link } from "react-router-dom";
 import { VscBell, VscThreeBars, VscClose } from "react-icons/vsc";
+import { LanguageOption, UserRole } from "../../types/Header/header";
+
 import { HeaderProps } from "../../types/Header/header";
 import { LanguageOption } from "../../types/Header/header";
 import { UserRole } from "../../types/Header/header";

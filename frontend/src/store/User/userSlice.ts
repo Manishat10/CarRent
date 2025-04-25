@@ -1,15 +1,18 @@
-// userSlice.ts
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-
-interface LoginUser {
-    name: string | null;
-    email: string | null;
-    isAuth: boolean;
-    role: string | null;
-}
 
 interface UserState {
     user: LoginUser | null;  // Better to use just 'user' instead of 'LoginUser'
+}
+
+interface LoginUser {
+    name: string;
+    email: string;
+    role: string;
+    isAuth: boolean;
+}
+
+interface UserState {
+    user: LoginUser | null;
 }
 
 const initialState: UserState = {
@@ -30,7 +33,7 @@ const userSlice = createSlice({
                 name: action.payload.name,
                 email: action.payload.email,
                 isAuth: true,  // Always true when login succeeds
-                role: action.payload.role,
+                role: action.payload.role || "Client",
             };
         },
         logout(state) {
