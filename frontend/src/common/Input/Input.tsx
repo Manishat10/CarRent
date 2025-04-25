@@ -17,6 +17,7 @@ interface InputProps {
     supportiveText?: string | ReactNode;
     icon?: React.ReactNode;
     errors?: string;
+    boxStyle? : string;
 }
 
 const Input: React.FC<InputProps> = ({
@@ -36,6 +37,7 @@ const Input: React.FC<InputProps> = ({
     supportiveText,
     icon,
     errors,
+    boxStyle
 }) => {
     return (
         <div className={`grid gap-1 ${className}`}>
@@ -58,7 +60,7 @@ const Input: React.FC<InputProps> = ({
                     minLength={minLength}
                     pattern={pattern}
                     required={required}
-                    className={`border gap-1 ${errors ? "border-red-500" : "border-gray-300"} focus:outline-none focus:border-black rounded-lg pl-3 pr-10 py-2 text-sm placeholder-gray-600 focus:ring w-full`}
+                    className={`border gap-1 ${errors ? "border-red-500" : "border-gray-300"} focus:outline-none focus:border-black rounded-lg pl-3 pr-10 py-2 text-sm placeholder-gray-600 focus:ring w-full ${boxStyle}`}
                 />
 
         {icon && (

@@ -239,6 +239,7 @@ const Registration: React.FC = () => {
                 className="pb-1"
                 errors={errors.email}
                 supportiveText={errors.email ? undefined : <p></p>}
+            
               />
               {/* {errors.email && (
                 <span className="error text-xs" style={{ color: "red" }}>
