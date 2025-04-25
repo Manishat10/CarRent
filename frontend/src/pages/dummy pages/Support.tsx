@@ -5,7 +5,7 @@ const username = localStorage.getItem("name");
 function Support() {
   return (
     <div>
-      {username && useremail && <Header name={username} email={useremail} />}
+      {/* {username && useremail && <Header name={username} email={useremail} />} */}
     </div>
   );
 }

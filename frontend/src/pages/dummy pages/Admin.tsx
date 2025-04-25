@@ -5,7 +5,7 @@ const username = localStorage.getItem("name");
 function Admin() {
     return (
         <div>
-            <Header name={username} email={useremail}/>
+            {/* <Header name={username} email={useremail}/> */}
         </div>
     )
 }

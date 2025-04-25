@@ -43,7 +43,7 @@ const MainPage = ({ role = "Visitor" }: { role?: string }) => {
 
         <div className="bg-[#FFFBF3] p-8 space-y-12">
             {/* header */}
-            <Header name={username} email={useremail}/>
+            {/* <Header name={username} email={useremail}/> */}
             <div className="p-8 sm:p-1 flex flex-col gap-4">
                 <FilteringComponent setFilterRequest={setFilterRequest} />
                 <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
