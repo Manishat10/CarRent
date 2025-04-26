@@ -3,10 +3,8 @@ import Input from "../../common/Input/Input.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import data from "../../assets/JSON/db.json";
 import { FormData, Errors } from "../../types/Registration/registration.ts";
 import axios from "axios";
-import userData from "../../assets/JSON/users.json";
 
 // import { roleType } from "../../helpers/roleAssign.ts";
 
@@ -51,8 +49,6 @@ const Registration: React.FC = () => {
     navigate("/"); // Redirects to homepage
   };
 
-  // const users = data.registrations || [];
-  const users = userData.userData || [];
   const validateForm = (): boolean => {
     const regex = /^[A-Za-z]+$/;
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -78,13 +74,14 @@ const Registration: React.FC = () => {
     if (!formData.email) newErrors.email = "Email is required";
     else if (!emailRegex.test(formData.email)) {
       newErrors.email = "The email is invalid";
-    } else if (
-      users.some(
-        (user) => user.email?.toLowerCase() === formData.email.toLowerCase()
-      )
-    ) {
-      newErrors.email = "This email is already registered.";
-    }
+    } 
+    // else if (
+    //   users.some(
+    //     (user) => user.email?.toLowerCase() === formData.email.toLowerCase()
+    //   )
+    // ) {
+    //   newErrors.email = "This email is already registered.";
+    // }
 
     if (!formData.password) {
       newErrors.password = "Password is required";
@@ -157,11 +154,21 @@ const Registration: React.FC = () => {
           navigate("/login");
         })
         .catch((error) => {
-          console.error(
-            "Registration failed:",
-            error.response || error.message
-          );
-          alert("Registration failed. Please check the console.");
+          if (error.response && error.response.status === 400) {
+            const serverError = error.response.data.error;
+            
+            if (serverError === "User already exists.") {
+              setErrors((prevErrors) => ({
+                ...prevErrors,
+                email: "This email is already registered.",
+              }));
+            } else {
+              alert(serverError || "Registration failed. Please try again.");
+            }
+          } else {
+            console.error("Registration failed:", error);
+            alert("Registration failed. Please try again later.");
+          }
         });
     }
   };
