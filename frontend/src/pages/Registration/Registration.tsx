@@ -145,6 +145,7 @@ const Registration: React.FC = () => {
                 .post("https://demodata-9bjf.onrender.com/api/v1/auth/sign-up", newUser)
                 .then((response) => {
                     console.log("User registered successfully:", response.data);
+                    localStorage.setItem('registerSuccess', 'true');//trigger toast
                     navigate("/login");
                 })
                 .catch((error) => {

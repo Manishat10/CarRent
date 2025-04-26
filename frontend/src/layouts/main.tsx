@@ -3,16 +3,15 @@ import { Outlet } from "react-router-dom";
 import Footer from "../components/Footer";
 import { useSelector } from "react-redux";
 import { RootState } from "../store";
+import Header from "../common/Header/Header";
 
 const MainLayout = () => {
-    // const email = useSelector((state: RootState) => state.user.email);
     const role = useSelector((state: RootState) => state.user.role);
-    // const username = useSelector((state: RootState) => state.user.username);
 
     return (
         <>
             <main>
-                {/* <Header name={username} email={email} /> */}
+                <Header/>
                 <Outlet />
                 <Footer role={role} />
             </main>
