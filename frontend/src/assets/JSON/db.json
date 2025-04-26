@@ -1,44 +1,44 @@
 {
-  "registrations": [
-    {
-      "id": "1894",
-      "name": "kumari",
-      "surname": "sakshi",
-      "email": "kumari_sakshi@epam.com",
-      "password": "Ssfdgf@12345",
-      "Role": "Admin"
-    },
-    {
-      "id": "4036",
-      "name": "Kajol",
-      "surname": "Murmu",
-      "email": "kajol1234@gmail.com",
-      "password": "Kajol@1234",
-      "Role": "Support"
-    },
-    {
-      "id": "30cb",
-      "name": "kumari",
-      "surname": "sakshi",
-      "email": "kumari_sakshi@epam.comsfsaefsef",
-      "password": "Ka@12345678",
-      "Role": "Support"
-    },
-    {
-      "id": "352d",
-      "name": "K",
-      "surname": "A",
-      "email": "ka12@gmail.com",
-      "password": "Ka@12345678",
-      "Role": "Client"
-    },
-    {
-      "id": "9f9a",
-      "name": "Amiya",
-      "surname": "Maity",
-      "email": "amiya1234@gmail.com",
-      "password": "Amiya@1234",
-      "Role": "Client"
-    }
-  ]
+    "registrations": [
+        {
+            "id": "1894",
+            "name": "kumari",
+            "surname": "sakshi",
+            "email": "kumari_sakshi@epam.com",
+            "password": "Ssfdgf@12345",
+            "Role": "Admin"
+        },
+        {
+            "id": "4036",
+            "name": "Kajol",
+            "surname": "Murmu",
+            "email": "kajol1234@gmail.com",
+            "password": "Kajol@1234",
+            "Role": "Support"
+        },
+        {
+            "id": "30cb",
+            "name": "kumari",
+            "surname": "sakshi",
+            "email": "kumari_sakshi@epam.comsfsaefsef",
+            "password": "Ka@12345678",
+            "Role": "Support"
+        },
+        {
+            "id": "352d",
+            "name": "K",
+            "surname": "A",
+            "email": "ka12@gmail.com",
+            "password": "Ka@12345678",
+            "Role": "Client"
+        },
+        {
+            "id": "9f9a",
+            "name": "Amiya",
+            "surname": "Maity",
+            "email": "amiya1234@gmail.com",
+            "password": "Amiya@1234",
+            "Role": "Client"
+        }
+    ]
 }
