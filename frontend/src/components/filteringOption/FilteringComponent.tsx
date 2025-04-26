@@ -125,7 +125,7 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
     }
 
     return (
-        <div className="sm:p-2">
+        <div>
             <h1 className="text-4xl font-bold mb-6 pb-2 inline-block">
                 Choose a car for rental
             </h1>
