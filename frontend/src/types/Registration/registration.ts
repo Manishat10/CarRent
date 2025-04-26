@@ -4,11 +4,12 @@ export interface FormData {
   email: string;
   password: string;
   confirmpassword: string;
-  role:string|null;
+  role: string | null;
 }
 export interface User {
   id: number;
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phone: string;
   password: string;

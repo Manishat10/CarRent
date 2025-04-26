@@ -9,6 +9,9 @@
         }
     ],
     "compilerOptions": {
-        "strict": true
+        "strict": true,
+        "types": [
+            "vitest/globals"
+        ],
     }
 }

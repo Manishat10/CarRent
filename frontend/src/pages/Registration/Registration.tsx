@@ -33,11 +33,11 @@ const Registration: React.FC = () => {
   const toggleShowConfirmPassword = () =>
     setShowConfirmPassword((prev) => !prev);
 
-  const handleChange = (fieldName: keyof FormData) => (value: string) => {
-    setFormData({
-      ...formData,
-      [fieldName]: value,
-    });
+    const handleChange = (fieldName: keyof FormData) => (value: string) => {
+        setFormData({
+            ...formData,
+            [fieldName]: value,
+        });
 
     setErrors({
       ...errors,
@@ -103,16 +103,16 @@ const Registration: React.FC = () => {
         missing.push("one special character (@$!%*?&)");
       }
 
-      if (missing.length > 0) {
-        newErrors.password = `Password should contain at least ${missing.join(
-          ", "
-        )}`;
-      }
-    }
-    if (!formData.confirmpassword) {
-      newErrors.confirmpassword = "Password is required";
-    } else if (formData.confirmpassword !== formData.password)
-      newErrors.confirmpassword = "Passwords should match";
+            if (missing.length > 0) {
+                newErrors.password = `Password should contain at least ${missing.join(
+                    ", "
+                )}`;
+            }
+        }
+        if (!formData.confirmpassword) {
+            newErrors.confirmpassword = "Password is required";
+        } else if (formData.confirmpassword !== formData.password)
+            newErrors.confirmpassword = "Passwords should match";
 
     setErrors(newErrors);
 
@@ -132,8 +132,11 @@ const Registration: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // dispatch(storeRegistrationData(formData));
-    // const role=roleType(formData.email);
+    const navigate = useNavigate();
+    // const dispatch = useDispatch();
+    // const registrationData = useSelector((state: RootState) => state.registration.user);
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
 
     if (validateForm()) {
       const newUser = {
@@ -144,8 +147,14 @@ const Registration: React.FC = () => {
         role: formData.role,
       };
 
-      //updated Add
-      localStorage.setItem("accountCreated", "true"); // Set toast trigger
+        if (validateForm()) {
+            const newUser = {
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                email: formData.email,
+                password: formData.password,
+                Role: 'Client'
+            };
 
       axios
         .post("https://demodata-9bjf.onrender.com/api/v1/auth/sign-up", newUser)
@@ -210,7 +219,7 @@ const Registration: React.FC = () => {
                 />
                 {/* {errors.name && (
                   <span className="error text-xs" style={{ color: "red" }}>
-                    {errors.name}
+                    {errors.firstName}
                   </span>
                 )} */}
               </div>
@@ -230,7 +239,7 @@ const Registration: React.FC = () => {
                 />
                 {/* {errors.surname && (
                   <span className="error text-xs block min-h-[18px]" style={{ color: "red" }}>
-                    {errors.surname}
+                    {errors.lastName}
                   </span>
                 )} */}
               </div>
@@ -290,68 +299,68 @@ const Registration: React.FC = () => {
                   {errors.password}
                 </span>
               )} */}
-            </div>
-            <div className="">
-              <Input
-                type={showConfirmPassword ? "text" : "password"}
-                name="confirmpassword"
-                value={formData.confirmpassword}
-                onChange={handleChange("confirmpassword")}
-                placeholderText="Confirm password"
-                labelText="Password"
-                inputId="confirmpassword"
-                onFocus={handleFocus("confirmpassword")}
-                errors={errors.confirmpassword}
-                icon={
-                  showConfirmPassword ? (
-                    <IoMdEyeOff
-                      onClick={toggleShowConfirmPassword}
-                      className="cursor-pointer"
-                    />
-                  ) : (
-                    <IoMdEye
-                      onClick={toggleShowConfirmPassword}
-                      className="cursor-pointer"
-                    />
-                  )
-                }
-                supportiveText={errors.confirmpassword ? undefined : <p></p>}
-              />
-              {/* {errors.confirmpassword && (
+                        </div>
+                        <div className="">
+                            <Input
+                                type={showConfirmPassword ? "text" : "password"}
+                                name="confirmpassword"
+                                value={formData.confirmpassword}
+                                onChange={handleChange("confirmpassword")}
+                                placeholderText="Confirm password"
+                                labelText="Password"
+                                inputId="confirmpassword"
+                                onFocus={handleFocus("confirmpassword")}
+                                errors={errors.confirmpassword}
+                                icon={
+                                    showConfirmPassword ? (
+                                        <IoMdEyeOff
+                                            onClick={toggleShowConfirmPassword}
+                                            className="cursor-pointer"
+                                        />
+                                    ) : (
+                                        <IoMdEye
+                                            onClick={toggleShowConfirmPassword}
+                                            className="cursor-pointer"
+                                        />
+                                    )
+                                }
+                                supportiveText={errors.confirmpassword ? undefined : <p></p>}
+                            />
+                            {/* {errors.confirmpassword && (
                 <span className="error text-xs" style={{ color: "red" }}>
                   {errors.confirmpassword}
                 </span>
               )} */}
-            </div>
+                        </div>
 
-            <div className="btn-section flex flex-row justify-center gap-4 md:gap-10 lg:gap:15 pt-4 pb-4 md:pt-4 md:pb-8">
-              <Button
-                variant={"secondary-m"}
-                className="flex-1 w-full"
-                onClick={handleCancel}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant={"primary-m"}
-                className="flex-1 w-full"
-                type="submit"
-              >
-                Register
-              </Button>
+                        <div className="btn-section flex flex-row justify-center gap-4 md:gap-10 lg:gap:15 pt-4 pb-4 md:pt-4 md:pb-8">
+                            <Button
+                                variant={"secondary-m"}
+                                className="flex-1 w-full"
+                                onClick={handleCancel}
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                variant={"primary-m"}
+                                className="flex-1 w-full"
+                                type="submit"
+                            >
+                                Register
+                            </Button>
+                        </div>
+                        <div className="pb-5">
+                            <p className="text-center">
+                                Already here?{" "}
+                                <Link to="/login">
+                                    <strong>Log in</strong>
+                                </Link>
+                            </p>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <div className="pb-5">
-              <p className="text-center">
-                Already here?{" "}
-                <Link to="/login">
-                  <strong>Log in</strong>
-                </Link>
-              </p>
-            </div>
-          </form>
         </div>
-      </div>
-    </div>
-  );
+    );
 };
 export default Registration;

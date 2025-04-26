@@ -1,118 +1,99 @@
 import { useState } from "react";
-// import image from '../../assets/side-picture.png'
-import Input from "../../components/Input";
-import { Button } from "../../components/Button";
-import Alert from "../../hooks/Alertfile";
-import { IoMdEye } from "react-icons/io";
-import { IoMdEyeOff } from "react-icons/io";
-import { Link, useNavigate } from "react-router-dom";
+import Input from '../../components/Input';
+import { Button } from '../../components/Button';
+import Alert from '../../hooks/Alertfile';
+import { IoMdEye, IoMdEyeOff } from 'react-icons/io';
+import { Link, useNavigate } from 'react-router-dom';
 import axios from "axios";
+import { useAppDispatch } from "../../store/hooks";
+import { loginSuccess } from "../../store/User/userSlice";
 
 function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [error, seterror] = useState<validationError>({});
+    const [error, setError] = useState<{ email?: string; password?: string }>({});
     const [alert, setAlert] = useState<{ type: "success" | "error"; message: string; sub?: string } | null>(null);
     const [showPassword, setShowPassword] = useState(false);
-
     const toggleShowPassword = () => setShowPassword((prev) => !prev);
     const navigate = useNavigate();
+    const dispatch = useAppDispatch();
 
-    interface validationError {
-        email?: string;
-        password?: string
-    }
-
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        let isValid = true;
+        const validationError: { email?: string; password?: string } = {};
 
-        let isvalid = true;
-        const validationError: validationError = {};
-        const errorMessages: string[] = [];
-        if (email === "" || email === null) {
-            isvalid = false;
-            validationError.email = "Email requireds";
-            errorMessages.push(validationError.email);
-        }
-        else if (!/\S+@\S+\.\S+/.test(email)) {
-            isvalid = false;
-            validationError.email = "Email is not valid";
-            errorMessages.push(validationError.email);
+        if (!email) {
+            isValid = false;
+            validationError.email = "Email is required";
+        } else if (!/\S+@\S+\.\S+/.test(email)) {
+            isValid = false;
+            validationError.email = "Invalid email format";
         }
 
-        if (password === "" || password === null) {
-            isvalid = false;
-            validationError.password = "Please enter your details";
-            errorMessages.push(validationError.password);
+        if (!password) {
+            isValid = false;
+            validationError.password = "Password is required";
+        } else if (password.length < 8) {
+            isValid = false;
+            validationError.password = "Password must be at least 8 characters";
+        } else if (!/\d/.test(password)) {
+            isValid = false;
+            validationError.password = "Password must include a number";
+        } else if (!/[A-Z]/.test(password)) {
+            isValid = false;
+            validationError.password = "Password must include an uppercase letter";
         }
-        else if (password.length < 8) {
-            isvalid = false;
-            validationError.password = "password lengthis less than requied";
-            errorMessages.push(validationError.password);
-        }
-        else if (!/\d/.test(password)) {
-            isvalid = false;
-            validationError.password = "Password requied altest one number ";
-            errorMessages.push(validationError.password);
-        }
-        else if ((!/[A-Z]/.test(password))) {
-            isvalid = false;
-            validationError.password = "Password requied altest one capital letter ";
-            errorMessages.push(validationError.password);
-        }
-        seterror(validationError);
 
+        setError(validationError);
 
-
-        if (isvalid) {
-            const newUser = {
-                email: email,
-                password: password,
-            };
-            console.log(newUser);
-            // localStorage.setItem("user", JSON.stringify(newUser));
-            // localStorage.setItem("accountCreated", "true"); // Set toast trigger
-            axios.post("https://demodata-9bjf.onrender.com/api/v1/auth/sign-in", newUser)
+        if (isValid) {
+            axios.post("https://demodata-9bjf.onrender.com/api/v1/auth/sign-in", { email, password })
                 .then((response) => {
-                    const role = response.data.role;
-                    if (role === "Visitor") {
-                        navigate("/");
-                    } else if (role === "Admin") {
-                        navigate("/admin");
-                    } else if (role === "Support") {
-                        navigate("/support");
-                    } else {
-                        return "Client";
-                    }
+                    console.log("API response:", response);
+
+                    const { username, role } = response.data;
+
+
+                    console.log("User data:", username, email, role);
+
+                    dispatch(loginSuccess({
+                        username: username,
+                        email: email,
+                        role: role,
+                        isAuth: true
+                    }));
+
+                    if (role === "Admin") navigate('/admin');
+                    else if (role === "Support") navigate("/support");
+                    else navigate("/");
                 })
                 .catch((error) => {
                     console.log("Login failed", error);
+                    setAlert({
+                        type: "error",
+                        message: "Login Failed",
+                        sub: error.response?.data?.error || "Something went wrong"
+                    });
                 });
-        }
-
-        else {
-            console.log("user does not exist");
+        } else {
             setAlert({
-                message: "Failed",
-                sub: "User not found  ",
+                message: "Validation Error",
+                sub: "Please fix the highlighted fields",
                 type: "error"
             });
         }
     };
-
-
-
-
     return (
-        <div className=''>
+        <div className='p-5 sm:p-2'>
             {/* <div className="side-picture    md:w-1/2 ">
                 <img src={image} alt="" className='md:block  object-cover hidden h-screen w-full' />
 
             </div> */}
             <div className=" w-full md:w-1/2  fixed items-center justify-center">
 
-                <div className=" sm:p-4 md:w-2/3 pl-6 ">
-                    <div className="   z-30">
+                <div className=" sm:p-4 md:w-2/3   ">
+                    <div className=" md:left-4/6 left-1/3  fixed z-30">
                         {alert && (
                             <Alert
                                 type={alert.type}
@@ -130,7 +111,7 @@ function Login() {
                     <span className='text-gray-400 text-xl pt-2'>Glad to see you again</span>
 
 
-                    <form onSubmit={handleSubmit} className='flex  md:p-9  lg:pl-38 lg:pr-30  md:w-full flex-col pb-5'>
+                    <form onSubmit={handleSubmit} className='flex  md:p-2  lg:pl-38 lg:pr-30  md:w-full flex-col pb-5'>
 
                         <Input
                             inputId="email"
@@ -138,8 +119,8 @@ function Login() {
                             type=""
                             value={email}
                             onChange={(value: string) => setEmail(value)}
-                            placeholderText=" Write your email"
-
+                            placeholderText="Enter your email"
+                            className=''
                             errors={error.email} // Pass email error
                             supportiveText={
                                 error.email
@@ -158,9 +139,11 @@ function Login() {
                             type={showPassword ? "text" : "password"}
                             value={password}
                             onChange={(value: string) => setPassword(value)}
-                            placeholderText=" Write your password"
+                            placeholderText=" Enter your password"
                             min={8}
+
                             errors={error.password}
+                            className=''
                             icon={
                                 showPassword ? (
                                     <IoMdEyeOff onClick={toggleShowPassword} className="cursor-pointer" />
@@ -181,13 +164,14 @@ function Login() {
 
                         {/* <input type="password" value={password} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} placeholder="Write your password" name="" id="password" className='p-2 text-gray-400  bg-white  rounded-xl  border-2 border-gray-300' /> */}
 
-                        <Button variant='primary-m' className='p-4 mt-6' >
+                        <Button variant='primary-s' className='mt-4 p-2' >
                             Login
+
                         </Button>
                     </form>
                     <span className='flex '><h2 className='text-gray-400'>New here? </h2>
                         <Link to="/registration" className='text-black-600 ml-2'>
-                            <strong> Create an account</strong>
+                            <strong> create an account</strong>
                         </Link>
 
                     </span>

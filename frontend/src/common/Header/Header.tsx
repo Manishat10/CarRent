@@ -18,10 +18,10 @@ interface LanguageOption {
 
 type UserRole = "Visitor" | "Admin" | "Support" | "Client";
 
-const Header: React.FC<HeaderProps> = ({name}) => {
-   
+const Header: React.FC<HeaderProps> = ({ name }) => {
 
-  const userName=localStorage.getItem('name');
+
+  const userName = localStorage.getItem('name');
 
   const [selectLanguage, setSelectLanguage] = useState<string>("EN");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -33,9 +33,9 @@ const Header: React.FC<HeaderProps> = ({name}) => {
     { lang_code: "De", lang_name: "German" },
     { lang_code: "Zf", lang_name: "Chinese" },
   ];
-  
+
   // const currentRole = roleType(email);
-  const currentRole=localStorage.getItem('role');
+  const currentRole = localStorage.getItem('role');
   //console.log(currentRole);
 
   const toggleMenu = () => {
@@ -111,9 +111,8 @@ const Header: React.FC<HeaderProps> = ({name}) => {
 
       {/* Mobile Menu Sidebar */}
       <div
-        className={`fixed inset-y-0 left-0 transform ${
-          isMenuOpen ? "translate-x-0" : "-translate-x-full"
-        } 
+        className={`fixed inset-y-0 left-0 transform ${isMenuOpen ? "translate-x-0" : "-translate-x-full"
+          } 
                        md:hidden transition-transform duration-300 ease-in-out z-50 w-64 bg-[#fef5e3] shadow-lg overflow-y-auto`}
       >
         <div className="p-4">
