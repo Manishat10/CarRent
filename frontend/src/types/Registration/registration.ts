@@ -1,6 +1,6 @@
 export interface FormData {
-  name: string;
-  surname: string;
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
   confirmpassword: string;
@@ -15,8 +15,8 @@ export interface User {
   registration_date: string;
 }
 export interface Errors {
-  name: string;
-  surname: string;
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
   confirmpassword: string;

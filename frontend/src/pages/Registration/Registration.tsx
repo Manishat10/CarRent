@@ -10,8 +10,8 @@ import axios from "axios";
 
 const Registration: React.FC = () => {
   const [formData, setFormData] = useState<FormData>({
-    name: "",
-    surname: "",
+    firstName: "",
+    lastName: "",
     email: "",
     password: "",
     confirmpassword: "",
@@ -19,8 +19,8 @@ const Registration: React.FC = () => {
   });
 
   const [errors, setErrors] = useState<Errors>({
-    name: "",
-    surname: "",
+    firstName: "",
+    lastName: "",
     email: "",
     password: "",
     confirmpassword: "",
@@ -54,21 +54,21 @@ const Registration: React.FC = () => {
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
     const newErrors: Errors = {
-      name: "",
-      surname: "",
+      firstName: "",
+      lastName: "",
       email: "",
       password: "",
       confirmpassword: "",
     };
 
-    if (!formData.name) newErrors.name = "Name is required";
-    else if (!regex.test(formData.name)) {
-      newErrors.name = "Only Latin letters are allowed";
+    if (!formData.firstName) newErrors.firstName = "Name is required";
+    else if (!regex.test(formData.firstName)) {
+      newErrors.firstName = "Only Latin letters are allowed";
     }
 
-    if (!formData.surname) newErrors.surname = "Surname is required";
-    if (formData.surname && !regex.test(formData.surname)) {
-      newErrors.surname = "Only Latin letters are allowed";
+    if (!formData.lastName) newErrors.lastName = "Surname is required";
+    if (formData.lastName && !regex.test(formData.lastName)) {
+      newErrors.lastName = "Only Latin letters are allowed";
     }
 
     if (!formData.email) newErrors.email = "Email is required";
@@ -137,8 +137,8 @@ const Registration: React.FC = () => {
 
     if (validateForm()) {
       const newUser = {
-        firstName: formData.name,
-        lastName: formData.surname,
+        firstName: formData.firstName,
+        lastName: formData.lastName,
         email: formData.email,
         password: formData.password,
         role: formData.Role,
@@ -199,14 +199,14 @@ const Registration: React.FC = () => {
                 <Input
                   type="text"
                   name="name"
-                  value={formData.name}
-                  onChange={handleChange("name")}
+                  value={formData.firstName}
+                  onChange={handleChange("firstName")}
                   placeholderText="Write your name"
                   labelText="Name"
                   inputId="name"
-                  onFocus={handleFocus("name")}
-                  errors={errors.name}
-                  supportiveText={errors.name ? undefined : " "}
+                  onFocus={handleFocus("firstName")}
+                  errors={errors.firstName}
+                  supportiveText={errors.firstName ? undefined : " "}
                 />
                 {/* {errors.name && (
                   <span className="error text-xs" style={{ color: "red" }}>
@@ -219,14 +219,14 @@ const Registration: React.FC = () => {
                 <Input
                   type="text"
                   name="Surame"
-                  value={formData.surname}
-                  onChange={handleChange("surname")}
+                  value={formData.lastName}
+                  onChange={handleChange("lastName")}
                   placeholderText="Write your surname"
                   labelText="Surname"
                   inputId="Surname"
-                  onFocus={handleFocus("surname")}
-                  errors={errors.surname}
-                  supportiveText={errors.surname ? undefined : " "}
+                  onFocus={handleFocus("lastName")}
+                  errors={errors.lastName}
+                  supportiveText={errors.lastName ? undefined : " "}
                 />
                 {/* {errors.surname && (
                   <span className="error text-xs block min-h-[18px]" style={{ color: "red" }}>
