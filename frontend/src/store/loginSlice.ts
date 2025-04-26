@@ -1,4 +1,4 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 interface UserState {
     isLoggedIn: boolean;
@@ -10,17 +10,17 @@ interface UserState {
 
 const initialState: UserState = {
     isLoggedIn: false,
-    id: '',
-    name: '',
-    email: '',
-    role: '',
+    id: "",
+    name: "",
+    email: "",
+    role: "",
 };
 
 const loginSlice = createSlice({
-    name: 'login',
+    name: "login",
     initialState,
     reducers: {
-        setLogin: (state, action: PayloadAction<UserState>) => {
+        setLogin: (_state, action: PayloadAction<UserState>) => {
             return { ...action.payload, isLoggedIn: true };
         },
         logout: () => initialState,
