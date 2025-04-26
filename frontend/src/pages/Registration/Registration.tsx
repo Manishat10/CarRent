@@ -3,9 +3,10 @@ import Input from "../../common/Input/Input.tsx";
 import { Button } from "../../components/Button.tsx";
 import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
-import data from '../../assets/JSON/db.json'
-import {FormData,Errors,} from "../../types/Registration/registration.ts";
+import data from "../../assets/JSON/db.json";
+import { FormData, Errors } from "../../types/Registration/registration.ts";
 import axios from "axios";
+import userData from "../../assets/JSON/users.json";
 
 // import { roleType } from "../../helpers/roleAssign.ts";
 
@@ -16,23 +17,23 @@ const Registration: React.FC = () => {
     email: "",
     password: "",
     confirmpassword: "",
-    Role:""
+    Role: "Client",
   });
 
-    const [errors, setErrors] = useState<Errors>({
-        name: "",
-        surname: "",
-        email: "",
-        password: "",
-        confirmpassword: "",
-    });
+  const [errors, setErrors] = useState<Errors>({
+    name: "",
+    surname: "",
+    email: "",
+    password: "",
+    confirmpassword: "",
+  });
 
-    const [showPassword, setShowPassword] = useState(false);
-    const toggleShowPassword = () => setShowPassword((prev) => !prev);
+  const [showPassword, setShowPassword] = useState(false);
+  const toggleShowPassword = () => setShowPassword((prev) => !prev);
 
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const toggleShowConfirmPassword = () =>
-        setShowConfirmPassword((prev) => !prev);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const toggleShowConfirmPassword = () =>
+    setShowConfirmPassword((prev) => !prev);
 
   const handleChange = (fieldName: keyof FormData) => (value: string) => {
     setFormData({
@@ -47,62 +48,63 @@ const Registration: React.FC = () => {
   };
   const handleCancel = () => {
     localStorage.clear(); // Clears all localStorage data
-    navigate('/');       // Redirects to homepage
+    navigate("/"); // Redirects to homepage
   };
 
-  const users = data.registrations || [];
+  // const users = data.registrations || [];
+  const users = userData.userData || [];
   const validateForm = (): boolean => {
     const regex = /^[A-Za-z]+$/;
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
-        const newErrors: Errors = {
-            name: "",
-            surname: "",
-            email: "",
-            password: "",
-            confirmpassword: "",
-        };
+    const newErrors: Errors = {
+      name: "",
+      surname: "",
+      email: "",
+      password: "",
+      confirmpassword: "",
+    };
 
-        if (!formData.name) newErrors.name = "Name is required";
-        else if (!regex.test(formData.name)) {
-            newErrors.name = "Only Latin letters are allowed";
-        }
+    if (!formData.name) newErrors.name = "Name is required";
+    else if (!regex.test(formData.name)) {
+      newErrors.name = "Only Latin letters are allowed";
+    }
 
-        if (!formData.surname) newErrors.surname = "Surname is required";
-        if (formData.surname && !regex.test(formData.surname)) {
-            newErrors.surname = "Only Latin letters are allowed";
-        }
+    if (!formData.surname) newErrors.surname = "Surname is required";
+    if (formData.surname && !regex.test(formData.surname)) {
+      newErrors.surname = "Only Latin letters are allowed";
+    }
 
     if (!formData.email) newErrors.email = "Email is required";
     else if (!emailRegex.test(formData.email)) {
       newErrors.email = "The email is invalid";
     } else if (
       users.some(
-        (user) => user.email.toLowerCase() === formData.email.toLowerCase()
+        (user) => user.email?.toLowerCase() === formData.email.toLowerCase()
       )
     ) {
       newErrors.email = "This email is already registered.";
     }
 
-        if (!formData.password) {
-            newErrors.password = "Password is required";
-        } else if (formData.password.length < 8) {
-            newErrors.password = "Password must be at least 8 characters long";
-        } else {
-            const missing = [];
+    if (!formData.password) {
+      newErrors.password = "Password is required";
+    } else if (formData.password.length < 8) {
+      newErrors.password = "Password must be at least 8 characters long";
+    } else {
+      const missing = [];
 
-            if (!/[A-Z]/.test(formData.password)) {
-                missing.push("one capital letter");
-            }
-            if (!/[a-z]/.test(formData.password)) {
-                missing.push("one lowercase letter");
-            }
-            if (!/\d/.test(formData.password)) {
-                missing.push("one digit");
-            }
-            if (!/[@$!%*?&]/.test(formData.password)) {
-                missing.push("one special character (@$!%*?&)");
-            }
+      if (!/[A-Z]/.test(formData.password)) {
+        missing.push("one capital letter");
+      }
+      if (!/[a-z]/.test(formData.password)) {
+        missing.push("one lowercase letter");
+      }
+      if (!/\d/.test(formData.password)) {
+        missing.push("one digit");
+      }
+      if (!/[@$!%*?&]/.test(formData.password)) {
+        missing.push("one special character (@$!%*?&)");
+      }
 
       if (missing.length > 0) {
         newErrors.password = `Password should contain at least ${missing.join(
@@ -115,10 +117,10 @@ const Registration: React.FC = () => {
     } else if (formData.confirmpassword !== formData.password)
       newErrors.confirmpassword = "Passwords should match";
 
-        setErrors(newErrors);
+    setErrors(newErrors);
 
-        return Object.values(newErrors).every((value) => value === "");
-    };
+    return Object.values(newErrors).every((value) => value === "");
+  };
 
   const handleFocus = (fieldName: keyof FormData) => () => {
     setErrors((prevErrors) => ({
@@ -126,7 +128,7 @@ const Registration: React.FC = () => {
       [fieldName]: "", // Reset the error when input is focused
     }));
   };
-  
+
   const navigate = useNavigate();
   // const dispatch = useDispatch();
   // const registrationData = useSelector((state: RootState) => state.registration.user);
@@ -138,18 +140,18 @@ const Registration: React.FC = () => {
 
     if (validateForm()) {
       const newUser = {
-        name: formData.name,
-        surname: formData.surname,
+        firstName: formData.name,
+        lastName: formData.surname,
         email: formData.email,
         password: formData.password,
-        Role:'Client'
+        role: formData.Role,
       };
 
       //updated Add
       localStorage.setItem("accountCreated", "true"); // Set toast trigger
 
       axios
-        .post("http://localhost:8000/registrations", newUser)
+        .post("https://demodata-9bjf.onrender.com/api/v1/auth/sign-up", newUser)
         .then((response) => {
           console.log("User registered successfully:", response.data);
           navigate("/login");
@@ -204,7 +206,7 @@ const Registration: React.FC = () => {
                     {errors.name}
                   </span>
                 )} */}
-                            </div>
+              </div>
 
               <div className="flex-1">
                 <Input
@@ -239,45 +241,44 @@ const Registration: React.FC = () => {
                 className="pb-1"
                 errors={errors.email}
                 supportiveText={errors.email ? undefined : <p></p>}
-            
               />
               {/* {errors.email && (
                 <span className="error text-xs" style={{ color: "red" }}>
                   {errors.email}
                 </span>
               )} */}
-                        </div>
-                        <div className="">
-                            <Input
-                                type={showPassword ? "text" : "password"}
-                                name="password"
-                                value={formData.password}
-                                onChange={handleChange("password")}
-                                placeholderText="Create password"
-                                labelText="Password"
-                                inputId="password"
-                                onFocus={handleFocus("password")}
-                                errors={errors.password}
-                                icon={
-                                    showPassword ? (
-                                        <IoMdEyeOff
-                                            onClick={toggleShowPassword}
-                                            className="cursor-pointer"
-                                        />
-                                    ) : (
-                                        <IoMdEye
-                                            onClick={toggleShowPassword}
-                                            className="cursor-pointer"
-                                        />
-                                    )
-                                }
-                                supportiveText={
-                                    errors.password
-                                        ? undefined
-                                        : "Minimum 8 characters with at least one capital letter and one digit"
-                                }
-                            />
-                            {/* {errors.password && (
+            </div>
+            <div className="">
+              <Input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={formData.password}
+                onChange={handleChange("password")}
+                placeholderText="Create password"
+                labelText="Password"
+                inputId="password"
+                onFocus={handleFocus("password")}
+                errors={errors.password}
+                icon={
+                  showPassword ? (
+                    <IoMdEyeOff
+                      onClick={toggleShowPassword}
+                      className="cursor-pointer"
+                    />
+                  ) : (
+                    <IoMdEye
+                      onClick={toggleShowPassword}
+                      className="cursor-pointer"
+                    />
+                  )
+                }
+                supportiveText={
+                  errors.password
+                    ? undefined
+                    : "Minimum 8 characters with at least one capital letter and one digit"
+                }
+              />
+              {/* {errors.password && (
                 <span className="error text-xs block min-h-[18px]" style={{ color: "red" }}>
                   {errors.password}
                 </span>
