@@ -15,7 +15,7 @@ const Registration: React.FC = () => {
     email: "",
     password: "",
     confirmpassword: "",
-    Role: "Client",
+    role: "Client",
   });
 
   const [errors, setErrors] = useState<Errors>({
@@ -141,7 +141,7 @@ const Registration: React.FC = () => {
         lastName: formData.lastName,
         email: formData.email,
         password: formData.password,
-        role: formData.Role,
+        role: formData.role,
       };
 
       //updated Add
