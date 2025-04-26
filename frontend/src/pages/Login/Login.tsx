@@ -11,6 +11,19 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store";
 
 function Login() {
+
+    const registeredSuccess=localStorage.getItem('registerSuccess');
+    useEffect(()=>{
+        if(registeredSuccess==='true'){
+            setAlert({
+                message:"Congratulations",
+                sub:"You have successfully created your account",
+                type:"success"
+            });
+            localStorage.removeItem('registerSuccess');
+        }
+    },[]);
+
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState<{ email?: string; password?: string }>({});
