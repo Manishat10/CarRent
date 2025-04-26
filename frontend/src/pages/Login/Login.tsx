@@ -1,12 +1,14 @@
-import { useState } from "react";
-import Input from '../../components/Input';
-import { Button } from '../../components/Button';
-import Alert from '../../hooks/Alertfile';
-import { IoMdEye, IoMdEyeOff } from 'react-icons/io';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import Input from "../../components/Input";
+import { Button } from "../../components/Button";
+import Alert from "../../hooks/Alertfile";
+import { IoMdEye, IoMdEyeOff } from "react-icons/io";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { useAppDispatch } from "../../store/hooks";
 import { loginSuccess } from "../../store/User/userSlice";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store";
 
 function Login() {
     const [email, setEmail] = useState("");
@@ -17,6 +19,16 @@ function Login() {
     const toggleShowPassword = () => setShowPassword((prev) => !prev);
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
+    const userDetails = useSelector((state: RootState) => state.user);
+
+    useEffect(() => {
+        if (userDetails.isAuth) {
+            const role = userDetails.role;
+            if (role === "Admin") navigate("/admin");
+            else if (role === "Support") navigate("/support");
+            else navigate("/");
+        }
+    }, [userDetails, navigate]);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -50,21 +62,14 @@ function Login() {
         if (isValid) {
             axios.post("https://demodata-9bjf.onrender.com/api/v1/auth/sign-in", { email, password })
                 .then((response) => {
-                    console.log("API response:", response);
-
                     const { username, role } = response.data;
-
-
-                    console.log("User data:", username, email, role);
-
                     dispatch(loginSuccess({
                         username: username,
                         email: email,
                         role: role,
                         isAuth: true
                     }));
-
-                    if (role === "Admin") navigate('/admin');
+                    if (role === "Admin") navigate("/admin");
                     else if (role === "Support") navigate("/support");
                     else navigate("/");
                 })
@@ -84,12 +89,9 @@ function Login() {
             });
         }
     };
-    return (
-        <div className='p-5 sm:p-2'>
-            {/* <div className="side-picture    md:w-1/2 ">
-                <img src={image} alt="" className='md:block  object-cover hidden h-screen w-full' />
 
-            </div> */}
+    return (
+        <div className="p-5 sm:p-2">
             <div className=" w-full md:w-1/2  fixed items-center justify-center">
 
                 <div className=" sm:p-4 md:w-2/3   ">
@@ -107,11 +109,11 @@ function Login() {
 
                 <div className=" h-screen flex flex-col   items-center justify-center ">
 
-                    <h1 className='text-6xl font-bold '>Log in </h1>
-                    <span className='text-gray-400 text-xl pt-2'>Glad to see you again</span>
+                    <h1 className="text-6xl font-bold ">Log in </h1>
+                    <span className="text-gray-400 text-xl pt-2">Glad to see you again</span>
 
 
-                    <form onSubmit={handleSubmit} className='flex  md:p-2  lg:pl-38 lg:pr-30  md:w-full flex-col pb-5'>
+                    <form onSubmit={handleSubmit} className="flex  md:p-2  lg:pl-38 lg:pr-30  md:w-full flex-col pb-5">
 
                         <Input
                             inputId="email"
@@ -120,7 +122,7 @@ function Login() {
                             value={email}
                             onChange={(value: string) => setEmail(value)}
                             placeholderText="Enter your email"
-                            className=''
+                            className=""
                             errors={error.email} // Pass email error
                             supportiveText={
                                 error.email
@@ -131,7 +133,7 @@ function Login() {
                         {/* {error.email && (
                             <span className="error text-xs" style={{ color: "red" }}>{error.email}</span>
                         )} */}
-                        {/* <input type="Email" value={email} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setemail(e.target.value)} placeholder=" Write your email" className='p-2  text-gray-400 bg-white  rounded-xl  border-2 border-gray-300' /> */}
+                        {/* <input type="Email" value={email} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setemail(e.target.value)} placeholder=" Write your email" className="p-2  text-gray-400 bg-white  rounded-xl  border-2 border-gray-300" /> */}
 
                         <Input
                             inputId="password"
@@ -143,7 +145,7 @@ function Login() {
                             min={8}
 
                             errors={error.password}
-                            className=''
+                            className=""
                             icon={
                                 showPassword ? (
                                     <IoMdEyeOff onClick={toggleShowPassword} className="cursor-pointer" />
@@ -162,15 +164,15 @@ function Login() {
                         )} */}
 
 
-                        {/* <input type="password" value={password} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} placeholder="Write your password" name="" id="password" className='p-2 text-gray-400  bg-white  rounded-xl  border-2 border-gray-300' /> */}
+                        {/* <input type="password" value={password} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} placeholder="Write your password" name="" id="password" className="p-2 text-gray-400  bg-white  rounded-xl  border-2 border-gray-300" /> */}
 
-                        <Button variant='primary-s' className='mt-4 p-2' >
+                        <Button variant="primary-s" className="mt-4 p-2" >
                             Login
 
                         </Button>
                     </form>
-                    <span className='flex '><h2 className='text-gray-400'>New here? </h2>
-                        <Link to="/registration" className='text-black-600 ml-2'>
+                    <span className="flex "><h2 className="text-gray-400">New here? </h2>
+                        <Link to="/registration" className="text-black-600 ml-2">
                             <strong> create an account</strong>
                         </Link>
 

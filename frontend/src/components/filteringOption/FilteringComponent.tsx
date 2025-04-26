@@ -124,11 +124,11 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
         setFilterRequest(request);
     }
 
-  return (
-    <div className="sm:p-2 min-h-screen">
-      <h1 className="text-4xl font-bold mb-6 pb-2 inline-block">
-        Choose a car for rental
-      </h1>
+    return (
+        <div className="sm:p-2">
+            <h1 className="text-4xl font-bold mb-6 pb-2 inline-block">
+                Choose a car for rental
+            </h1>
             <div className="border rounded-lg p-6">
                 <div className="flex justify-end mb-4">
                     <button
@@ -235,22 +235,22 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
                 </div>
             </div>
 
-      {/* Date Range Picker Modal/Popup */}
-      {isDatePickerOpen && (
-        <div className="fixed inset-0 flex items-center justify-center z-50">
-          <div className="bg-[#FFFBF3] p-6 rounded-lg shadow-xl max-w-3xl w-full animate-fade-in">
-            <DateRangePicker
-              startDate={filters.pickupDate}
-              endDate={filters.dropoffDate}
-              onChange={handleDateChange}
-              onClose={() => setIsDatePickerOpen(false)}
-            
-            />
-          </div>
+            {/* Date Range Picker Modal/Popup */}
+            {isDatePickerOpen && (
+                <div className="fixed inset-0 flex items-center justify-center z-50">
+                    <div className="bg-[#FFFBF3] p-6 rounded-lg shadow-xl max-w-3xl w-full animate-fade-in">
+                        <DateRangePicker
+                            startDate={filters.pickupDate}
+                            endDate={filters.dropoffDate}
+                            onChange={handleDateChange}
+                            onClose={() => setIsDatePickerOpen(false)}
+
+                        />
+                    </div>
+                </div>
+            )}
         </div>
-      )}
-    </div>
-  );
+    );
 };
 
 export default FilteringComponent;
