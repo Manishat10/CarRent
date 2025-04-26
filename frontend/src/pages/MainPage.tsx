@@ -5,7 +5,7 @@ import { Button } from "../components/Button";
 import { useNavigate } from "react-router";
 import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
-import Header from "../common/Header/Header";
+
 import { cars as popularCars } from "../assets/JSON/MainPg.json";
 import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
 import { useSelector, UseSelector } from "react-redux";
@@ -14,7 +14,11 @@ interface MainPageProps{
     role:string;
 }
 
-const MainPage = ({ role }: MainPageProps) => {
+interface MainPageProps {
+    role: string;
+}
+
+const MainPage = () => {
     const [cars, setCars] = useState<CarCardT[]>([]);
     const [filterRequest, setFilterRequest] = useState<FilterRequest>({})
     useEffect(() => {
@@ -34,15 +38,21 @@ const MainPage = ({ role }: MainPageProps) => {
     }
 
     useEffect(() => {
-        fetchData();
+
     }, []);
-    const user = useSelector((state: RootState) => state.user.user);
-    console.log(user);
-    const useremail = localStorage.getItem('email')
-    const username=localStorage.getItem('name');
+
+    const isAuth = useSelector((state: RootState) => state.user.isAuth);
+    const role = useSelector((state: RootState) => state.user.role);
+    const user = useSelector((state: RootState) => state.user.username);
+
+    console.log(isAuth, role, user);
+
+    //added by feature/EPMEDAI-16580
+    // const username = localStorage.getItem('name')
+    // const useremail = localStorage.getItem('email')
     return (
-        
-        <div className=" bg-[#FFFBF3] p-3 space-y-12">
+
+        <div className=" m-8 bg-[#FFFBF3] p-3 space-y-12">
             {/* header */}
             {/* <Header name={username} email={useremail}/> */}
             <div className="p-8 sm:p-1 flex flex-col gap-4">
@@ -71,15 +81,16 @@ const MainPage = ({ role }: MainPageProps) => {
                 </Button>
             </div>
 
+
             {/*About us */}
             <AboutUs />
             {/*FAQ component */}
             <FAQComponent />
+
             {/*Footer component */}
-            {/* <Footer role={role} /> */}
         </div>
-        
-        
+
+
     );
 };
 

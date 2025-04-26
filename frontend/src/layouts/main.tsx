@@ -1,15 +1,18 @@
 import { Outlet } from "react-router-dom";
 import Header from "../common/Header/Header";
 import Footer from "../components/Footer";
+import { useSelector } from "react-redux";
+import { RootState } from "../store";
 
-const MainLayout = ({ role = "Visitor" }: { role?: string }) => {
+const MainLayout = () => {
+    const email = useSelector((state: RootState) => state.user.email);
+    const role = useSelector((state: RootState) => state.user.role);
+    const username = useSelector((state: RootState) => state.user.username);
 
-    const username = localStorage.getItem("name");
-    const useremail = localStorage.getItem("email");
     return (
         <>
             <main>
-                <Header name={username} email={useremail} />
+                {/* <Header name={username} email={email} /> */}
                 <Outlet />
                 <Footer role={role} />
             </main>
