@@ -64,4 +64,8 @@ public abstract class BasePage {
         logger.info("Waiting for the element " + elementName + " to be visible");
         wait.until(ExpectedConditions.visibilityOf(element));
     }
+
+    public String getCurrentUrl() {
+        return driver.getCurrentUrl();
+    }
 }
