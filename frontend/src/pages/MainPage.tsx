@@ -22,7 +22,7 @@ const MainPage = () => {
             "page": 1,
             "size": 4
         };
-        const response = await fetch("https://demodata-9bjf.onrender.com/api/v1/cars/popular", {
+        const response = await fetch("https://demodata-5qcb.onrender.com/api/v1/cars/popular", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
