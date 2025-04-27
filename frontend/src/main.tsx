@@ -12,24 +12,29 @@ import AuthLayout from "./components/login_layout.tsx";
 import MainLayout from "./layouts/main.tsx";
 import Booking_Status from "./pages/Booking_Status.tsx";
 import MainPage from "./pages/MainPage.tsx";
+import ErrorPage from "./pages/ErrorPage/ErrorPage.tsx";
+import ErrorBoundary from "./pages/ErrorPage/ErrorBoundary.tsx";
 
 createRoot(document.getElementById("root")!).render(
     <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
+            <ErrorBoundary>
             <BrowserRouter>
                 <Routes>
-                    <Route element={<AuthLayout />}>
+                    <Route element={<AuthLayout />} errorElement={<ErrorPage />}>
                         <Route path="/login" element={<Login />} />
                         <Route path="/registration" element={<Registration />} />
                     </Route>
-                    <Route element={<MainLayout />}>
+                    <Route element={<MainLayout />} errorElement={<ErrorPage />}>
                         <Route path="/" element={<MainPage />} />
                         <Route path="/support" element={<Support />} />
                         <Route path="/admin" element={<Admin />} />
                         <Route path="/mybooking" element={<Booking_Status />} />
                     </Route>
+                    <Route path="*" element={<ErrorPage />} />
                 </Routes>
             </BrowserRouter>
+            </ErrorBoundary>
         </PersistGate>
     </Provider>
 );
