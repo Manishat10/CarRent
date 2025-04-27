@@ -6,4 +6,10 @@ export type CarCardT = {
     location: string;
     status: string;
     pricePerDay: number;
+    category?: string;
+    gearBoxType?: string;
+    fuelType?: string;
+
+    
+
 }
