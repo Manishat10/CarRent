@@ -1,28 +1,42 @@
+import { useNavigate } from "react-router";
 import { Button } from "../Button";
 
 type CarCardProps = {
+    carID: string;
     imageUrl: string;
     status: string;
     name: string;
     location: string;
     rating: number;
     pricePerDay: number;
-    onBook: () => void;
     onViewDetails: () => void;
 };
 
 export default function CarCard({
+    carID,
     imageUrl,
     status,
     name,
     location,
     rating,
     pricePerDay,
-    onBook,
     onViewDetails,
 }: CarCardProps) {
+    const navigate = useNavigate();
+    function onBook(e: React.MouseEvent<HTMLButtonElement>): void {
+        e.preventDefault();
+        navigate("/cars/booking", {
+            state: {
+                carID,
+                imageUrl,
+                location,
+                name,
+                pricePerDay
+            }
+        });
+    }
     return (
-        <div className="rounded-lg bg-gray-soft p-4 space-y-3 h-fit">
+        <div className="rounded-lg bg-gray-soft p-4 space-y-3 h-fit" id={carID}>
             <div className="relative">
                 <img
                     src={imageUrl}

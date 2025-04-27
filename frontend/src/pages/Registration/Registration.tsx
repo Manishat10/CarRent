@@ -8,8 +8,6 @@ import axios from "axios";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/index.ts";
 
-// import { roleType } from "../../helpers/roleAssign.ts";
-
 const Registration: React.FC = () => {
     const [formData, setFormData] = useState<FormData>({
         firstName: "",
@@ -47,9 +45,10 @@ const Registration: React.FC = () => {
         });
     };
 
-    const handleCancel = () => {
-        localStorage.clear(); // Clears all localStorage data
-        navigate("/"); // Redirects to homepage
+    const handleCancel = (e: React.MouseEvent) => {
+        e.preventDefault(); // Prevent form submission
+        localStorage.clear();
+        navigate("/");
     };
 
     const validateForm = (): boolean => {
@@ -78,13 +77,6 @@ const Registration: React.FC = () => {
         else if (!emailRegex.test(formData.email)) {
             newErrors.email = "The email is invalid";
         }
-        // else if (
-        //   users.some(
-        //     (user) => user.email?.toLowerCase() === formData.email.toLowerCase()
-        //   )
-        // ) {
-        //   newErrors.email = "This email is already registered.";
-        // }
 
         if (!formData.password) {
             newErrors.password = "Password is required";
@@ -138,14 +130,14 @@ const Registration: React.FC = () => {
                 lastName: formData.lastName,
                 email: formData.email,
                 password: formData.password,
-                Role: "Client"
+                Role: "Client",
             };
 
             axios
-                .post("https://demodata-9bjf.onrender.com/api/v1/auth/sign-up", newUser)
+                .post("https://demodata-5qcb.onrender.com/api/v1/auth/sign-up", newUser)
                 .then((response) => {
                     console.log("User registered successfully:", response.data);
-                    localStorage.setItem('registerSuccess', 'true');//trigger toast
+                    localStorage.setItem("registerSuccess", "true"); //trigger toast
                     navigate("/login");
                 })
                 .catch((error) => {
@@ -180,14 +172,14 @@ const Registration: React.FC = () => {
     }, [userDetails, navigate]);
 
     return (
-        <div className="flex flex-col h-[100vh] max-h-max md:flex-row bg-[#FFFBF3] registration-page">
-            <div className="w-full h-full  justify-center md:justify-center md:items-center registration-form-section">
-                <div className=" pt-18 md:pt-8">
+        <div className="flex flex-col bg-[#FFFBF3] sm:p-2">
+            <div className="w-full md:w-1/2  md:fixed items-center justify-center h-screen">
+                <div className=" pt-18 lg:pt-4">
                     <div className="text-center registration-header text-3xl md:text-3xl lg:text-[56px] font-semibold">
                         <h1>Create an account</h1>
                     </div>
                     <div>
-                        <p className="text-center text-[#666666] registration-belowh font-normal text-md md:text-lg">
+                        <p className="text-center text-[#666666] registration-belowh font-normal text-sm md:text-lg">
                             Enter your details below to get started
                         </p>
                     </div>
@@ -195,9 +187,9 @@ const Registration: React.FC = () => {
                 <div>
                     <form
                         onSubmit={handleSubmit}
-                        className="registration-form pt-6 pl-10 pr-10 gap-1  lg:pt-6 lg:pr-24 lg:pl-24"
+                        className="registration-form pt-6 pl-10 pr-10 gap-1 md:pt-1  lg:pt-1 lg:pr-20 lg:pl-20 lg:scale-90"
                     >
-                        <div className="gap-4 flex flex-col md:flex-row  md:gap-6 lg:gap-8">
+                        <div className="flex flex-col md:flex-row  md:gap-6 lg:gap-8">
                             <div className="flex-1">
                                 <Input
                                     type="text"
@@ -211,11 +203,6 @@ const Registration: React.FC = () => {
                                     errors={errors.firstName}
                                     supportiveText={errors.firstName ? undefined : " "}
                                 />
-                                {/* {errors.name && (
-                  <span className="error text-xs" style={{ color: "red" }}>
-                    {errors.firstName}
-                  </span>
-                )} */}
                             </div>
 
                             <div className="flex-1">
@@ -231,11 +218,6 @@ const Registration: React.FC = () => {
                                     errors={errors.lastName}
                                     supportiveText={errors.lastName ? undefined : " "}
                                 />
-                                {/* {errors.surname && (
-                  <span className="error text-xs block min-h-[18px]" style={{ color: "red" }}>
-                    {errors.lastName}
-                  </span>
-                )} */}
                             </div>
                         </div>
                         <div className="">
@@ -252,11 +234,6 @@ const Registration: React.FC = () => {
                                 errors={errors.email}
                                 supportiveText={errors.email ? undefined : <p></p>}
                             />
-                            {/* {errors.email && (
-                <span className="error text-xs" style={{ color: "red" }}>
-                  {errors.email}
-                </span>
-              )} */}
                         </div>
                         <div className="">
                             <Input
@@ -288,11 +265,6 @@ const Registration: React.FC = () => {
                                         : "Minimum 8 characters with at least one capital letter and one digit"
                                 }
                             />
-                            {/* {errors.password && (
-                <span className="error text-xs block min-h-[18px]" style={{ color: "red" }}>
-                  {errors.password}
-                </span>
-              )} */}
                         </div>
                         <div className="">
                             <Input
@@ -320,18 +292,13 @@ const Registration: React.FC = () => {
                                 }
                                 supportiveText={errors.confirmpassword ? undefined : <p></p>}
                             />
-                            {/* {errors.confirmpassword && (
-                <span className="error text-xs" style={{ color: "red" }}>
-                  {errors.confirmpassword}
-                </span>
-              )} */}
                         </div>
 
-                        <div className="btn-section flex flex-row justify-center gap-4 md:gap-10 lg:gap:15 pt-4 pb-4 md:pt-4 md:pb-8">
+                        <div className="btn-section flex flex-row justify-center gap-4 md:gap-10 lg:gap:15 pt-4 pb-4 md:pt-4 md:pb-6">
                             <Button
-                                variant={"secondary-m"}
-                                className="flex-1 w-full"
-                                onClick={handleCancel}
+                                variant={"primary-m"}
+                                className="flex-1 w-full  bg-transparent text-black border border-black hover:bg-black hover:text-white"
+                                onClick={(e) => handleCancel(e)}
                             >
                                 Cancel
                             </Button>
@@ -343,7 +310,7 @@ const Registration: React.FC = () => {
                                 Register
                             </Button>
                         </div>
-                        <div className="pb-5">
+                        <div className="pb-4">
                             <p className="text-center">
                                 Already here?{" "}
                                 <Link to="/login">

@@ -14,53 +14,52 @@ interface LanguageOption {
 }
 
 const Header: React.FC = () => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  const toggleDropdown = () => {
-    setIsDropdownOpen(!isDropdownOpen);
-  };
+    const toggleDropdown = () => {
+        setIsDropdownOpen(!isDropdownOpen);
+    };
 
-  const handleMyProfile = () => {
-    navigate("profile");
-    setIsDropdownOpen(false);
-  };
+    const handleMyProfile = () => {
+        navigate("profile");
+        setIsDropdownOpen(false);
+    };
 
-  const handleLogout = () => {
-    localStorage.clear();
-    setIsDropdownOpen(false);
-    dispatch(logout());
-    persistor.purge();
-    navigate("login");
-  };
+    const handleLogout = () => {
+        localStorage.clear();
+        setIsDropdownOpen(false);
+        dispatch(logout());
+        persistor.purge();
+        navigate("login");
+    };
 
     const [selectLanguage, setSelectLanguage] = useState<string>("EN");
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const languages: LanguageOption[] = [
-    { lang_code: "En", lang_name: "English" },
-    { lang_code: "Es", lang_name: "Spanish" },
-    { lang_code: "Fr", lang_name: "French" },
-    { lang_code: "De", lang_name: "German" },
-    { lang_code: "Zf", lang_name: "Chinese" },
-  ];
+    const languages: LanguageOption[] = [
+        { lang_code: "En", lang_name: "English" },
+        { lang_code: "Es", lang_name: "Spanish" },
+        { lang_code: "Fr", lang_name: "French" },
+        { lang_code: "De", lang_name: "German" },
+        { lang_code: "Zf", lang_name: "Chinese" },
+    ];
 
     const toggleMenu = () => {
         setIsMenuOpen(!isMenuOpen);
     };
 
-  const closeMenu = () => {
-    setIsMenuOpen(false);
-  };
+    const closeMenu = () => {
+        setIsMenuOpen(false);
+    };
 
-  const currentRole = useSelector((state: RootState) => state.user.role);
+    const currentRole = useSelector((state: RootState) => state.user.role);
 
-  const username = useSelector((state: RootState) => state.user.username);
-  const userName = username.split(" ")[0];
+    const username = useSelector((state: RootState) => state.user.user?.firstName);
 
     return (
-        <div className="relative">
+        <div className="fixed w-full bg-[#fef5e3] z-50 border-b border-b-gray-light">
             <nav className="flex justify-between bg-[#fef5e3]">
                 <div className="flex items-center p-3">
                     <button
@@ -78,32 +77,32 @@ const Header: React.FC = () => {
                     <Menu role_type={currentRole} />
                 </div>
 
-        {/* Desktop User Info */}
+                {/* Desktop User Info */}
 
-        <div className="hidden md:flex justify-end items-center text-sm md:text-base gap-2 p-2">
-          {currentRole && currentRole !== "Visitor" && (
-            <div>
-              <img
-                src={profileimg}
-                alt="Profile"
-                className="w-10 h-10 bg-gray-100 rounded-full"
-              />
-            </div>
-          )}
+                <div className="hidden md:flex justify-end items-center text-sm md:text-base gap-2 p-2">
+                    {currentRole && currentRole !== "Visitor" && (
+                        <div>
+                            <img
+                                src={profileimg}
+                                alt="Profile"
+                                className="w-10 h-10 bg-gray-100 rounded-full"
+                            />
+                        </div>
+                    )}
 
-          <div className="hello_user relative">
-            <p onClick={toggleDropdown} className="cursor-pointer">
-              {!currentRole || currentRole === "Visitor" ? (
-                <Link to="/login">Login</Link>
-              ) : (
-                <>
-                  Hello, {userName} ({currentRole})
-                </>
-              )}
-            </p>
+                    <div className="hello_user relative">
+                        <p onClick={toggleDropdown} className="cursor-pointer">
+                            {!currentRole || currentRole === "Visitor" ? (
+                                <Link to="/login">Login</Link>
+                            ) : (
+                                <>
+                                    Hello, {username} ({currentRole})
+                                </>
+                            )}
+                        </p>
 
             {isDropdownOpen && currentRole && currentRole !== "Visitor" && (
-              <div className="absolute right-0 mt-2 p-3 bg-white rounded-md shadow flex sm:w-1/6 w-1/8 flex-col space-y-2 min-w-[150px] z-50">
+              <div className="absolute right-0 mt-2 p-3 bg-white rounded-md shadow flex sm:w-1/6 w-1/8 flex-col space-y-2 min-w-[150px] z-50" onMouseLeave={() => setIsDropdownOpen(false)}>
                 <button
                   className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
                   onClick={handleMyProfile}
@@ -140,11 +139,9 @@ const Header: React.FC = () => {
                 </div>
             </nav>
 
-      {/* Mobile Menu Sidebar */}
-      <div
-        className={`fixed inset-y-0 left-0 transform ${
-          isMenuOpen ? "translate-x-0" : "-translate-x-full"
-        } 
+            {/* Mobile Menu Sidebar */}
+            <div
+                className={`fixed inset-y-0 left-0 transform ${isMenuOpen ? "translate-x-0" : "-translate-x-full"} 
                        md:hidden transition-transform duration-300 ease-in-out z-50 w-64 bg-[#fef5e3] shadow-lg overflow-y-auto`}
             >
                 <div className="p-4">
@@ -172,8 +169,8 @@ const Header: React.FC = () => {
                             </div>
                         )}
 
-            <div className="text-center mb-2">
-              {/* {currentRole === "Visitor" ? (
+                        <div className="text-center mb-2">
+                            {/* {currentRole === "Visitor" ? (
                 <Link
                   to="/login"
                   className="hover:underline"
@@ -187,46 +184,46 @@ const Header: React.FC = () => {
                   <p className="text-sm text-gray-600">({currentRole})</p>
                 </div>
               )} */}
-              {currentRole === "Visitor" ? (
-                <Link
-                  to="/login"
-                  className="hover:underline"
-                  onClick={closeMenu}
-                >
-                  Login
-                </Link>
-              ) : (
-                <div className="relative">
-                  <div onClick={toggleDropdown} className="cursor-pointer">
-                    <p className="font-medium">Hello, {userName}</p>
-                    <p className="text-sm text-gray-600">({currentRole})</p>
-                  </div>
+                            {currentRole === "Visitor" ? (
+                                <Link
+                                    to="/login"
+                                    className="hover:underline"
+                                    onClick={closeMenu}
+                                >
+                                    Login
+                                </Link>
+                            ) : (
+                                <div className="relative">
+                                    <div onClick={toggleDropdown} className="cursor-pointer">
+                                        <p className="font-medium">Hello, {username}</p>
+                                        <p className="text-sm text-gray-600">({currentRole})</p>
+                                    </div>
 
-                  {isDropdownOpen && (
-                    <div className="absolute left-0 mt-2 p-3 bg-white rounded-md shadow flex flex-col space-y-2 w-full min-w-[150px] z-50">
-                      <button
-                        className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
-                        onClick={() => {
-                          handleMyProfile();
-                          closeMenu();
-                        }}
-                      >
-                        My Profile
-                      </button>
-                      <button
-                        className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
-                        onClick={() => {
-                          handleLogout();
-                          closeMenu();
-                        }}
-                      >
-                        Logout
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+                                    {isDropdownOpen && (
+                                        <div className="absolute left-0 mt-2 p-3 bg-white rounded-md shadow flex flex-col space-y-2 w-full min-w-[150px] z-50 " onMouseLeave={() => setIsDropdownOpen(false)}>
+                                            <button
+                                                className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
+                                                onClick={() => {
+                                                    handleMyProfile();
+                                                    closeMenu();
+                                                }}
+                                            >
+                                                My Profile
+                                            </button>
+                                            <button
+                                                className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
+                                                onClick={() => {
+                                                    handleLogout();
+                                                    closeMenu();
+                                                }}
+                                            >
+                                                Logout
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
 
                         {currentRole !== "Visitor" && (
                             <div className="flex items-center justify-center space-x-4">
