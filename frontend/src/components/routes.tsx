@@ -1,0 +1,39 @@
+import { Routes, Route, useLocation } from "react-router";
+import Login from "../pages/Login/Login";
+import Registration from "../pages/Registration/Registration";
+import MainLayout from "../layouts/main";
+import MainPage from "../pages/MainPage";
+import Support from "../pages/dummy pages/Support";
+import Admin from "../pages/dummy pages/Admin";
+import Booking_Status from "../pages/Booking_Status";
+import CarBookingsPage from "../pages/cars/bookings/page";
+import { useLayoutEffect } from "react";
+import AuthLayout from "./login_layout";
+
+const AppRoutes = () => {
+    const location = useLocation();
+
+    useLayoutEffect(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    }, [location.pathname]);
+
+    return (
+        <>
+            <Routes>
+                <Route element={<AuthLayout />}>
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/registration" element={<Registration />} />
+                </Route>
+                <Route element={<MainLayout />}>
+                    <Route path="/" element={<MainPage />} />
+                    <Route path="/support" element={<Support />} />
+                    <Route path="/admin" element={<Admin />} />
+                    <Route path="/mybooking" element={<Booking_Status />} />
+                    <Route path="/cars/booking" element={<CarBookingsPage />} />
+                </Route>
+            </Routes>
+        </>
+    );
+};
+
+export default AppRoutes;

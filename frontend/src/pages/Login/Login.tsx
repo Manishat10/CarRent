@@ -12,17 +12,17 @@ import { RootState } from "../../store";
 
 function Login() {
 
-    const registeredSuccess=localStorage.getItem('registerSuccess');
-    useEffect(()=>{
-        if(registeredSuccess==='true'){
+    const registeredSuccess = localStorage.getItem("registerSuccess");
+    useEffect(() => {
+        if (registeredSuccess === "true") {
             setAlert({
-                message:"Congratulations",
-                sub:"You have successfully created your account",
-                type:"success"
+                message: "Congratulations",
+                sub: "You have successfully created your account",
+                type: "success"
             });
-            localStorage.removeItem('registerSuccess');
+            localStorage.removeItem("registerSuccess");
         }
-    },[]);
+    }, [registeredSuccess]);
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -75,15 +75,14 @@ function Login() {
         if (isValid) {
             axios.post("https://demodata-9bjf.onrender.com/api/v1/auth/sign-in", { email, password })
                 .then((response) => {
-                    const { username, role } = response.data;
+                    const { user } = response.data;
                     dispatch(loginSuccess({
-                        username: username,
-                        email: email,
-                        role: role,
-                        isAuth: true
+                        isAuth: true,
+                        role: user.role,
+                        user: user
                     }));
-                    if (role === "Admin") navigate("/admin");
-                    else if (role === "Support") navigate("/support");
+                    if (user.role === "Admin") navigate("/admin");
+                    else if (user.role === "Support") navigate("/support");
                     else navigate("/");
                 })
                 .catch((error) => {

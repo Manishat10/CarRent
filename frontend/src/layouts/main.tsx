@@ -1,5 +1,4 @@
 import { Outlet } from "react-router-dom";
-// import Header from "../common/Header/Header";
 import Footer from "../components/Footer";
 import { useSelector } from "react-redux";
 import { RootState } from "../store";
@@ -11,8 +10,10 @@ const MainLayout = () => {
     return (
         <>
             <main>
-                <Header/>
-                <Outlet />
+                <Header />
+                <div className="pt-20 min-md:pt-26 max-md:pt-26 px-8 sm:px-6">
+                    <Outlet />
+                </div>
                 <Footer role={role} />
             </main>
         </>
