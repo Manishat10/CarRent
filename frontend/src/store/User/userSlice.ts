@@ -1,45 +1,44 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 interface UserState {
-    user: LoginUser | null;  // Better to use just 'user' instead of 'LoginUser'
-}
-
-interface LoginUser {
-    name: string;
-    email: string;
-    role: string;
-    isAuth: boolean;
-}
-
-interface UserState {
-    user: LoginUser | null;
+  username: string;
+  email: string | null;
+  role: string;
+  isAuth: boolean;
 }
 
 const initialState: UserState = {
-    user: null,
+  username: '',
+  email: null,
+  role: "Visitor", // Default role
+  isAuth: false,
 };
 
 const userSlice = createSlice({
-    name: "user",
-    initialState,
-    reducers: {
-        loginSuccess(state, action: PayloadAction<{
-            name: string;
-            email: string;
-            isAuth: boolean;
-            role: string | null;
-        }>) {
-            state.user = {
-                name: action.payload.name,
-                email: action.payload.email,
-                isAuth: true,  // Always true when login succeeds
-                role: action.payload.role || "Client",
-            };
-        },
-        logout(state) {
-            state.user = null;
-        },
+  name: 'username',
+  initialState,
+  reducers: {
+    loginSuccess: (
+      state,
+      action: PayloadAction<{
+        username: string;
+        email: string;
+        role: string;
+        isAuth: boolean;
+      }>
+    ) => {
+      state.username = action.payload.username;
+      state.email = action.payload.email;
+      state.role = action.payload.role;
+      state.isAuth = action.payload.isAuth;
     },
+    logout: (state) => {
+      state.username = '';
+      state.email = null;
+      state.role = "Visitor";
+      state.isAuth = false;
+    },
+  },
 });
 
 export const { loginSuccess, logout } = userSlice.actions;

@@ -125,11 +125,10 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
     }
 
     return (
-        <div className="">
+        <div>
             <h1 className="text-4xl font-bold mb-6 pb-2 inline-block">
                 Choose a car for rental
             </h1>
-
             <div className="border rounded-lg p-6">
                 <div className="flex justify-end mb-4">
                     <button
@@ -245,6 +244,7 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
                             endDate={filters.dropoffDate}
                             onChange={handleDateChange}
                             onClose={() => setIsDatePickerOpen(false)}
+
                         />
                     </div>
                 </div>

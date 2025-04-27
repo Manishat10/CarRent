@@ -1,22 +1,23 @@
 export interface FormData {
-  name: string;
-  surname: string;
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
   confirmpassword: string;
-  Role:string|null;
+  role: string | null;
 }
 export interface User {
   id: number;
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phone: string;
   password: string;
   registration_date: string;
 }
 export interface Errors {
-  name: string;
-  surname: string;
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
   confirmpassword: string;
