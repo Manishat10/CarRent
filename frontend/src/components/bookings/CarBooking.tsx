@@ -3,6 +3,9 @@ import { Button } from "../Button";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store";
 import DateRangePicker from "../filteringOption/DateRangePicker";
+// import { useNavigate } from "react-router";
+import Alert from "../../hooks/Alertfile";
+import { useAlert } from "../../hooks/usealert";
 import { useNavigate } from "react-router";
 
 type CarReservationCardProps = {
@@ -43,7 +46,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
     const [pickupLocation, setPickupLocation] = useState<ILocation | null>(null);
     const [dropoffLocation, setDropoffLocation] = useState<ILocation | null>(null);
     const [pickupDate, setPickupDate] = useState<Date>(new Date());
-    const navigate = useNavigate();
+    // const navigate = useNavigate();
     const [dropoffDate, setDropoffDate] = useState<Date>(() => {
         const twoDaysLater = new Date();
         twoDaysLater.setDate(twoDaysLater.getDate() + 2);
@@ -57,10 +60,14 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
 
     const user = useSelector((state: RootState) => state.user.user);
 
+    const [alert, setAlert] = useState<{ type: "success" | "error"; message: string; sub?: string } | null>(null);
+    const { showAlert, AlertComponent, hideAlert } = useAlert();
+    const navigate = useNavigate();
+
     useEffect(() => {
         async function getLocations() {
             const response = await fetch(
-                "https://demodata-9bjf.onrender.com/api/v1/home/locations",
+                "https://demodata-5qcb.onrender.com/api/v1/home/locations",
                 { method: "GET" }
             );
             const data = await response.json();
@@ -111,11 +118,34 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
 
     const handleConfirm = () => {
         if (!pickupLocation || !dropoffLocation) {
-            alert("Please select both pickup and dropoff locations.");
+            showAlert(
+                <div className="flex flex-col items-center gap-6 text-center">
+                    <h1 className="text-2xl font-bold">Error</h1>
+                    <p>Please select both pickup and dropoff locations.</p>
+                    <button
+                        className="px-6 py-2 bg-red-500 text-white rounded-lg"
+                        onClick={hideAlert}
+                    >
+                        Ok
+                    </button>
+                </div>
+            );
             return;
         }
+
         if (!pickupDate || !dropoffDate) {
-            alert("Please select pickup and dropoff dates.");
+            showAlert(
+                <div className="flex flex-col items-center gap-6 text-center">
+                    <h1 className="text-2xl font-bold">Error</h1>
+                    <p>Please select pickup and dropoff dates.</p>
+                    <button
+                        className="px-6 py-2 bg-red-500 text-white rounded-lg"
+                        onClick={hideAlert}
+                    >
+                        Ok
+                    </button>
+                </div>
+            );
             return;
         }
 
@@ -136,24 +166,48 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
             pickupLocationId: pickupLocation.locationId,
             dropOffLocationId: dropoffLocation.locationId,
         };
-        async function confirm() {
-            const response = await fetch("http://localhost:4000/api/v1/bookings", {
-                "method": "POST",
-                "headers": {
-                    "Content-Type": "application/json"
-                },
-                "body": JSON.stringify(reservationDetails)
-            });
-            if (response.status === 200) {
-                navigate("/mybookings", {
-                    state: {
 
-                    }
+        async function confirm() {
+            const response = await fetch("https://demodata-5qcb.onrender.com/api/v1/bookings", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(reservationDetails),
+            });
+            const data = await response.json();
+
+            if (response.status === 200) {
+                setAlert({
+                    "message": data.message,
+                    "type": "success",
                 });
+            } else if (response.status === 400) {
+                showAlert(
+                    <>
+                        <h1 className="text-2xl font-medium text-left">Sorry,</h1>
+                        <div className="flex flex-col gap-y-2">
+                            <p className="text-gray-medium">It seems like someone has already reserved this car. </p>
+                            <p className="text-gray-medium">
+                                You can find a similar one &nbsp;
+                                <Button variant="link" className="inline-block text-black" onClick={() => {
+                                    navigate("/cars");
+                                }}>
+                                    here
+                                </Button>
+                            </p>
+                            <Button variant="primary-m" onClick={hideAlert}>
+                                Ok
+                            </Button>
+                        </div>
+                    </>
+                );
             }
         }
+
         confirm();
     };
+
 
     const Dropdown = ({
         selectedLocation,
@@ -167,6 +221,14 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
         setShowOptions: (v: boolean) => void;
     }) => (
         <div className="relative">
+            {alert && (
+                <Alert
+                    type={alert.type}
+                    message={alert.message}
+                    subMessage={alert.sub}
+                    onClose={() => setAlert(null)}
+                />
+            )}
             <div
                 className="w-full border border-gray-300 rounded text-lg min-h-[42px] p-2 bg-white cursor-pointer flex items-center justify-between"
                 onClick={() => setShowOptions(!showOptions)}
@@ -205,6 +267,18 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
 
     return (
         <>
+            {alert && (
+                <div className="relative z-50">
+                    <Alert
+                        type={alert.type}
+                        message={alert.message}
+                        subMessage={alert.sub}
+                        onClose={() => setAlert(null)}
+                        duration={8000}
+                    />
+                </div>
+            )}
+
             <h2 className="text-[40px] font-semibold mb-5">Car Booking</h2>
             <div className="flex flex-row flex-wrap gap-6 w-full">
                 <div className="flex flex-col gap-8 w-full max-w-[420px]">
@@ -320,7 +394,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                             <p className="text-lg font-semibold">${totalPrice}</p>
                         </div>
                         <Button variant="primary-m" onClick={handleConfirm}
-                            disabled={!pickupLocation || !dropoffLocation || !pickupDate || !dropoffDate}
+                            disabled={!pickupLocation || !dropoffLocation || !pickupDate || !dropoffDate || isChanging}
                         >
                             Confirm reservation
                         </Button>
@@ -341,6 +415,8 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                     </div>
                 </div>
             )}
+
+            <AlertComponent />
         </>
     );
 };
