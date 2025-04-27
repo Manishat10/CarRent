@@ -30,8 +30,12 @@ export default function ErrorPage() {
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Button variant="primary-s" onClick={() => navigate("/")}>
-            Go Home
+        <Button
+            variant="primary-s"
+            className=""
+            onClick={() => navigate(-1)} // Go back to the previous page
+          >
+            Go Back
           </Button>
           <Button
             variant="primary-s"
@@ -41,6 +45,7 @@ export default function ErrorPage() {
             Refresh
           </Button>
         </div>
+        
       </div>
     </div>
   );
