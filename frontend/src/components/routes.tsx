@@ -9,6 +9,7 @@ import Booking_Status from "../pages/Booking_Status";
 import CarBookingsPage from "../pages/cars/bookings/page";
 import { useLayoutEffect } from "react";
 import AuthLayout from "./login_layout";
+import ErrorPage from "../pages/ErrorPage/ErrorPage";
 
 const AppRoutes = () => {
     const location = useLocation();
@@ -20,17 +21,18 @@ const AppRoutes = () => {
     return (
         <>
             <Routes>
-                <Route element={<AuthLayout />}>
+                <Route element={<AuthLayout />} errorElement={<ErrorPage />}>
                     <Route path="/login" element={<Login />} />
                     <Route path="/registration" element={<Registration />} />
                 </Route>
-                <Route element={<MainLayout />}>
+                <Route element={<MainLayout />} errorElement={<ErrorPage />}>
                     <Route path="/" element={<MainPage />} />
                     <Route path="/support" element={<Support />} />
                     <Route path="/admin" element={<Admin />} />
                     <Route path="/mybooking" element={<Booking_Status />} />
                     <Route path="/cars/booking" element={<CarBookingsPage />} />
                 </Route>
+                <Route path="*" element={<ErrorPage />} />
             </Routes>
         </>
     );

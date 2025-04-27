@@ -5,13 +5,16 @@ import { store, persistor } from "./store/index.ts";
 import { PersistGate } from "redux-persist/integration/react";
 import AppRoutes from "./components/routes.tsx";
 import { BrowserRouter } from "react-router";
+import ErrorBoundary from "./pages/ErrorPage/ErrorBoundary.tsx";
 
 createRoot(document.getElementById("root")!).render(
     <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
-            <BrowserRouter>
-                <AppRoutes />
-            </BrowserRouter>
+            <ErrorBoundary>
+                <BrowserRouter>
+                    <AppRoutes />
+                </BrowserRouter>
+            </ErrorBoundary>
         </PersistGate>
     </Provider>
 );
