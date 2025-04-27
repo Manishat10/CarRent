@@ -3,7 +3,7 @@ import { forwardRef } from "react";
 import { cn } from "../lib/utils/style";
 
 const buttonVariants = cva(
-    "transition-colors cursor-pointer disabled:pointer-events-none disabled:opacity-50 w-full",
+    "transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 w-full",
     {
         variants: {
             variant: {
