@@ -7,6 +7,7 @@ import { FormData, Errors } from "../../types/Registration/registration.ts";
 import axios from "axios";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/index.ts";
+import Alert from "../../hooks/Alertfile";
 
 const Registration: React.FC = () => {
     const [formData, setFormData] = useState<FormData>({
@@ -26,8 +27,13 @@ const Registration: React.FC = () => {
         confirmpassword: "",
     });
 
-    const [showPassword, setShowPassword] = useState(false);
-    const toggleShowPassword = () => setShowPassword((prev) => !prev);
+  const [alert, setAlert] = useState<{
+    type: "success" | "error";
+    message: string;
+    sub?: string;
+  } | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const toggleShowPassword = () => setShowPassword((prev) => !prev);
 
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const toggleShowConfirmPassword = () =>
@@ -144,21 +150,59 @@ const Registration: React.FC = () => {
                     if (error.response && error.response.status === 400) {
                         const serverError = error.response.data.error;
 
-                        if (serverError === "User already exists.") {
-                            setErrors((prevErrors) => ({
-                                ...prevErrors,
-                                email: "This email is already registered.",
-                            }));
-                        } else {
-                            alert(serverError || "Registration failed. Please try again.");
-                        }
-                    } else {
-                        console.error("Registration failed:", error);
-                        alert("Registration failed. Please try again later.");
-                    }
-                });
-        }
-    };
+            if (serverError === "User already exists.") {
+              setErrors((prevErrors) => ({
+                ...prevErrors,
+                email: "This email is already registered.",
+              }));
+            } else {
+              setAlert({
+                message: "Registration failed",
+                sub: serverError || "Please try again.",
+                type: "error",
+              });
+            }
+          } else {
+            console.error("Registration failed:", error);
+            setAlert({
+              message: "Registration Failed",
+              sub: "Please try again later.",
+              type: "error",
+            });
+          }
+        });
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+
+      const formElements = Array.from(
+        e.currentTarget.elements
+      ) as HTMLElement[];
+
+      const inputElements = formElements.filter(
+        (el) =>
+          el.tagName === "INPUT" ||
+          el.tagName === "TEXTAREA" ||
+          el.tagName === "SELECT"
+      );
+
+      const index = inputElements.findIndex(
+        (el) => el === document.activeElement
+      );
+
+      if (index === -1) return;
+
+      const nextElement = inputElements[index + 1];
+      if (nextElement && "focus" in nextElement) {
+        (nextElement as HTMLElement).focus();
+        return;
+      }
+      handleSubmit(e as any as React.FormEvent);
+    }
+  };
 
     const userDetails = useSelector((state: RootState) => state.user);
 
@@ -171,158 +215,171 @@ const Registration: React.FC = () => {
         }
     }, [userDetails, navigate]);
 
-    return (
-        <div className="flex flex-col bg-[#FFFBF3] sm:p-2">
-            <div className="w-full md:w-1/2  md:fixed items-center justify-center h-screen">
-                <div className=" pt-18 lg:pt-4">
-                    <div className="text-center registration-header text-3xl md:text-3xl lg:text-[56px] font-semibold">
-                        <h1>Create an account</h1>
-                    </div>
-                    <div>
-                        <p className="text-center text-[#666666] registration-belowh font-normal text-sm md:text-lg">
-                            Enter your details below to get started
-                        </p>
-                    </div>
-                </div>
-                <div>
-                    <form
-                        onSubmit={handleSubmit}
-                        className="registration-form pt-6 pl-10 pr-10 gap-1 md:pt-1  lg:pt-1 lg:pr-20 lg:pl-20 lg:scale-90"
-                    >
-                        <div className="flex flex-col md:flex-row  md:gap-6 lg:gap-8">
-                            <div className="flex-1">
-                                <Input
-                                    type="text"
-                                    name="name"
-                                    value={formData.firstName}
-                                    onChange={handleChange("firstName")}
-                                    placeholderText="Write your name"
-                                    labelText="Name"
-                                    inputId="name"
-                                    onFocus={handleFocus("firstName")}
-                                    errors={errors.firstName}
-                                    supportiveText={errors.firstName ? undefined : " "}
-                                />
-                            </div>
-
-                            <div className="flex-1">
-                                <Input
-                                    type="text"
-                                    name="Surame"
-                                    value={formData.lastName}
-                                    onChange={handleChange("lastName")}
-                                    placeholderText="Write your surname"
-                                    labelText="Surname"
-                                    inputId="Surname"
-                                    onFocus={handleFocus("lastName")}
-                                    errors={errors.lastName}
-                                    supportiveText={errors.lastName ? undefined : " "}
-                                />
-                            </div>
-                        </div>
-                        <div className="">
-                            <Input
-                                type=""
-                                name="email"
-                                value={formData.email}
-                                onChange={handleChange("email")}
-                                placeholderText="Write your email"
-                                labelText="Email"
-                                inputId="email"
-                                onFocus={handleFocus("email")}
-                                className="pb-1"
-                                errors={errors.email}
-                                supportiveText={errors.email ? undefined : <p></p>}
-                            />
-                        </div>
-                        <div className="">
-                            <Input
-                                type={showPassword ? "text" : "password"}
-                                name="password"
-                                value={formData.password}
-                                onChange={handleChange("password")}
-                                placeholderText="Create password"
-                                labelText="Password"
-                                inputId="password"
-                                onFocus={handleFocus("password")}
-                                errors={errors.password}
-                                icon={
-                                    showPassword ? (
-                                        <IoMdEyeOff
-                                            onClick={toggleShowPassword}
-                                            className="cursor-pointer"
-                                        />
-                                    ) : (
-                                        <IoMdEye
-                                            onClick={toggleShowPassword}
-                                            className="cursor-pointer"
-                                        />
-                                    )
-                                }
-                                supportiveText={
-                                    errors.password
-                                        ? undefined
-                                        : "Minimum 8 characters with at least one capital letter and one digit"
-                                }
-                            />
-                        </div>
-                        <div className="">
-                            <Input
-                                type={showConfirmPassword ? "text" : "password"}
-                                name="confirmpassword"
-                                value={formData.confirmpassword}
-                                onChange={handleChange("confirmpassword")}
-                                placeholderText="Confirm password"
-                                labelText="Password"
-                                inputId="confirmpassword"
-                                onFocus={handleFocus("confirmpassword")}
-                                errors={errors.confirmpassword}
-                                icon={
-                                    showConfirmPassword ? (
-                                        <IoMdEyeOff
-                                            onClick={toggleShowConfirmPassword}
-                                            className="cursor-pointer"
-                                        />
-                                    ) : (
-                                        <IoMdEye
-                                            onClick={toggleShowConfirmPassword}
-                                            className="cursor-pointer"
-                                        />
-                                    )
-                                }
-                                supportiveText={errors.confirmpassword ? undefined : <p></p>}
-                            />
-                        </div>
-
-                        <div className="btn-section flex flex-row justify-center gap-4 md:gap-10 lg:gap:15 pt-4 pb-4 md:pt-4 md:pb-6">
-                            <Button
-                                variant={"primary-m"}
-                                className="flex-1 w-full  bg-transparent text-black border border-black hover:bg-black hover:text-white"
-                                onClick={(e) => handleCancel(e)}
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                variant={"primary-m"}
-                                className="flex-1 w-full"
-                                type="submit"
-                            >
-                                Register
-                            </Button>
-                        </div>
-                        <div className="pb-4">
-                            <p className="text-center">
-                                Already here?{" "}
-                                <Link to="/login">
-                                    <strong>Log in</strong>
-                                </Link>
-                            </p>
-                        </div>
-                    </form>
-                </div>
-            </div>
+  return (
+    <div className="flex flex-col bg-[#FFFBF3] sm:p-2">
+      <div className="w-full md:w-1/2  md:fixed items-center justify-center h-screen">
+        <div className="md:w-2/3   ">
+          <div className=" md:left-4/6 left-1/3  fixed z-30">
+            {alert && (
+              <Alert
+                type={alert.type}
+                message={alert.message}
+                subMessage={alert.sub}
+                onClose={() => setAlert(null)}
+              />
+            )}
+          </div>
         </div>
-    );
+        <div className=" pt-18 lg:pt-3">
+          <div className="text-center registration-header text-3xl md:text-3xl lg:text-[56px] font-semibold">
+            <h1>Create an account</h1>
+          </div>
+          <div>
+            <p className="text-center text-[#666666] registration-belowh font-normal text-sm md:text-lg">
+              Enter your details below to get started
+            </p>
+          </div>
+        </div>
+        <div>
+          <form
+            onSubmit={handleSubmit}
+            onKeyDown={handleKeyDown}
+            className="registration-form pt-6 pl-10 pr-10 gap-1 md:pt-1  lg:pt-1 lg:pr-20 lg:pl-20 lg:scale-90"
+          >
+            <div className="flex flex-col md:flex-row  md:gap-6 lg:gap-8">
+              <div className="flex-1">
+                <Input
+                  type="text"
+                  name="name"
+                  value={formData.firstName}
+                  onChange={handleChange("firstName")}
+                  placeholderText="Write your name"
+                  labelText="Name"
+                  inputId="name"
+                  onFocus={handleFocus("firstName")}
+                  errors={errors.firstName}
+                  supportiveText={errors.firstName ? undefined : " "}
+                />
+              </div>
+
+              <div className="flex-1">
+                <Input
+                  type="text"
+                  name="surame"
+                  value={formData.lastName}
+                  onChange={handleChange("lastName")}
+                  placeholderText="Write your surname"
+                  labelText="Surname"
+                  inputId="surname"
+                  onFocus={handleFocus("lastName")}
+                  errors={errors.lastName}
+                  supportiveText={errors.lastName ? undefined : " "}
+                />
+              </div>
+            </div>
+            <div className="">
+              <Input
+                type=""
+                name="email"
+                value={formData.email}
+                onChange={handleChange("email")}
+                placeholderText="Write your email"
+                labelText="Email"
+                inputId="email"
+                onFocus={handleFocus("email")}
+                className="pb-1"
+                errors={errors.email}
+                supportiveText={errors.email ? undefined : <p></p>}
+              />
+            </div>
+            <div className="">
+              <Input
+                type={showPassword ? "text" : "password"}
+                name="password"
+                value={formData.password}
+                onChange={handleChange("password")}
+                placeholderText="Create password"
+                labelText="Password"
+                inputId="password"
+                onFocus={handleFocus("password")}
+                errors={errors.password}
+                icon={
+                  showPassword ? (
+                    <IoMdEyeOff
+                      onClick={toggleShowPassword}
+                      className="cursor-pointer"
+                    />
+                  ) : (
+                    <IoMdEye
+                      onClick={toggleShowPassword}
+                      className="cursor-pointer"
+                    />
+                  )
+                }
+                supportiveText={
+                  errors.password
+                    ? undefined
+                    : "Minimum 8 characters with at least one capital letter and one digit"
+                }
+              />
+            </div>
+            <div className="">
+              <Input
+                type={showConfirmPassword ? "text" : "password"}
+                name="confirmpassword"
+                value={formData.confirmpassword}
+                onChange={handleChange("confirmpassword")}
+                placeholderText="Confirm password"
+                labelText="Password"
+                inputId="confirmpassword"
+                onFocus={handleFocus("confirmpassword")}
+                errors={errors.confirmpassword}
+                icon={
+                  showConfirmPassword ? (
+                    <IoMdEyeOff
+                      onClick={toggleShowConfirmPassword}
+                      className="cursor-pointer"
+                    />
+                  ) : (
+                    <IoMdEye
+                      onClick={toggleShowConfirmPassword}
+                      className="cursor-pointer"
+                    />
+                  )
+                }
+                supportiveText={errors.confirmpassword ? undefined : <p></p>}
+              />
+            </div>
+
+            <div className="btn-section flex flex-row justify-center gap-4 md:gap-10 lg:gap:15 pt-4 pb-4 md:pt-4 md:pb-6">
+              <Button
+                variant={"primary-m"}
+                className="flex-1 w-full  bg-transparent text-black border border-black hover:bg-black hover:text-white"
+                onClick={(e) => handleCancel(e)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant={"primary-m"}
+                className="flex-1 w-full focus:outline-none focus:ring-0"
+                type="submit"
+              >
+                Register
+              </Button>
+            </div>
+            <div className="pb-4">
+              <p className="text-center">
+                Already here?{" "}
+                <Link to="/login">
+                  <strong>Log in</strong>
+                </Link>
+              </p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default Registration;
