@@ -1,17 +1,15 @@
-import { useEffect, useState } from "react";
-import Input from "../../components/Input";
-import { Button } from "../../components/Button";
-import Alert from "../../hooks/Alertfile";
-import { IoMdEye, IoMdEyeOff } from "react-icons/io";
+import React, { useState, useEffect } from "react";
+import Input from "../../common/Input/Input.tsx";
+import { Button } from "../../components/Button.tsx";
 import { Link, useNavigate } from "react-router-dom";
+import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 import axios from "axios";
-import { useAppDispatch } from "../../store/hooks";
-import { loginSuccess } from "../../store/User/userSlice";
-import { useSelector } from "react-redux";
-import { RootState } from "../../store";
+import { useDispatch, useSelector } from "react-redux";
+import { loginSuccess } from "../../store/User/userSlice.ts"; // Action to update user data in store
+import { RootState } from "../../store/index.ts";
+import Alert from "../../hooks/Alertfile";
 
-function Login() {
-
+const Login: React.FC = () => {
     const registeredSuccess = localStorage.getItem("registerSuccess");
     useEffect(() => {
         if (registeredSuccess === "true") {
@@ -24,15 +22,138 @@ function Login() {
         }
     }, [registeredSuccess]);
 
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [error, setError] = useState<{ email?: string; password?: string }>({});
-    const [alert, setAlert] = useState<{ type: "success" | "error"; message: string; sub?: string } | null>(null);
+
+
+    const [formData, setFormData] = useState({
+        email: "",
+        password: "",
+    });
+
+    const [errors, setErrors] = useState({
+        email: "",
+        password: "",
+    });
+
+    const [alert, setAlert] = useState<{
+        type: "success" | "error";
+        message: string;
+        sub?: string;
+    } | null>(null);
+
     const [showPassword, setShowPassword] = useState(false);
     const toggleShowPassword = () => setShowPassword((prev) => !prev);
+
+    const [visitedFields, setVisitedFields] = useState<Set<string>>(new Set());
+
     const navigate = useNavigate();
-    const dispatch = useAppDispatch();
+    const dispatch = useDispatch(); // Add dispatch
     const userDetails = useSelector((state: RootState) => state.user);
+
+    const validateField = (fieldName: keyof typeof formData, value: string) => {
+        let error = "";
+
+        if (fieldName === "email") {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!value) {
+                error = "Email is required";
+            } else if (!emailRegex.test(value)) {
+                error = "Invalid email format";
+            }
+        }
+
+        if (fieldName === "password") {
+            if (!value) {
+                error = "Password is required";
+            } else if (value.length < 8) {
+                error = "Password must contain at least 8 characters";
+            } else {
+                const missing = [];
+                if (!/[A-Z]/.test(value)) missing.push("one capital letter");
+                if (!/[a-z]/.test(value)) missing.push("one lowercase letter");
+                if (!/\d/.test(value)) missing.push("one digit");
+                if (!/[@$!%*?&]/.test(value)) missing.push("one special character (@$!%*?&)");
+
+                if (missing.length > 0) {
+                    error = `Password should contain at least ${missing.join(", ")}`;
+                }
+            }
+        }
+
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [fieldName]: error,
+        }));
+    };
+
+    const handleChange = (fieldName: keyof typeof formData) => (value: string) => {
+        setFormData((prevFormData) => ({
+            ...prevFormData,
+            [fieldName]: value,
+        }));
+
+        validateField(fieldName, value);
+    };
+
+    const validateForm = (): boolean => {
+        let isValid = true;
+
+        (Object.keys(formData) as (keyof typeof formData)[]).forEach((fieldName) => {
+            validateField(fieldName, formData[fieldName]);
+            if (errors[fieldName]) {
+                isValid = false;
+            }
+        });
+
+        return isValid;
+    };
+
+    const handleFocus = (fieldName: keyof typeof formData) => () => {
+        setVisitedFields((prev) => new Set(prev).add(fieldName));
+        setErrors((prevErrors) => ({
+            ...prevErrors,
+            [fieldName]: "",
+        }));
+    };
+
+    const handleBlur = (fieldName: keyof typeof formData) => () => {
+        validateField(fieldName, formData[fieldName]);
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (validateForm()) {
+            const loginData = {
+                email: formData.email,
+                password: formData.password,
+            };
+
+            axios
+                .post("https://demodata-5qcb.onrender.com/api/v1/auth/sign-in", loginData)
+                .then((response) => {
+                    const { user } = response.data;
+
+                    // Dispatch login success action to Redux store
+                    dispatch(loginSuccess({
+                        isAuth: true,
+                        role: user.role,
+                        user: user,
+                    }));
+
+                    // Redirect based on user role
+                    if (user.role === "Admin") navigate("/admin");
+                    else if (user.role === "Support") navigate("/support");
+                    else navigate("/");
+
+                })
+                .catch((error) => {
+                    setAlert({
+                        type: "error",
+                        message: "Login failed",
+                        sub: "Please check your credentials.",
+                    });
+                });
+        }
+    };
 
     useEffect(() => {
         if (userDetails.isAuth) {
@@ -43,71 +164,11 @@ function Login() {
         }
     }, [userDetails, navigate]);
 
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        let isValid = true;
-        const validationError: { email?: string; password?: string } = {};
-
-        if (!email) {
-            isValid = false;
-            validationError.email = "Email is required";
-        } else if (!/\S+@\S+\.\S+/.test(email)) {
-            isValid = false;
-            validationError.email = "Invalid email";
-        }
-
-        if (!password) {
-            isValid = false;
-            validationError.password = "Password is required";
-        } else if (password.length < 8) {
-            isValid = false;
-            validationError.password = "Password must contain atleast 8 characters";
-        } else if (!/\d/.test(password)) {
-            isValid = false;
-            validationError.password = "Password should contain atleast one digit";
-        } else if (!/[A-Z]/.test(password)) {
-            isValid = false;
-            validationError.password = "Password should contain atleast one capital letter";
-        }
-        else if (!/[a-z]/.test(password)) {
-            isValid = false;
-            validationError.password = "Password should contain atleast one lowercase letter";
-        }
-        else if (!/[@$!%*?&]/.test(password)) {
-            isValid = false;
-            validationError.password = "Password should contain atleast one special character (@$!%*?&)";}
-
-        setError(validationError);
-
-        if (isValid) {
-            axios.post("https://demodata-5qcb.onrender.com/api/v1/auth/sign-in", { email, password })
-                .then((response) => {
-                    const { user } = response.data;
-                    dispatch(loginSuccess({
-                        isAuth: true,
-                        role: user.role,
-                        user: user
-                    }));
-                    if (user.role === "Admin") navigate("/admin");
-                    else if (user.role === "Support") navigate("/support");
-                    else navigate("/");
-                })
-                .catch((error) => {
-                    console.log("Login failed", error);
-                    setAlert({
-                        type: "error",
-                        message: "You are not registered with us.",
-                        sub: "Please sign up"
-                    });
-                });
-        } 
-    };
 
     return (
-        <div className="p-5 w-full sm:p-2">
+        <div className="">
             <div className=" w-full md:w-1/2  fixed items-center justify-center">
-
-            <div className=" sm:p-4 md:w-2/3   ">
+                <div className=" sm:p-4 md:w-2/3">
                     <div className=" md:left-4/6 left-1/3  fixed z-30">
                         {alert && (
                             <Alert
@@ -119,83 +180,66 @@ function Login() {
                         )}
                     </div>
                 </div>
-
-                <div className=" h-screen flex flex-col   items-center justify-center ">
-
+                <div className=" h-screen p-5 flex flex-col lg:p-26 p-8 md:p-15 items-center justify-center ">
                     <h1 className="text-6xl font-bold ">Log in </h1>
                     <span className="text-gray-400 text-xl pt-2">Glad to see you again</span>
 
-
-                    <form onSubmit={handleSubmit} className="flex  md:p-2  lg:pl-38 lg:pr-30  md:w-full flex-col pb-5">
-
+                    <form onSubmit={handleSubmit} className="flex md:w-full flex-col ">
                         <Input
-                            inputId="email"
-                            labelText="Email"
-                            type=""
-                            value={email}
-                            onChange={(value: string) => setEmail(value)}
+                            type="email"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleChange("email")}
                             placeholderText="Enter your email"
-                            className=""
-                            errors={error.email} // Pass email error
-                            supportiveText={
-                                error.email
-                                    ? undefined
-                                    : "          "
-                            }
+                            labelText="Email"
+                            inputId="email"
+                            onFocus={handleFocus("email")}
+                            onBlur={handleBlur("email")}
+                            errors={errors.email}
+                            supportiveText={errors.email ? undefined : <p></p>}
                         />
-                        {/* {error.email && (
-                            <span className="error text-xs" style={{ color: "red" }}>{error.email}</span>
-                        )} */}
-                        {/* <input type="Email" value={email} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setemail(e.target.value)} placeholder=" Write your email" className="p-2  text-gray-400 bg-white  rounded-xl  border-2 border-gray-300" /> */}
-
                         <Input
-                            inputId="password"
-                            labelText="Password"
                             type={showPassword ? "text" : "password"}
-                            value={password}
-                            onChange={(value: string) => setPassword(value)}
-                            placeholderText=" Enter your password"
-                            min={8}
-
-                            errors={error.password}
-                            className=""
+                            name="password"
+                            value={formData.password}
+                            onChange={handleChange("password")}
+                            placeholderText="Enter your password"
+                            labelText="Password"
+                            inputId="password"
+                            onFocus={handleFocus("password")}
+                            onBlur={handleBlur("password")}
+                            errors={errors.password}
                             icon={
                                 showPassword ? (
-                                    <IoMdEyeOff onClick={toggleShowPassword} className="cursor-pointer" />
+                                    <IoMdEyeOff
+                                        onClick={toggleShowPassword}
+                                        size={22}
+                                        className="cursor-pointer"
+                                    />
                                 ) : (
-                                    <IoMdEye onClick={toggleShowPassword} className="cursor-pointer" />
+                                    <IoMdEye
+                                        onClick={toggleShowPassword}
+                                        size={22}
+                                        className="cursor-pointer"
+                                    />
                                 )
                             }
-                            supportiveText={
-                                error.password
-                                    ? undefined
-                                    : "Minimum 8 characters with at least one capital letter and one digit"
-                            }
                         />
-                        {/* {error.password && (
-                            <span className="error text-xs" style={{ color: "red" }}>{error.password}</span>
-                        )} */}
 
-
-                        {/* <input type="password" value={password} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)} placeholder="Write your password" name="" id="password" className="p-2 text-gray-400  bg-white  rounded-xl  border-2 border-gray-300" /> */}
-
-                        <Button variant="primary-s" className="mt-4 p-2" >
+                        <Button variant="primary-s" className="mt-5 p-2">
                             Login
-
                         </Button>
                     </form>
-                    <span className="flex "><h2 className="text-gray-400">New here? </h2>
+                    <span className="flex pt-3">
+                        <h2 className="text-gray-400">New here? </h2>
                         <Link to="/registration" className="text-black-600 ml-2">
-                            <strong> create an account</strong>
+                            <strong> Create an account</strong>
                         </Link>
-
                     </span>
-
-
                 </div>
             </div>
         </div>
     );
-}
+};
 
 export default Login;

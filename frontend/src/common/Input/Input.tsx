@@ -9,16 +9,18 @@ interface InputProps {
   inputId: string;
   className?: string;
   onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
   name?: string;
   min?: number;
   minLength?: number;
   pattern?: string;
   required?: boolean;
   supportiveText?: string | ReactNode;
-  icon?: React.ReactNode;
+  icon?: ReactNode;
   errors?: string;
   boxStyle?: string;
 }
+
 
 const Input: React.FC<InputProps> = ({
   labelText,
@@ -29,6 +31,7 @@ const Input: React.FC<InputProps> = ({
   inputId,
   className = "",
   onFocus,
+  onBlur,
   name,
   min,
   minLength,
@@ -55,7 +58,9 @@ const Input: React.FC<InputProps> = ({
           value={value}
           id={inputId}
           name={name}
-          onFocus={(e) => onFocus?.(e)}
+          onFocus={onFocus}
+          onBlur={onBlur}
+
           min={min}
           minLength={minLength}
           pattern={pattern}
