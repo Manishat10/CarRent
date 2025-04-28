@@ -32,7 +32,7 @@ const AppRoutes = () => {
                     <Route path="/admin" element={<Admin />} />
                     <Route path="/mybooking" element={<Booking_Status />} />
                     <Route path="/cars/booking" element={<CarBookingsPage />} />
-                    <Route path="/cars" element={<CarsPage />}/> 
+                    <Route path="/cars" element={<MainPage />} />
                 </Route>
                 <Route path="*" element={<ErrorPage />} />
             </Routes>
