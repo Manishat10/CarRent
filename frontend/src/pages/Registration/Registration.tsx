@@ -69,25 +69,25 @@ const Registration: React.FC = () => {
             confirmpassword: "",
         };
 
-        if (!formData.firstName) newErrors.firstName = "Name is required";
-        else if (!regex.test(formData.firstName)) {
+        if (!formData.firstName?.trim()) newErrors.firstName = "Name is required";
+        else if (!regex.test(formData.firstName?.trim())) {
             newErrors.firstName = "Only Latin letters are allowed";
         }
 
-        if (!formData.lastName) newErrors.lastName = "Surname is required";
-        if (formData.lastName && !regex.test(formData.lastName)) {
+        if (!formData.lastName?.trim()) newErrors.lastName = "Surname is required";
+        if (formData.lastName?.trim() && !regex.test(formData.lastName?.trim())) {
             newErrors.lastName = "Only Latin letters are allowed";
         }
 
         if (!formData.email) newErrors.email = "Email is required";
         else if (!emailRegex.test(formData.email)) {
-            newErrors.email = "The email is invalid";
+            newErrors.email = "Invalid email";
         }
 
         if (!formData.password) {
             newErrors.password = "Password is required";
         } else if (formData.password.length < 8) {
-            newErrors.password = "Password must be at least 8 characters long";
+            newErrors.password = "Password must contain atleast 8 characters";
         } else {
             const missing = [];
 
