@@ -53,7 +53,7 @@ function Login() {
             validationError.email = "Email is required";
         } else if (!/\S+@\S+\.\S+/.test(email)) {
             isValid = false;
-            validationError.email = "Invalid email format";
+            validationError.email = "Invalid email";
         }
 
         if (!password) {
@@ -61,14 +61,21 @@ function Login() {
             validationError.password = "Password is required";
         } else if (password.length < 8) {
             isValid = false;
-            validationError.password = "Password must be at least 8 characters";
+            validationError.password = "Password must contain atleast 8 characters";
         } else if (!/\d/.test(password)) {
             isValid = false;
-            validationError.password = "Password must include a number";
+            validationError.password = "Password should contain atleast one digit";
         } else if (!/[A-Z]/.test(password)) {
             isValid = false;
-            validationError.password = "Password must include an uppercase letter";
+            validationError.password = "Password should contain atleast one capital letter";
         }
+        else if (!/[a-z]/.test(password)) {
+            isValid = false;
+            validationError.password = "Password should contain atleast one lowercase letter";
+        }
+        else if (!/[@$!%*?&]/.test(password)) {
+            isValid = false;
+            validationError.password = "Password should contain atleast one special character (@$!%*?&)";}
 
         setError(validationError);
 
@@ -89,24 +96,18 @@ function Login() {
                     console.log("Login failed", error);
                     setAlert({
                         type: "error",
-                        message: "Login Failed",
-                        sub: error.response?.data?.error || "Something went wrong"
+                        message: "You are not registered with us.",
+                        sub: "Please sign up"
                     });
                 });
-        } else {
-            setAlert({
-                message: "Validation Error",
-                sub: "Please fix the highlighted fields",
-                type: "error"
-            });
-        }
+        } 
     };
 
     return (
-        <div className="p-5 sm:p-2">
+        <div className="p-5 w-full sm:p-2">
             <div className=" w-full md:w-1/2  fixed items-center justify-center">
 
-                <div className=" sm:p-4 md:w-2/3   ">
+            <div className=" sm:p-4 md:w-2/3   ">
                     <div className=" md:left-4/6 left-1/3  fixed z-30">
                         {alert && (
                             <Alert
@@ -193,7 +194,7 @@ function Login() {
 
                 </div>
             </div>
-        </div >
+        </div>
     );
 }
 
