@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface DualHandleSliderProps {
     label: string; // The label for the slider
@@ -20,6 +20,12 @@ const DualHandleSlider: React.FC<DualHandleSliderProps> = ({
     const [minValue, setMinValue] = useState(currMinValue); // Minimum pointer value
     const [maxValue, setMaxValue] = useState(currMaxValue); // Maximum pointer value
 
+
+    useEffect(() => {
+
+        setMinValue(currMinValue);
+        setMaxValue(currMaxValue);
+    }, [currMaxValue, currMinValue]);
     // Helper function to convert a value to a percentage for positioning
     const valueToPercentage = (value: number) =>
         ((value - sliderMin) / (sliderMax - sliderMin)) * 100;
