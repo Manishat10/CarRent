@@ -1,4 +1,3 @@
-/* Custom calendar styling */
 .custom-calendar {
   --rdp-cell-size: 40px;
   --rdp-accent-color: #000000;
@@ -38,7 +37,6 @@
 }
 
 .custom-calendar .rdp-button:hover:not([disabled]):not(.rdp-day_selected) {
-  background-color: #f3f4f6;
 }
 
 .custom-calendar .rdp-caption {
@@ -48,12 +46,10 @@
 .rdp {
   --rdp-cell-size: 40px;
   --rdp-accent-color: #000000;
-  --rdp-background-color: #e7edff;
 }
 
 .rdp-day_selected, .rdp-day_selected:focus-visible, .rdp-day_selected:hover {
   background-color: black;
-  color: white;
 }
 
 .rdp-day_disabled {
@@ -167,3 +163,5 @@
     flex-direction: column;
   }
 }
+
+

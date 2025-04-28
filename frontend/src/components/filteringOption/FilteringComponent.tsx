@@ -2,6 +2,7 @@ import React, { useState, ChangeEvent } from "react";
 import DualHandleSlider from "./DualHandleSlider";
 import DateRangePicker from "./DateRangePicker";
 import DropdownComponent from "./DropdownComponent";
+import { useNavigate } from "react-router";
 
 type Filters = {
     pickupLocation: string;
@@ -13,6 +14,7 @@ type Filters = {
     engine: string;
     priceRange: [number, number];
 };
+
 export type FilterRequest = {
     pickupLocationId?: string;
     dropOffLocationId?: string;
@@ -21,30 +23,40 @@ export type FilterRequest = {
     category?: string;
     gearBoxType?: string;
     fuelType?: string;
-    minPrice?: number,
-    maxPrice?: number
+    minPrice?: number;
+    maxPrice?: number;
+    page?: number;
+    size?: number;
 };
+
 interface FilteringComponentProps {
     setFilterRequest: (value: FilterRequest) => void;
+    initialFilters?: FilterRequest;
 }
 
 const FilteringComponent: React.FC<FilteringComponentProps> = ({
-    setFilterRequest
+    setFilterRequest,
+    initialFilters = {}
 }) => {
     // Initialize with default dates
     const today = new Date();
     const twoDaysLater = new Date();
+    const navigate = useNavigate();
     twoDaysLater.setDate(today.getDate() + 2);
 
+    // Initialize filters with initial values if provided
     const [filters, setFilters] = useState<Filters>({
-        pickupLocation: "",
-        dropoffLocation: "",
-        pickupDate: today,
-        dropoffDate: twoDaysLater,
-        category: "Passenger car",
-        gearbox: "Automatic",
-        engine: "Gasoline",
-        priceRange: [52, 400],
+        pickupLocation: initialFilters.pickupLocationId || "",
+        dropoffLocation: initialFilters.dropOffLocationId || "",
+        pickupDate: initialFilters.pickupDateTime || today,
+        dropoffDate: initialFilters.dropOffDateTime || twoDaysLater,
+        category: initialFilters.category || "Passenger car",
+        gearbox: initialFilters.gearBoxType || "Automatic",
+        engine: initialFilters.fuelType || "Gasoline",
+        priceRange: [
+            initialFilters.minPrice || 52,
+            initialFilters.maxPrice || 400
+        ],
     });
 
     // State to control the visibility of the date picker
@@ -54,6 +66,7 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
         const { name, value } = e.target;
         setFilters((prev) => ({ ...prev, [name]: value }));
     };
+
     const handleSliderChange = (value: number[]) => {
         setFilters((prev) => ({ ...prev, priceRange: [value[0], value[1]] }));
     };
@@ -67,7 +80,7 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
     };
 
     const clearFilters = () => {
-        setFilters({
+        const defaultFilters = {
             pickupLocation: "",
             dropoffLocation: "",
             pickupDate: today,
@@ -75,8 +88,11 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
             category: "Passenger car",
             gearbox: "Automatic",
             engine: "Gasoline",
-            priceRange: [52, 400],
-        });
+            priceRange: [52, 400] as [number, number],
+        };
+        handleSliderChange([52, 400]);
+        setFilters(defaultFilters);
+        setFilterRequest({});
     };
 
     // Format date for display
@@ -121,15 +137,18 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
         if (filters.engine) request.fuelType = filters.engine;
         if (filters.priceRange[0]) request.minPrice = filters.priceRange[0];
         if (filters.priceRange[1]) request.maxPrice = filters.priceRange[1];
+
+        console.log("Submitting filter request:", request);
+
         setFilterRequest(request);
+        navigate("/cars");
     }
 
     return (
-        <div className="">
+        <div>
             <h1 className="text-4xl font-bold mb-6 pb-2 inline-block">
                 Choose a car for rental
             </h1>
-
             <div className="border rounded-lg p-6">
                 <div className="flex justify-end mb-4">
                     <button
@@ -229,7 +248,10 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
                     </div>
 
                     <div className="flex justify-end">
-                        <button onClick={handleSubmit} className="bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-8 rounded-full transition-colors">
+                        <button
+                            onClick={handleSubmit}
+                            className="bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-8 rounded-full transition-colors"
+                        >
                             Find a car
                         </button>
                     </div>
@@ -245,6 +267,7 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
                             endDate={filters.dropoffDate}
                             onChange={handleDateChange}
                             onClose={() => setIsDatePickerOpen(false)}
+
                         />
                     </div>
                 </div>

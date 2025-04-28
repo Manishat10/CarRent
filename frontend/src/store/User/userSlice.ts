@@ -1,43 +1,50 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { ILoggedUser } from "../../types/user";
 
 interface UserState {
-    user: LoginUser | null;  // Better to use just 'user' instead of 'LoginUser'
-}
-
-interface LoginUser {
-    name: string;
-    email: string;
+    user: ILoggedUser | null
     role: string;
     isAuth: boolean;
 }
 
-interface UserState {
-    user: LoginUser | null;
-}
-
 const initialState: UserState = {
     user: null,
+    role: "Visitor", // Default role
+    isAuth: false,
 };
 
 const userSlice = createSlice({
-    name: "user",
+    name: "username",
     initialState,
     reducers: {
-        loginSuccess(state, action: PayloadAction<{
-            name: string;
-            email: string;
-            isAuth: boolean;
-            role: string | null;
-        }>) {
+        loginSuccess: (
+            state,
+            action: PayloadAction<{
+                user: {
+                    id: string;
+                    email: string;
+                    firstName: string;
+                    lastName: string;
+                    role: string;
+                },
+                role: string;
+                isAuth: boolean;
+            }>
+        ) => {
             state.user = {
-                name: action.payload.name,
-                email: action.payload.email,
-                isAuth: true,  // Always true when login succeeds
-                role: action.payload.role || "Client",
+                id: action.payload.user.id,
+                email: action.payload.user.email,
+                firstName: action.payload.user.firstName,
+                lastName: action.payload.user.lastName,
+                role: action.payload.user.role
             };
+            state.role = action.payload.role;
+            state.isAuth = action.payload.isAuth;
         },
-        logout(state) {
+        logout: (state) => {
             state.user = null;
+            state.role = "Visitor";
+            state.isAuth = false;
         },
     },
 });
