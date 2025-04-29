@@ -8,9 +8,9 @@ import Admin from "../pages/dummy pages/Admin";
 import Booking_Status from "../pages/Booking_Status";
 import CarBookingsPage from "../pages/cars/bookings/page";
 import { useLayoutEffect } from "react";
-import AuthLayout from "./login_layout";
+import AuthLayout from "../layouts/AuthLayout";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
-import CarsPage from "./car/CarsPage";
+
 
 const AppRoutes = () => {
     const location = useLocation();

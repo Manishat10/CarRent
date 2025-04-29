@@ -8,7 +8,7 @@ const AuthLayout = () => {
                 <img
                     src={image}
                     alt="Side visual"
-                    className="md:block object-cover hidden h-screen fixed w-1/2"
+                    className="md:block object-cover hidden h-screen fixed md:w-1/2"
                 />
             </div>
             <main className="flex-1">

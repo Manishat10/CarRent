@@ -101,23 +101,23 @@ const Header: React.FC = () => {
                             )}
                         </p>
 
-            {isDropdownOpen && currentRole && currentRole !== "Visitor" && (
-              <div className="absolute right-0 mt-2 p-3 bg-white rounded-md shadow flex sm:w-1/6 w-1/8 flex-col space-y-2 min-w-[150px] z-50" onMouseLeave={() => setIsDropdownOpen(false)}>
-                <button
-                  className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
-                  onClick={handleMyProfile}
-                >
-                  My Profile
-                </button>
-                <button
-                  className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
-                  onClick={handleLogout}
-                >
-                  Logout
-                </button>
-              </div>
-            )}
-          </div>
+                        {isDropdownOpen && currentRole && currentRole !== "Visitor" && (
+                            <div className="absolute right-0 mt-2 p-3 bg-white rounded-md shadow flex sm:w-1/6 w-1/8 flex-col space-y-2 min-w-[150px] z-50" onMouseLeave={() => setIsDropdownOpen(false)}>
+                                <button
+                                    className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
+                                    onClick={handleMyProfile}
+                                >
+                                    My Profile
+                                </button>
+                                <button
+                                    className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
+                                    onClick={handleLogout}
+                                >
+                                    Logout
+                                </button>
+                            </div>
+                        )}
+                    </div>
 
                     <div className="notification_bell pl-2">
                         {currentRole !== "Visitor" && <VscBell className="text-xl" />}
