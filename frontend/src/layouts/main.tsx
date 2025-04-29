@@ -11,7 +11,7 @@ const MainLayout = () => {
   return (
     <>
       <main>
-        <Header/>
+        <Header />
         <div className="pt-20 min-md:pt-26 max-md:pt-26 px-8 sm:px-6">
           <Outlet />
         </div>
