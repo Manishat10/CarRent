@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
-import Input from "../../common/Input/Input.tsx";
-import { Button } from "../../components/Button.tsx";
+import Input from "../../common/Input/Input";
+import { Button } from "../../components/Button";
 import { Link, useNavigate } from "react-router-dom";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
-import { loginSuccess } from "../../store/User/userSlice.ts"; // Action to update user data in store
-import { RootState } from "../../store/index.ts";
+import { RootState } from "../../store";
 import Alert from "../../hooks/Alertfile";
+import { loginSuccess } from "../../store/User/userSlice.ts";
 
 const Login: React.FC = () => {
     const registeredSuccess = localStorage.getItem("registerSuccess");
@@ -21,7 +21,6 @@ const Login: React.FC = () => {
             localStorage.removeItem("registerSuccess");
         }
     }, [registeredSuccess]);
-
 
 
     const [formData, setFormData] = useState({
@@ -42,9 +41,6 @@ const Login: React.FC = () => {
 
     const [showPassword, setShowPassword] = useState(false);
     const toggleShowPassword = () => setShowPassword((prev) => !prev);
-
-    const [visitedFields, setVisitedFields] = useState<Set<string>>(new Set());
-
     const navigate = useNavigate();
     const dispatch = useDispatch(); // Add dispatch
     const userDetails = useSelector((state: RootState) => state.user);
@@ -108,7 +104,6 @@ const Login: React.FC = () => {
     };
 
     const handleFocus = (fieldName: keyof typeof formData) => () => {
-        setVisitedFields((prev) => new Set(prev).add(fieldName));
         setErrors((prevErrors) => ({
             ...prevErrors,
             [fieldName]: "",
@@ -145,7 +140,7 @@ const Login: React.FC = () => {
                     else navigate("/");
 
                 })
-                .catch((error) => {
+                .catch(() => {
                     setAlert({
                         type: "error",
                         message: "Login failed",
@@ -164,7 +159,6 @@ const Login: React.FC = () => {
         }
     }, [userDetails, navigate]);
 
-
     return (
         <div className="">
             <div className=" w-full md:w-1/2  fixed items-center justify-center">
@@ -180,7 +174,7 @@ const Login: React.FC = () => {
                         )}
                     </div>
                 </div>
-                <div className=" h-screen p-5 flex flex-col lg:p-26 p-8 md:p-15 items-center justify-center ">
+                <div className=" h-screen flex flex-col lg:p-26 p-8 md:p-15 items-center justify-center ">
                     <h1 className="text-6xl font-bold ">Log in </h1>
                     <span className="text-gray-400 text-xl pt-2">Glad to see you again</span>
 
@@ -197,6 +191,7 @@ const Login: React.FC = () => {
                             onBlur={handleBlur("email")}
                             errors={errors.email}
                             supportiveText={errors.email ? undefined : <p></p>}
+                            className="w-full"
                         />
                         <Input
                             type={showPassword ? "text" : "password"}

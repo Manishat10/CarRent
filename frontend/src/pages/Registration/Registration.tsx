@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useState } from "react";
 import Input from "../../common/Input/Input.tsx";
 import { Button } from "../../components/Button.tsx";
@@ -101,7 +102,7 @@ const Registration: React.FC = () => {
         }));
     };
 
-    const handleBlur = (fieldName: keyof FormData) => () => {
+    const handleBlur = (_fieldName: keyof FormData) => () => {
         validateForm();
     };
 
@@ -174,7 +175,7 @@ const Registration: React.FC = () => {
                 console.log("User registered successfully:", response.data);
                 localStorage.setItem("registerSuccess", "true");
                 navigate("/login");
-            } catch (error: any) {
+            } catch (error: Error) {
                 if (error.response?.status === 400) {
                     const serverError = error.response.data.error;
                     if (serverError === "User already exists.") {
@@ -210,7 +211,7 @@ const Registration: React.FC = () => {
             if (index !== -1) {
                 const next = inputs[index + 1];
                 if (next && "focus" in next) (next as HTMLElement).focus();
-                else handleSubmit(e as any as React.FormEvent);
+                else handleSubmit(e as React.FormEvent);
             }
         }
     };
