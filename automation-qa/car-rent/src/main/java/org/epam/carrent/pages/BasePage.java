@@ -60,7 +60,6 @@ public abstract class BasePage {
     }
 
     protected void waitUntilVisible(WebElement element, String elementName) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
         logger.info("Waiting for the element " + elementName + " to be visible");
         wait.until(ExpectedConditions.visibilityOf(element));
     }

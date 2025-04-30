@@ -13,12 +13,13 @@ Feature: User Registration
 
 
   Scenario Outline: Successfully register with valid credentials
-    Given the user has entered the following valid data:
-      | name   | surname   | email   | password   |
-      | <name> | <surname> | <email> | <password> |
+    Given the user has entered the following valid data
+      | name   | surname   | email   | password   | confirmPassword   |
+      | <name> | <surname> | <email> | <password> | <confirmPassword> |
     When the user clicks on Register button
-    Then the user should be redirected to the homepage in logged in state
+    Then the user should be redirected to the login page
 
     Examples:
-      | name   | surname | email          | password |
-      | Joseph | Joestar | jojo@gmail.com | Jojo@123 |
+      | name   | surname | email            | password | confirmPassword |
+      | Joseph | Joestar | jojo@gmail.com   | Jojo@123 | Jojo@123        |
+      | Jotaro | Kujo    | kujojo@gmail.com | Kujo@321 | Kujo@321        |

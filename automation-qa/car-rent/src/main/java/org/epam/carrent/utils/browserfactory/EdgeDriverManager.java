@@ -12,7 +12,7 @@ public class EdgeDriverManager implements BrowserDriver {
     public WebDriver createDriver() {
         EdgeOptions edgeOptions = new EdgeOptions();
         edgeOptions.setPageLoadStrategy(PageLoadStrategy.EAGER);
-        edgeOptions.addArguments("--inprivate");
+//        edgeOptions.addArguments("--inprivate");
 
         WebDriver driver = new EdgeDriver(edgeOptions);
         driver.manage().window().maximize();

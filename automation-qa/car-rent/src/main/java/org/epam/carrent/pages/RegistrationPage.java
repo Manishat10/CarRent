@@ -13,26 +13,26 @@ public class RegistrationPage extends BasePage {
 
     @FindBy(id = "name")
     private WebElement nameInput;
-    @FindBy(id = "Surname")
+    @FindBy(id = "surname")
     private WebElement surnameInput;
     @FindBy(id = "email")
     private WebElement emailInput;
     @FindBy(id = "password")
     private WebElement passwordInput;
-    @FindBy(id = "confirmpassword")
+    @FindBy(id = "confirmPassword")
     private WebElement confirmPasswordInput;
 
-    @FindBy(id = "passwordToggle")
+    @FindBy(xpath = "//*[@id=\"root\"]/div/main/div/div/div[3]/form/div[3]/div/div/div")
     private WebElement passwordToggleButton;
-    @FindBy(id = "confirmPasswordToggle")
+    @FindBy(xpath = "//*[@id=\"root\"]/div/main/div/div/div[3]/form/div[4]/div/div/div")
     private WebElement confirmPasswordToggleButton;
 
-    @FindBy(id = "cancel")
+    @FindBy(xpath = "//button[.='Cancel']")
     private WebElement cancelButton;
-    @FindBy(id = "register")
+    @FindBy(xpath = "//button[.='Register']")
     private WebElement registerButton;
 
-    @FindBy(id = "login")
+    @FindBy(xpath = "//strong[.='Log in']")
     private WebElement loginLink;
 
     // --------------- Actions ---------------
@@ -70,6 +70,11 @@ public class RegistrationPage extends BasePage {
     public RegistrationPage clickConfirmPasswordToggleButton() {
         click(confirmPasswordToggleButton, "confirmPasswordToggle");
         return this;
+    }
+
+    public LoginPage clickRegisterButton() {
+        click(registerButton, "registerButton");
+        return new LoginPage(driver);
     }
 
     public LoginPage clickLoginLink() {

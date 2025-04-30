@@ -1,15 +1,23 @@
 package org.epam.carrent.stepdefinitions.ui;
 
+import io.cucumber.datatable.DataTable;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+
+import org.epam.carrent.context.TestContextManager;
+import org.epam.carrent.context.TestContextUi;
 import org.epam.carrent.pages.HomePage;
 import org.epam.carrent.pages.LoginPage;
 import org.epam.carrent.pages.RegistrationPage;
+import org.epam.carrent.pojo.ui.User;
+import org.epam.carrent.utils.ConfigReader;
 import org.epam.carrent.utils.browserfactory.BrowserFactory;
+
 import org.openqa.selenium.WebDriver;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Assert;
@@ -17,36 +25,24 @@ import org.testng.Assert;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 
 public class RegistrationSteps {
     private static final Logger log = LoggerFactory.getLogger(RegistrationSteps.class);
-    private WebDriver driver;
     private HomePage homePage;
     private LoginPage loginPage;
     private RegistrationPage registrationPage;
     public Properties properties;
     String browser;
 
-    @Before
-    public void setup() throws IOException {
-        FileReader configFile = new FileReader(".//src//test//resources//config.properties");
-        properties = new Properties();
-        properties.load(configFile);
-
-        browser = properties.getProperty("browser");
-        driver = BrowserFactory.getDriver(browser).createDriver();
-    }
-
-    @After
-    public void cleanup() {
-        if (driver != null)
-            driver.quit();
-    }
+    private final TestContextUi testContextUi = TestContextManager.getTestContext();
 
     @Given("the user is on the Home page")
     public void userIsOnRegistrationPage() {
-        driver.get(properties.getProperty("URL"));
+        WebDriver driver = testContextUi.getWebDriver();
+        driver.get(ConfigReader.getProperty("URL"));
         homePage = new HomePage(driver);
     }
 
@@ -58,7 +54,7 @@ public class RegistrationSteps {
 
     @Then("the user gets redirected to the Log in page")
     public void theUserGetsRedirectedToTheLogInPage() {
-        Assert.assertEquals(loginPage.getCurrentUrl(), properties.getProperty("URL") + "login");
+        Assert.assertEquals(loginPage.getCurrentUrl(), ConfigReader.getProperty("URL") + "login");
     }
 
     @When("the user clicks on Create an account link")
@@ -68,8 +64,51 @@ public class RegistrationSteps {
 
     @Then("the user gets redirected to the Registration page")
     public void theUserGetsRedirectedToTheRegistrationPage() {
-        Assert.assertEquals(registrationPage.getCurrentUrl(), properties.getProperty("URL") + "registration");
+        Assert.assertEquals(registrationPage.getCurrentUrl(), ConfigReader.getProperty("URL") + "registration");
     }
 
+    //------------------------------------------------------------------
 
+    @Given("the user has entered the following valid data")
+    public void enterDataIntoFields(DataTable dataTable) {
+        List<Map<String, String>> data = dataTable.asMaps(String.class, String.class);
+
+
+        for (Map<String, String> dataColumn : data) {
+            User user = new User();
+            System.out.println(user.toString());
+
+            if (dataColumn.get("name") != null) {
+//                registrationPage.setNameInput(dataColumn.get("name"));
+                registrationPage.setNameInput(user.getName());
+            }
+            if (dataColumn.get("surname") != null) {
+//                registrationPage.setSurnameInput(dataColumn.get("surname"));
+                registrationPage.setSurnameInput(user.getSurname());
+            }
+            if (dataColumn.get("email") != null) {
+//                registrationPage.setEmailInput(dataColumn.get("email"));
+                registrationPage.setEmailInput(user.getEmail());
+            }
+            if (dataColumn.get("password") != null) {
+//                registrationPage.setPasswordInput(dataColumn.get("password"));
+                registrationPage.setPasswordInput(user.getPassword());
+            }
+            if (dataColumn.get("confirmPassword") != null) {
+//                registrationPage.setConfirmPasswordInput(dataColumn.get("confirmPassword"));
+                registrationPage.setConfirmPasswordInput(user.getPassword());
+            }
+        }
+    }
+
+    @When("the user clicks on Register button")
+    public void userClicksOnRegisterButton() {
+        loginPage = registrationPage.clickRegisterButton();
+    }
+
+    @Then("the user should be redirected to the login page")
+    public void userRedirectedToLoginPage() throws InterruptedException {
+        Thread.sleep(3000);
+       Assert.assertEquals(loginPage.getCurrentUrl(), ConfigReader.getProperty("URL") + "login");
+    }
 }
