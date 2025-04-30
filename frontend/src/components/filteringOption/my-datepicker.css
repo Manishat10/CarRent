@@ -1,0 +1,167 @@
+.custom-calendar {
+  --rdp-cell-size: 40px;
+  --rdp-accent-color: #000000;
+  --rdp-background-color: transparent;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.custom-calendar .rdp-months {
+  justify-content: space-around;
+}
+
+.custom-calendar .rdp-day {
+  width: 40px;
+  height: 40px;
+  border-radius: 100%;
+  margin: 0;
+}
+
+.custom-calendar .rdp-day_selected,
+.custom-calendar .rdp-day_selected:focus-visible,
+.custom-calendar .rdp-day_selected:hover {
+  background-color: black;
+  color: white;
+  border-radius: 100%;
+}
+
+.custom-calendar .rdp-day_disabled {
+  background-color: #d1d5db;
+  color: #6b7280;
+  border-radius: 100%;
+}
+
+.custom-calendar .rdp-head_cell {
+  font-weight: 500;
+  color: #000000;
+  text-transform: uppercase;
+}
+
+.custom-calendar .rdp-button:hover:not([disabled]):not(.rdp-day_selected) {
+}
+
+.custom-calendar .rdp-caption {
+  display: none; /* We'll create our own header */
+}
+
+.rdp {
+  --rdp-cell-size: 40px;
+  --rdp-accent-color: #000000;
+}
+
+.rdp-day_selected, .rdp-day_selected:focus-visible, .rdp-day_selected:hover {
+  background-color: black;
+}
+
+.rdp-day_disabled {
+  background-color: #d1d5db;
+  color: #6b7280;
+  border-radius: 100%;
+}
+
+.rdp-button:hover:not([disabled]):not(.rdp-day_selected) {
+  background-color: #f3f4f6;
+}
+
+.rdp-caption {
+  display: none; /* We'll create our own header */
+}
+
+
+.rdp {
+  --rdp-cell-size: 40px;
+  --rdp-accent-color: #000000;
+  --rdp-background-color: #e7edff;
+}
+
+.rdp-day_selected, .rdp-day_selected:focus-visible, .rdp-day_selected:hover {
+  background-color: black;
+  color: white;
+}
+
+.rdp-day_disabled {
+  background-color: #d1d5db;
+  color: #6b7280;
+  border-radius: 100%;
+}
+
+.rdp-button:hover:not([disabled]):not(.rdp-day_selected) {
+  background-color: #f3f4f6;
+}
+
+.rdp-caption {
+  display: none; /* We'll create our own header */
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Style for the range selection */
+.rdp-day_range_middle {
+  background-color: #f3f4f6;
+}
+
+.rdp-day_range_start,
+.rdp-day_range_end {
+  background-color: #000;
+  color: white;
+  border-radius: 9999px;
+}
+
+/* Animation for the popup */
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Styling for the range selection */
+.rdp-day_range_middle {
+  background-color: #f3f4f6;
+}
+
+.rdp-day_range_start,
+.rdp-day_range_end {
+  background-color: #000;
+  color: white;
+  border-radius: 9999px;
+}
+
+.rdp-day_selected {
+  background-color: #000;
+  color: white;
+}
+
+/* Make the calendar wider for 2 months */
+.rdp-months {
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .rdp-months {
+    flex-direction: column;
+  }
+}
+
+

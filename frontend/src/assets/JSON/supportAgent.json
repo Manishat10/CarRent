@@ -1,0 +1,16 @@
+{
+    "supportAgent": [
+        {
+            "id": "87865279-a73e-4f92-9b05-f33a77859136",
+            "email": "mark.patterson@example.com",
+            "name": "Mark",
+            "surname": "Patterson"
+        },
+        {
+            "id": "645d9cdf-f239-4726-b011-184bb210b927",
+            "email": "mia.roberts@example.com",
+            "name": "Mia",
+            "surname": "Roberts"
+        }
+    ]
+}
