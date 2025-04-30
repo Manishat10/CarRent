@@ -10,6 +10,6 @@ export type CarCardT = {
     gearBoxType?: string;
     fuelType?: string;
 
-    
+
 
 }

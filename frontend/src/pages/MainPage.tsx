@@ -9,8 +9,7 @@ import FilteringComponent, { FilterRequest } from "../components/filteringOption
 import CarsPage from "../components/car/CarsPage";
 
 const MainPage = () => {
-    const [cars, setCars] = useState<CarCardT[]>([]);
-    const [filteredCars, setFilteredCars] = useState<CarCardT[]>(cars);
+    const [filteredCars, setFilteredCars] = useState<CarCardT[]>([]);
     const location = useLocation();
     const initialFilters = location.state?.filterRequest || {};
     const [filterRequest, setFilterRequest] = useState<FilterRequest>(initialFilters);
@@ -99,10 +98,10 @@ const MainPage = () => {
     // Handle filter changes
     const handleFilterChange = useCallback((newFilters: FilterRequest): void => {
         setFilterRequest(newFilters);
-        const filtered = applyClientSideFilters(cars, newFilters);
+        const filtered = applyClientSideFilters(filteredCars, newFilters);
         setFilteredCars(filtered);
 
-    }, [cars, applyClientSideFilters]);
+    }, [filteredCars, applyClientSideFilters]);
 
     const MainContent = () => (
         <>

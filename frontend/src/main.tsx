@@ -4,7 +4,7 @@ import { Provider } from "react-redux";
 import { store, persistor } from "./store/index.ts";
 import { PersistGate } from "redux-persist/integration/react";
 import AppRoutes from "./components/routes.tsx";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter } from "react-router";
 import ErrorBoundary from "./pages/ErrorPage/ErrorBoundary.tsx";
 
 
@@ -19,4 +19,4 @@ createRoot(document.getElementById("root")!).render(
         </PersistGate>
     </Provider>
 );
-export const ApiEndPoint = "https://demodata-5qcb.onrender.com"
+export const ApiEndPoint = "https://demodata-5qcb.onrender.com";

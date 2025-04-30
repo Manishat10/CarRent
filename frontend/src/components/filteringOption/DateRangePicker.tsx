@@ -89,11 +89,11 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         // If same day booking, validate times
         if (pickupDate && dropoffDate && isEqual(pickupDate, dropoffDate)) {
             if (!isPickupBeforeDropoff(newPickupTime, dropoffTime)) {
-                // setErrorMessage("For same-day bookings, pickup time must be before dropoff time");
+                setErrorMessage("For same-day bookings, pickup time must be before dropoff time");
                 setDropoffDate(undefined);
                 setBookedRange(null);
             } else {
-                // setErrorMessage(null);
+                setErrorMessage(null);
             }
         }
     };
@@ -153,7 +153,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
     useEffect(() => {
         onChange(pickupDate, dropoffDate, pickupTime, dropoffTime);
-    }, [pickupDate, dropoffDate, onChange]);
+    }, [pickupDate, dropoffDate, onChange, dropoffTime, pickupTime]);
 
     // Only disable the booked range
     const disabledDays = bookedRange
