@@ -1,16 +1,14 @@
 package org.epam.carrent.context;
 
-import org.epam.carrent.pages.BasePage;
 import org.epam.carrent.utils.browserfactory.WebDriverSingleton;
 import org.openqa.selenium.WebDriver;
 
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Properties;
 
 public class TestContextUi {
-    private Map<String, Object> contextData = new HashMap<>();
+    private final Map<String, Object> contextData = new HashMap<>();
     private WebDriver driver;
 
     // Add data to the context

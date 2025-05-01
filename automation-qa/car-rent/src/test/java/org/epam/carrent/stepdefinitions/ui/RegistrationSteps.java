@@ -1,8 +1,6 @@
 package org.epam.carrent.stepdefinitions.ui;
 
 import io.cucumber.datatable.DataTable;
-import io.cucumber.java.After;
-import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -14,7 +12,6 @@ import org.epam.carrent.pages.LoginPage;
 import org.epam.carrent.pages.RegistrationPage;
 import org.epam.carrent.pojo.ui.User;
 import org.epam.carrent.utils.ConfigReader;
-import org.epam.carrent.utils.browserfactory.BrowserFactory;
 
 import org.openqa.selenium.WebDriver;
 
@@ -22,15 +19,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Assert;
 
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
 public class RegistrationSteps {
-    private static final Logger log = LoggerFactory.getLogger(RegistrationSteps.class);
+    private static final Logger logger = LoggerFactory.getLogger(RegistrationSteps.class);
     private HomePage homePage;
     private LoginPage loginPage;
     private RegistrationPage registrationPage;
@@ -44,7 +38,7 @@ public class RegistrationSteps {
         WebDriver driver = testContextUi.getWebDriver();
         driver.get(ConfigReader.getProperty("URL"));
         homePage = new HomePage(driver);
-    }
+        }
 
     @When("the user clicks on Log in link")
     public void theUserClicksOnLogInLink() {
@@ -69,7 +63,7 @@ public class RegistrationSteps {
 
     //------------------------------------------------------------------
 
-    @Given("the user has entered the following valid data")
+    @Given("the user has entered the following data")
     public void enterDataIntoFields(DataTable dataTable) {
         List<Map<String, String>> data = dataTable.asMaps(String.class, String.class);
 
@@ -81,22 +75,27 @@ public class RegistrationSteps {
             if (dataColumn.get("name") != null) {
 //                registrationPage.setNameInput(dataColumn.get("name"));
                 registrationPage.setNameInput(user.getName());
+                System.out.println(registrationPage.getNameError());
             }
             if (dataColumn.get("surname") != null) {
 //                registrationPage.setSurnameInput(dataColumn.get("surname"));
                 registrationPage.setSurnameInput(user.getSurname());
+                System.out.println(registrationPage.getSurnameError());
             }
             if (dataColumn.get("email") != null) {
 //                registrationPage.setEmailInput(dataColumn.get("email"));
                 registrationPage.setEmailInput(user.getEmail());
+                System.out.println(registrationPage.getEmailError());
             }
             if (dataColumn.get("password") != null) {
 //                registrationPage.setPasswordInput(dataColumn.get("password"));
                 registrationPage.setPasswordInput(user.getPassword());
+                System.out.println(registrationPage.getPasswordError());
             }
             if (dataColumn.get("confirmPassword") != null) {
 //                registrationPage.setConfirmPasswordInput(dataColumn.get("confirmPassword"));
                 registrationPage.setConfirmPasswordInput(user.getPassword());
+                System.out.println(registrationPage.getConfirmPasswordError());
             }
         }
     }
@@ -108,7 +107,6 @@ public class RegistrationSteps {
 
     @Then("the user should be redirected to the login page")
     public void userRedirectedToLoginPage() throws InterruptedException {
-        Thread.sleep(3000);
-       Assert.assertEquals(loginPage.getCurrentUrl(), ConfigReader.getProperty("URL") + "login");
+        Assert.assertEquals(loginPage.getCurrentUrl(), ConfigReader.getProperty("URL") + "login");
     }
 }

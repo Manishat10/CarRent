@@ -5,12 +5,8 @@ import io.cucumber.java.Before;
 import org.epam.carrent.context.TestContextManager;
 import org.epam.carrent.context.TestContextUi;
 import org.epam.carrent.utils.ConfigReader;
-import org.epam.carrent.utils.browserfactory.BrowserFactory;
-import org.epam.carrent.utils.browserfactory.DriverManager;
 import org.epam.carrent.utils.browserfactory.WebDriverSingleton;
-import org.openqa.selenium.WebDriver;
 
-import java.io.FileReader;
 import java.io.IOException;
 import java.util.Properties;
 
