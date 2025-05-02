@@ -10,7 +10,7 @@ const appReducer = combineReducers({
 
 });
 
-const rootReducer = (state: any, action: any) => {
+const rootReducer = (state, action) => {
     if (action.type === "RESET_STORE") {
         storage.removeItem("persist:root");
         return appReducer(undefined, action);
