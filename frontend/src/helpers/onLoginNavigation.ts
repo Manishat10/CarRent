@@ -1,10 +1,10 @@
 export const getNavigationPath = (role: string): string => {
-  switch (role) {
+    switch (role) {
     case "Admin":
-      return "/dasboard";
+        return "/dasboard";
     case "Support":
-      return "/bookings";
+        return "/bookings";
     default:
-      return "/";
-  }
+        return "/";
+    }
 };

@@ -56,7 +56,7 @@ const Input: React.FC<InputProps> = ({
                     pattern={pattern}
                     required={required}
                     className={`border gap-1 ${errors ? "border-red-500" : "border-gray-300"
-                        } focus:outline-none focus:border-black rounded-lg pl-3 pr-10 py-2 text-sm placeholder-gray-600 focus:ring w-full`}
+                    } focus:outline-none focus:border-black rounded-lg pl-3 pr-10 py-2 text-sm placeholder-gray-600 focus:ring w-full`}
                 />
 
                 {icon && (

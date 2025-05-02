@@ -1,5 +1,6 @@
 package org.epam.carrent.pages;
 
+import org.epam.carrent.utils.ConfigReader;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -9,34 +10,46 @@ public class RegistrationPage extends BasePage {
         super(driver);
     }
 
-    // --------------- Locators ---------------
+    // ------------------------------------------------ Locators ------------------------------------------------
 
     @FindBy(id = "name")
     private WebElement nameInput;
-    @FindBy(id = "Surname")
+    @FindBy(id = "surname")
     private WebElement surnameInput;
     @FindBy(id = "email")
     private WebElement emailInput;
     @FindBy(id = "password")
     private WebElement passwordInput;
-    @FindBy(id = "confirmpassword")
+    @FindBy(id = "confirmPassword")
     private WebElement confirmPasswordInput;
 
-    @FindBy(id = "passwordToggle")
+    @FindBy(xpath = "//*[@id=\"root\"]/div/main/div/div/div[3]/form/div[3]/div/div/div")
     private WebElement passwordToggleButton;
-    @FindBy(id = "confirmPasswordToggle")
+    @FindBy(xpath = "//*[@id=\"root\"]/div/main/div/div/div[3]/form/div[4]/div/div/div")
     private WebElement confirmPasswordToggleButton;
 
-    @FindBy(id = "cancel")
+    @FindBy(xpath = "//button[.='Cancel']")
     private WebElement cancelButton;
-    @FindBy(id = "register")
+    @FindBy(xpath = "//button[.='Register']")
     private WebElement registerButton;
 
-    @FindBy(id = "login")
+    @FindBy(xpath = "//strong[.='Log in']")
     private WebElement loginLink;
 
-    // --------------- Actions ---------------
+    @FindBy(xpath = "//input[@id = 'name']/../following-sibling::span")
+    private WebElement nameErrorLabel;
+    @FindBy(xpath = "//input[@id = 'surname']/../following-sibling::span")
+    private WebElement surnameErrorLabel;
+    @FindBy(xpath = "//input[@id = 'email']/../following-sibling::span")
+    private WebElement emailErrorLabel;
+    @FindBy(xpath = "//input[@id = 'password']/../following-sibling::span")
+    private WebElement passwordErrorLabel;
+    @FindBy(xpath = "//input[@id = 'confirmPassword']/../following-sibling::span")
+    private WebElement confirmPasswordErrorLabel;
 
+    // ------------------------------------------------ Actions ------------------------------------------------
+
+    // Inputs
     public RegistrationPage setNameInput(String name) {
         type(nameInput, name, "nameInput");
         return this;
@@ -62,6 +75,7 @@ public class RegistrationPage extends BasePage {
         return this;
     }
 
+    // Buttons
     public RegistrationPage clickPasswordToggleButton() {
         click(passwordToggleButton, "passwordToggle");
         return this;
@@ -72,8 +86,36 @@ public class RegistrationPage extends BasePage {
         return this;
     }
 
+    public LoginPage clickRegisterButton() {
+        click(registerButton, "registerButton");
+        waitUntilPageLoaded(ConfigReader.getProperty("URL") + "login");
+        return new LoginPage(driver);
+    }
+
     public LoginPage clickLoginLink() {
         click(loginLink, "loginLink");
+        waitUntilPageLoaded(ConfigReader.getProperty("URL") + "login");
         return new LoginPage(driver);
+    }
+
+    // Error labels
+    public String getNameError() {
+        return getText(nameErrorLabel, "nameErrorLabel");
+    }
+
+    public String getSurnameError() {
+        return getText(surnameErrorLabel, "surnameErrorLabel");
+    }
+
+    public String getEmailError() {
+        return getText(emailErrorLabel, "emailErrorLabel");
+    }
+
+    public String getPasswordError() {
+        return getText(passwordErrorLabel, "passwordErrorLabel");
+    }
+
+    public String getConfirmPasswordError() {
+        return getText(confirmPasswordErrorLabel, "confirmPasswordErrorLabel");
     }
 }

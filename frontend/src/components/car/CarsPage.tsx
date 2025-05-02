@@ -1,13 +1,12 @@
 import { useEffect, useState, useCallback } from "react";
 import { CarCardT } from "../../types/car/car";
 import CarCard from "./Card";
-import FilteringComponent, { FilterRequest } from "../filteringOption/FilteringComponent";
-import { useNavigate, useLocation } from "react-router-dom";
+import { FilterRequest } from "../filteringOption/FilteringComponent";
 import Pagination from "../Selection/Pagination";
 
-const CarsPage: React.FC = ({ filter }: any) => {
-    const location = useLocation();
-    const initialFilters = location.state?.filterRequest || {};
+const CarsPage = ({ filter }: { filter: FilterRequest }) => {
+    // const location = useLocation();
+    // const initialFilters = location.state?.filterRequest || {};
 
     const [allCars, setAllCars] = useState<CarCardT[]>([]);
     const [filteredCars, setFilteredCars] = useState<CarCardT[]>([]);
@@ -15,53 +14,10 @@ const CarsPage: React.FC = ({ filter }: any) => {
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState<number>(1);
-    const [pageSize, setPageSize] = useState<number>(8);
+    const pageSize = 8;
     const [totalPages, setTotalPages] = useState<number>(1);
     const [totalElements, setTotalElements] = useState<number>(0);
-    const navigate = useNavigate();
-
-    // Function to fetch all cars
-    const fetchAllCars = async (): Promise<void> => {
-        try {
-            setIsLoading(true);
-            setError(null);
-
-            console.log("Fetching all cars...");
-
-            // Use mock data directly instead of API call
-            useMockData();
-
-        } catch (error) {
-            console.error("Error fetching all cars:", error);
-            setError(error instanceof Error ? error.message : "An unknown error occurred");
-            useMockData();
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    // Update pagination based on filtered results
-    const updatePagination = (cars: CarCardT[], newCurrentPage?: number): void => {
-        const totalItems = cars.length;
-        const pages = Math.ceil(totalItems / pageSize);
-        setTotalElements(totalItems);
-        setTotalPages(Math.max(1, pages));
-
-        // Use the newCurrentPage parameter if provided, otherwise use currentPage state
-        const pageToUse = newCurrentPage !== undefined ? newCurrentPage : currentPage;
-
-        // Ensure current page is valid
-        const validPage = pageToUse > pages && pages > 0 ? 1 : pageToUse;
-        if (validPage !== currentPage) {
-            setCurrentPage(validPage);
-        }
-
-        // Get current page of cars
-        const startIndex = (validPage - 1) * pageSize;
-        const endIndex = startIndex + pageSize;
-        setFilteredCars(cars.slice(startIndex, endIndex));
-        console.log(validPage, pages);
-    };
+    // const navigate = useNavigate();
 
     // Client-side filtering function with more flexible matching
     const applyClientSideFilters = useCallback((cars: CarCardT[], filters: FilterRequest): CarCardT[] => {
@@ -114,35 +70,30 @@ const CarsPage: React.FC = ({ filter }: any) => {
         return filtered;
     }, []);
 
-    // Handle filter changes
-    const handleFilterChange = useCallback((newFilters: FilterRequest): void => {
-        console.log("Filter change received:", newFilters);
-        setFilterRequest(newFilters);
+    const updatePagination = useCallback((cars: CarCardT[], newCurrentPage?: number): void => {
+        const totalItems = cars.length;
+        const pages = Math.ceil(totalItems / pageSize);
+        setTotalElements(totalItems);
+        setTotalPages(Math.max(1, pages));
 
-        // Always use client-side filtering for reliable results
-        const filtered = applyClientSideFilters(allCars, newFilters);
-        updatePagination(filtered);
+        // Use the newCurrentPage parameter if provided, otherwise use currentPage state
+        const pageToUse = newCurrentPage !== undefined ? newCurrentPage : currentPage;
 
-    }, [allCars, applyClientSideFilters]);
+        // Ensure current page is valid
+        const validPage = pageToUse > pages && pages > 0 ? 1 : pageToUse;
+        if (validPage !== currentPage) {
+            setCurrentPage(validPage);
+        }
 
-    useEffect(() => {
-        handleFilterChange(filter);
-    }, [filter]);
-    // Handle page change
-    const handlePageChange = (page: number): void => {
-        setCurrentPage(page);
-        window.scrollTo(0, 0);
-
-        // For client-side filtering, just update the page
-        const startIndex = (page - 1) * pageSize;
+        // Get current page of cars
+        const startIndex = (validPage - 1) * pageSize;
         const endIndex = startIndex + pageSize;
-        const filtered = applyClientSideFilters(allCars, filterRequest);
-        setFilteredCars(filtered.slice(startIndex, endIndex));
-    };
+        setFilteredCars(cars.slice(startIndex, endIndex));
+        console.log(validPage, pages);
+    }, [currentPage, pageSize]);
 
     // Use mock data as fallback
-    const useMockData = (): void => {
-        console.log("Using mock data");
+    const mockDataHandler = useCallback((): void => {
         const mockCars: CarCardT[] = [
             {
                 carId: "1",
@@ -317,12 +268,59 @@ const CarsPage: React.FC = ({ filter }: any) => {
 
         setIsLoading(false);
         setError(null);
+    }, [filterRequest, applyClientSideFilters, updatePagination]);
+
+    // Function to fetch all cars
+    const fetchAllCars = useCallback(async (): Promise<void> => {
+        try {
+            setIsLoading(true);
+            setError(null);
+
+            console.log("Fetching all cars...");
+
+            // Use mock data directly instead of API call
+            mockDataHandler();
+
+        } catch (error) {
+            console.error("Error fetching all cars:", error);
+            setError(error instanceof Error ? error.message : "An unknown error occurred");
+            mockDataHandler();
+        } finally {
+            setIsLoading(false);
+        }
+    }, [mockDataHandler]);
+
+    // Handle filter changes
+    const handleFilterChange = useCallback((newFilters: FilterRequest): void => {
+        console.log("Filter change received:", newFilters);
+        setFilterRequest(newFilters);
+
+        // Always use client-side filtering for reliable results
+        const filtered = applyClientSideFilters(allCars, newFilters);
+        updatePagination(filtered);
+
+    }, [allCars, applyClientSideFilters, updatePagination]);
+
+    useEffect(() => {
+        handleFilterChange(filter);
+    }, [filter, handleFilterChange]);
+    // Handle page change
+    const handlePageChange = (page: number): void => {
+        setCurrentPage(page);
+        window.scrollTo(0, 0);
+
+        // For client-side filtering, just update the page
+        const startIndex = (page - 1) * pageSize;
+        const endIndex = startIndex + pageSize;
+        const filtered = applyClientSideFilters(allCars, filterRequest);
+        setFilteredCars(filtered.slice(startIndex, endIndex));
     };
+
 
     // Apply initial filters if they exist
     useEffect(() => {
         fetchAllCars();
-    }, []);
+    }, [fetchAllCars]);
 
     // Apply filters when filterRequest changes
     useEffect(() => {
@@ -331,7 +329,7 @@ const CarsPage: React.FC = ({ filter }: any) => {
             const filtered = applyClientSideFilters(allCars, filterRequest);
             updatePagination(filtered);
         }
-    }, [filterRequest, allCars, applyClientSideFilters]);
+    }, [filterRequest, allCars, applyClientSideFilters, updatePagination]);
 
     return (
         <div className="m-2 bg-[#FFFBF3] p-4 space-y-12">
@@ -375,13 +373,13 @@ const CarsPage: React.FC = ({ filter }: any) => {
                             {filteredCars.map((car) => (
                                 <div key={car.carId}>
                                     <CarCard
+                                        carID={car.carId}
                                         imageUrl={car.imageUrl}
                                         status={car.status}
                                         name={car.model}
                                         location={car.location}
                                         rating={car.carRating}
                                         pricePerDay={car.pricePerDay}
-                                        onBook={() => console.log(`Booking ${car.carId}`)}
                                         onViewDetails={() => console.log(`Viewing details for ${car.model}`)}
                                     />
                                 </div>
@@ -435,18 +433,3 @@ const CarsPage: React.FC = ({ filter }: any) => {
 };
 
 export default CarsPage;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

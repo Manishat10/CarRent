@@ -59,10 +59,14 @@ public abstract class BasePage {
         }
     }
 
-    protected void waitUntilVisible(WebElement element, String elementName) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+    protected void waitUntilElementVisible(WebElement element, String elementName) {
         logger.info("Waiting for the element " + elementName + " to be visible");
         wait.until(ExpectedConditions.visibilityOf(element));
+    }
+
+    protected void waitUntilPageLoaded(String url) {
+        logger.info("Waiting for the following page to load: " + url);
+        wait.until(ExpectedConditions.urlToBe(url));
     }
 
     public String getCurrentUrl() {
