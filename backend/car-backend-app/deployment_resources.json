@@ -27,7 +27,7 @@
     },
     "FlexCarAPI": {
         "resource_type": "api_gateway",
-        "deploy_stage": "api/v1",
+        "deploy_stage": "api",
         "dependencies": [],
         "resources": {
         },
