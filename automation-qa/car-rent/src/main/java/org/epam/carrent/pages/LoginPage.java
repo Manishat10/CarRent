@@ -16,7 +16,7 @@ public class LoginPage extends BasePage {
     @FindBy(id = "password")
     private WebElement passwordInput;
 
-    @FindBy(id = "login")
+    @FindBy(xpath="//button[.='Login']")
     private WebElement loginButton;
 
     @FindBy(xpath = "//a/child::strong[.=' Create an account']")
