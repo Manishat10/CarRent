@@ -5,7 +5,7 @@ import io.cucumber.testng.CucumberOptions;
 
 @CucumberOptions(
         features = "src/test/resources/features",
-        glue = {"org.epam.carrent.stepdefinitions"}
+        glue = {"org.epam.carrent.stepdefinitions","org.epam.carrent.hooks" }
 )
 public class UiBasicTest extends AbstractTestNGCucumberTests {
 }
