@@ -25,11 +25,26 @@
         "resource_type": "iam_policy",
         "tags": {}
     },
-    "FlexCarAPI": {
+    "FlexiCarAPI": {
         "resource_type": "api_gateway",
         "deploy_stage": "api",
         "dependencies": [],
         "resources": {
+            "/cars/popular": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "popular_cars",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            }
         },
         "tags": {}
     }
