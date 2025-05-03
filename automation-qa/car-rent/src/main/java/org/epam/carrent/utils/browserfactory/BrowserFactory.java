@@ -8,7 +8,7 @@ public interface BrowserFactory {
             case "chrome" -> new ChromeDriverManager();
             case "firefox" -> new FirefoxDriverManager();
             case "edge" -> new EdgeDriverManager();
-            default -> throw new BrowserNotFoundException("Invalid Browser");
+            default -> throw new BrowserNotFoundException();
         };
     }
 }
