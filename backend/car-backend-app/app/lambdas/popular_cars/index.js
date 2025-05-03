@@ -1,9 +1,12 @@
 const { connectDB } = require("./config/db");
 const { Car } = require("./models/Car.model");
+const { categorySchema } = require("./schemas/query");
 
 exports.handler = async (event) => {
     try {
-        const { category = "" } = event.queryStringParameters;
+        const queryParams = event.queryStringParameters || {};
+        const { category = "" } = queryParams;
+        const parsedCategory = categorySchema.parse(category);
         let data = [];
         await connectDB();
         const basePipeline = [
@@ -37,14 +40,16 @@ exports.handler = async (event) => {
                 }
             },
         ];
-        if (category) {
+
+        if (parsedCategory) {
             data = await Car.aggregate([
-                { $match: { category: category } },
+                { $match: { category: parsedCategory } },
                 ...basePipeline
             ]);
         } else {
             data = await Car.aggregate(basePipeline);
         }
+
         const response = {
             statusCode: 200,
             body: JSON.stringify({ content: data }),
