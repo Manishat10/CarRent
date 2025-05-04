@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "name": "home_locations",
+  "func_name": "lambdas/home_locations/index.handler",
+  "resource_type": "lambda",
+  "iam_role_name": "home_locations-role",
+  "runtime": "nodejs20.x",
+  "memory": 128,
+  "timeout": 100,
+  "lambda_path": "lambdas\\home_locations",
+  "dependencies": [],
+  "event_sources": [],
+  "env_variables": {},
+  "publish_version": true,
+  "alias": "${lambdas_alias_name}",
+  "url_config": {},
+  "ephemeral_storage": 512,
+  "tags": {}
+}

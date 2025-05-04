@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "name": "auth_sign_up",
+  "func_name": "lambdas/auth_sign_up/index.handler",
+  "resource_type": "lambda",
+  "iam_role_name": "auth_sign_up-role",
+  "runtime": "nodejs20.x",
+  "memory": 128,
+  "timeout": 100,
+  "lambda_path": "lambdas\\auth_sign_up",
+  "dependencies": [],
+  "event_sources": [],
+  "env_variables": {},
+  "publish_version": true,
+  "alias": "${lambdas_alias_name}",
+  "url_config": {},
+  "ephemeral_storage": 512,
+  "tags": {}
+}
