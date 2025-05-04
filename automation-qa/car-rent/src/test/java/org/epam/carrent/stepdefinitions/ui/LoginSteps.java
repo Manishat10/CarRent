@@ -27,11 +27,18 @@ public class LoginSteps {
     public Properties properties;
     String browser;
 
-    private final TestContextUi testContextUi = TestContextManager.getTestContext();
+
+    private final TestContextUi testContextUi;
+
+    {
+        testContextUi = TestContextManager.getTestContext();
+        loginPage = new LoginPage(testContextUi.getWebDriver());
+    }
+
 
     @Given("the user is on login page")
     public void userIsOnLoginPage() {
-        loginPage = new LoginPage(testContextUi.getWebDriver());
+//        loginPage = new LoginPage(testContextUi.getWebDriver());
         Assert.assertEquals(loginPage.getCurrentUrl(), ConfigReader.getProperty("URL") + "login");
     }
 

@@ -7,6 +7,8 @@ import org.epam.carrent.context.TestContextUi;
 import org.epam.carrent.pages.HomePage;
 import org.epam.carrent.pages.LoginPage;
 import org.epam.carrent.pages.RegistrationPage;
+import org.epam.carrent.utils.ConfigReader;
+import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Assert;
@@ -20,12 +22,27 @@ public class RoleAssignmentSteps {
     private RegistrationPage registrationPage;
     public Properties properties;
     String browser;
+    HomePage homePage1;
+    WebDriver driver;
+    private final TestContextUi testContextUi;
 
-    private final TestContextUi testContextUi = TestContextManager.getTestContext();
+    {
+        testContextUi = TestContextManager.getTestContext();
+        driver = testContextUi.getWebDriver();
+        loginPage = new LoginPage(driver);
+    }
 
     @Then("the user should see {string} in the right side of the header")
     public void userShouldSeeNameAndRole(String expectedUserNameAndRole) {
-       HomePage homePage1 = new HomePage(testContextUi.getWebDriver());
+        homePage1 = new HomePage(testContextUi.getWebDriver());
         Assert.assertEquals(homePage1.getUserNameAndRole(), expectedUserNameAndRole);
+    }
+
+    @Given("the user visits the login page")
+    public void theUserVisitsTheLoginPage() {
+        String url = ConfigReader.getProperty("URL") + "login";
+        driver.get(url);
+        loginPage.waitUntilPageLoaded(url);
+        Assert.assertEquals(loginPage.getCurrentUrl(), ConfigReader.getProperty("URL") + "login");
     }
 }
