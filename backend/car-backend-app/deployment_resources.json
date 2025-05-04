@@ -78,7 +78,7 @@
             },
             "/home/faq": {
                 "enable_cors": true,
-                "POST": {
+                "GET": {
                     "enable_proxy": true,
                     "authorization_type": "NONE",
                     "integration_type": "lambda",
