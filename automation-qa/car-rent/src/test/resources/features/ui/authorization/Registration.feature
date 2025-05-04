@@ -21,9 +21,8 @@ Feature: User Registration
     Then the user should be redirected to the login page
 
     Examples:
-      | name   | surname | email            | password | confirmPassword |
-      | Joseph | Joestar | jojo@gmail.com   | Jojo@123 | Jojo@123        |
-      | Jotaro | Kujo    | kujojo@gmail.com | Kujo@321 | Kujo@321        |
+      | name   | surname | email                    | password   | confirmPassword |
+      | Sai    | Swayam  | saiswayam_shree@epam.com | Password!1 | Password!1      |
 
 
   @smoke @emptySpaces

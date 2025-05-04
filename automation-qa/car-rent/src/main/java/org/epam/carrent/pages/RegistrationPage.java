@@ -127,6 +127,7 @@ public class RegistrationPage extends BasePage {
         return getText(confirmPasswordErrorLabel, "confirmPasswordErrorLabel");
     }
 
+    @Override
     public String getFieldError(String fieldName) {
         return switch (fieldName) {
             case "nameInput" -> getNameError();

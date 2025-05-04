@@ -88,4 +88,6 @@ public abstract class BasePage {
     public String getCurrentUrl() {
         return driver.getCurrentUrl();
     }
+
+    abstract public String getFieldError(String fieldName);
 }

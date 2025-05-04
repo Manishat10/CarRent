@@ -10,24 +10,24 @@ Feature: User Login
     Then the user gets redirected to the Log in page
 
 
-    @smoke
-    Scenario Outline: Login with valid credentials
-      Given the user has entered the following data
-        | email   | password   |
-        | <email> | <password> |
-      When the user clicks on Login button
-      Then the user should be redirected to the homepage
+  @smoke @validLogin
+  Scenario Outline: Login with valid credentials
+    Given the user is on login page
+    And the user has entered the following data in login page
+      | email   | password   |
+      | <email> | <password> |
+    When the user clicks on Login button
+    Then the user should be redirected to the homepage
 
-      Examples:
-        | email            | password |
-        | jojo@gmail.com   | Jojo@123 |
-        | kujojo@gmail.com | Kujo@321 |
+    Examples:
+      | email                    | password   |
+      | saiswayam_shree@epam.com | Password!1 |
 
-  @smoke @invalidEmail
+  @smoke @invalidLoginEmail
   Scenario Outline: User tries to input invalid email
     Given the user is on login page
-    When the user enters <data> into the "<field>"
-    Then the user should see <message> below the "<field>"
+    When the user enters <data> into "<field>"
+    Then the user must see <message> below the "<field>"
 
     Examples:
       | field      | data           | message                    |
@@ -38,11 +38,11 @@ Feature: User Login
       | emailInput | "@."           | "Invalid email format"     |
 
 
-  @smoke @invalidPassword
+  @smoke @invalidLoginPassword
   Scenario Outline: User tries to input invalid password
     Given the user is on login page
-    When the user enters <data> into the "<field>"
-    Then the user should see <message> below the "<field>"
+    When the user enters <data> into "<field>"
+    Then the user must see <message> below the "<field>"
 
     Examples:
       | field         | data        | message                                                  |
