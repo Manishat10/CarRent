@@ -30,6 +30,220 @@
         "deploy_stage": "api",
         "dependencies": [],
         "resources": {
+            "/auth/sign-in": {
+                "enable_cors": false,
+                "POST": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/auth/sign-up": {
+                "enable_cors": false,
+                "POST": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/home/about-us": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/home/faq": {
+                "enable_cors": false,
+                "POST": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/home/locations": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/cars": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/cars/{carId}": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/cars/{carId}/booked-days": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/cars/{carId}/client-review": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/cars/popular": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/bookings": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                },
+                "POST": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/bookings/{userId}": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/feedbacks": {
+                "enable_cors": false,
+                "POST": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/feedbacks/recent": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/reports": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/reports/{extension}": {
+                "enable_cors": false,
+                "POST": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/users/{id}/change-password": {
+                "enable_cors": false,
+                "PUT": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/users/{id}/personal-info": {
+                "enable_cors": false,
+                "PUT": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                },
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/users/agents": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            },
+            "/users/clients": {
+                "enable_cors": false,
+                "GET": {
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "write your lambda function name",
+                    "api_key_required": false,
+                    "default_error_pattern": true
+                }
+            }
         },
         "tags": {}
     }
