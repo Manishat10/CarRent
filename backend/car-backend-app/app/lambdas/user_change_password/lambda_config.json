@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "name": "user_change_password",
+  "func_name": "lambdas/user_change_password/index.handler",
+  "resource_type": "lambda",
+  "iam_role_name": "user_change_password-role",
+  "runtime": "nodejs20.x",
+  "memory": 128,
+  "timeout": 100,
+  "lambda_path": "lambdas\\user_change_password",
+  "dependencies": [],
+  "event_sources": [],
+  "env_variables": {},
+  "publish_version": true,
+  "alias": "${lambdas_alias_name}",
+  "url_config": {},
+  "ephemeral_storage": 512,
+  "tags": {}
+}
