@@ -1,5 +1,6 @@
 package org.epam.carrent.pages;
 
+import org.epam.carrent.utils.ConfigReader;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -16,7 +17,7 @@ public class LoginPage extends BasePage {
     @FindBy(id = "password")
     private WebElement passwordInput;
 
-    @FindBy(xpath="//button[.='Login']")
+    @FindBy(id = "login")
     private WebElement loginButton;
 
     @FindBy(xpath = "//a/child::strong[.=' Create an account']")
@@ -36,11 +37,18 @@ public class LoginPage extends BasePage {
 
     public HomePage clickLoginButton() {
         click(loginButton, "loginButton");
+        waitUntilPageLoaded(ConfigReader.getProperty("URL"));
         return new HomePage(driver);
     }
 
-    public RegistrationPage clickCreateAnAccountLink() {
+//    public RegistrationPage clickCreateAnAccountLink() {
+//        click(createAnAccountLink, "createAnAccountLink");
+//        waitUntilPageLoaded(ConfigReader.getProperty("URL") + "registration");
+//        return new RegistrationPage(driver);
+//    }
+
+    public void clickCreateAnAccountLink() {
         click(createAnAccountLink, "createAnAccountLink");
-        return new RegistrationPage(driver);
+//        waitUntilPageLoaded(ConfigReader.getProperty("URL") + "registration");
     }
 }

@@ -41,9 +41,9 @@ public abstract class BasePage {
             wait.until(ExpectedConditions.visibilityOf(element)).sendKeys(text);
             logger.info("Typed text into " + elementName + ": " + text);
 
-        } catch (Exception e) {
-            logger.error("Failed to type in element " + elementName + ": " + e.getMessage());
-            throw e;
+        } catch (Exception exception) {
+            logger.error("Failed to type in element " + elementName + ": " + exception.getMessage());
+            throw exception;
         }
     }
 
@@ -53,8 +53,8 @@ public abstract class BasePage {
             logger.info("Returned text in " + elementName + ". ");
             return res;
 
-        } catch (Exception e) {
-            logger.error("Failed to fetch text in element " + elementName + ": " + e.getMessage());
+        } catch (Exception exception) {
+            logger.error("Failed to fetch text in element " + elementName + ": " + exception.getMessage());
             return "";
         }
     }
@@ -64,9 +64,25 @@ public abstract class BasePage {
         wait.until(ExpectedConditions.visibilityOf(element));
     }
 
-    protected void waitUntilPageLoaded(String url) {
+    public void waitUntilPageLoaded(String url) {
         logger.info("Waiting for the following page to load: " + url);
         wait.until(ExpectedConditions.urlToBe(url));
+    }
+
+    protected void waitUntilTextChanges(WebElement element, String elementName) {
+        String oldText = getText(element, elementName);
+        wait.until(ExpectedConditions.not(ExpectedConditions.textToBePresentInElement(element, oldText)));
+    }
+
+    protected boolean waitForTextToAppear(WebElement element) {
+        try {
+            return wait.until(driver -> {
+                String text = element.getText().trim();
+                return !text.isEmpty(); // Wait until text is non-empty
+            });
+        } catch (Exception exception) {
+           throw exception;
+        }
     }
 
     public String getCurrentUrl() {
