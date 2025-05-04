@@ -1,6 +1,7 @@
 const { connectDB } = require("./config/db");
 const { Car } = require("./models/Car.model");
 const { categorySchema } = require("./schemas/query");
+const { formatResponse } = require("./config/response");
 
 exports.handler = async (event) => {
     try {
@@ -49,18 +50,9 @@ exports.handler = async (event) => {
         } else {
             data = await Car.aggregate(basePipeline);
         }
-
-        const response = {
-            statusCode: 200,
-            body: JSON.stringify({ content: data }),
-        };
-        return response;
+        return formatResponse(200, { content: data });
     } catch (err) {
         console.error("Parsing or validation error:", err);
-        const response = {
-            statusCode: 500,
-            body: JSON.stringify({ error: err.message }),
-        };
-        return response;
+        return formatResponse(500, { error: err.message })
     }
 };
