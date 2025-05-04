@@ -5,37 +5,52 @@ Feature: User Login
   in order to access the FlexiRide platform.
 
   Background:
-    Given User has the base URL for the UI
+    Given the user is on the Home page
+    When the user clicks on Log in link
+    Then the user gets redirected to the Log in page
 
 
     @smoke
     Scenario Outline: Login with valid credentials
-      Given User has the login page
-      When User enters email "<email>"
-      And User enters password "<password>"
-      And User click the login button
-      Then User should be navigated to the "<page>" page
+      Given the user has entered the following data
+        | email   | password   |
+        | <email> | <password> |
+      When the user clicks on Login button
+      Then the user should be redirected to the homepage
 
       Examples:
-        | email                      | password       | page      |
-        | saina_panda@epam.com      | sainaPanda@12  | HomePage  |
-        | amisha_pruseth@epam.com   | amishaP21!     | HomePage  |
-        | krutika_naik@epam.com     | Krut34$        | HomePage  |
-        | arabh_p@gmail.com         | aRabh23%       | HomePage  |
+        | email            | password |
+        | jojo@gmail.com   | Jojo@123 |
+        | kujojo@gmail.com | Kujo@321 |
+
+  @smoke @invalidEmail
+  Scenario Outline: User tries to input invalid email
+    Given the user is on login page
+    When the user enters <data> into the "<field>"
+    Then the user should see <message> below the "<field>"
+
+    Examples:
+      | field      | data           | message                    |
+      | emailInput | ""             | "Blank spaces not allowed" |
+      | emailInput | " "            | "Email is required"        |
+      | emailInput | "saigmail.com" | "Invalid email format"     |
+      | emailInput | "sai@gmailcom" | "Invalid email format"     |
+      | emailInput | "@."           | "Invalid email format"     |
 
 
+  @smoke @invalidPassword
+  Scenario Outline: User tries to input invalid password
+    Given the user is on login page
+    When the user enters <data> into the "<field>"
+    Then the user should see <message> below the "<field>"
 
-  @regression
-     Scenario Outline: Login with invalid credentials
-       Given I have the login page
-       When I enter email "<email>"
-       And I enter password "<password>"
-       And I click the login button
-       Then I should see the error message "Invalid email or password"
+    Examples:
+      | field         | data        | message                                                  |
+      | passwordInput | "  "        | "Password must be at least 8 characters long"            |
+      | passwordInput | "abc"       | "Password must be at least 8 characters long"            |
+      | passwordInput | "abcdABCD"  | "Password must contain one digit, one special character" |
+      | passwordInput | "abcdABCD1" | "Password must contain one special character"            |
+      | passwordInput | "abcdABCD!" | "Password must contain one digit"                        |
+      | passwordInput | "ABCD123!"  | "Password must contain one lowercase letter"             |
+      | passwordInput | "abcd123!"  | "Password must contain one uppercase letter"             |
 
-       Examples:
-         | email             | password       |
-         | test123@gmail.com | WrongPass@123  |
-         | invalid@email.com | Pleasework@123 |
-         | test123@gmail.com | Sample!1112    |
-         | qwerty@qwerty.com | Pleasework@123 |

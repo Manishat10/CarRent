@@ -41,11 +41,6 @@ public class LoginPage extends BasePage {
         return new HomePage(driver);
     }
 
-//    public RegistrationPage clickCreateAnAccountLink() {
-//        click(createAnAccountLink, "createAnAccountLink");
-//        waitUntilPageLoaded(ConfigReader.getProperty("URL") + "registration");
-//        return new RegistrationPage(driver);
-//    }
 
     public void clickCreateAnAccountLink() {
         click(createAnAccountLink, "createAnAccountLink");
