@@ -12,7 +12,7 @@ Feature: User Registration
     Then the user gets redirected to the Registration page
 
 
-  @smoke
+  @smoke @success
   Scenario Outline: Successfully register with valid credentials
     Given the user has entered the following data
       | name   | surname   | email   | password   | confirmPassword   |
@@ -21,35 +21,97 @@ Feature: User Registration
     Then the user should be redirected to the login page
 
     Examples:
-      | name   | surname | email            | password | confirmPassword |
-      | Joseph | Joestar | jojo@gmail.com   | Jojo@123 | Jojo@123        |
-      | Jotaro | Kujo    | kujojo@gmail.com | Kujo@321 | Kujo@321        |
+      | name   | surname | email                    | password   | confirmPassword |
+      | Sai    | Swayam  | saiswayam_shree@epam.com | Password!1 | Password!1      |
 
 
-#  @smoke
-#  Scenario Outline: Invalid name/surname
-#    Given the user has entered the following data
-#      | name   | surname   | email   | password   | confirmPassword   |
-#      | <name> | <surname> | <email> | <password> | <confirmPassword> |
-#    When the user clicks on Register button
-#    Then the user should see the following error messages
-#      | field   | errorMessage   |
-#      | <field> | <errorMessage> |
-#
-#    Examples:
-#      | name   | surname | email          | password | confirmPassword | field   | errorMessage                   |
-#      | ""     | Joestar | jojo@gmail.com | Jojo@123 | Jojo@123        | name    | Name is required               |
-#      | Joseph | ""      | jojo@gmail.com | Jojo@123 | Jojo@123        | surname | Surname is required            |
-#      | 123    | Joestar | jojo@gmail.com | Jojo@123 | Jojo@123        | name    | Only Latin letters are allowed |
-#      | Joseph | 456     | jojo@gmail.com | Jojo@123 | Jojo@123        | surname | Only Latin letters are allowed |
+  @smoke @emptySpaces
+  Scenario Outline: User tries to input empty spaces into a field
+    Given the user is on registration page
+    When the user enters <data> into the "<field>"
+    Then the user should see <message> below the "<field>"
 
-#  Scenario Outline: User tries to register but skips a mandatory field
-#    Given I am registering
-#    And I leave the "<field>" blank
-#    When I click "Submit"
-#    Then I should see "<message>"
-#    And I should not be registered
-#      | field         | message                         |
-#      | Forename      | Please enter your forename      |
-#      | Surname       | Please enter your surname       |
-#      | Date of Birth | Please enter your date of birth |
+    Examples:
+      | field                | data  | message                                       |
+      | nameInput            | " "   | "Name is required"                            |
+      | surnameInput         | "  "  | "Surname is required"                         |
+      | emailInput           | "   " | "Email is required"                           |
+      | passwordInput        | " "   | "Password must be at least 8 characters long" |
+      | confirmPasswordInput | " "   | "Passwords must match"                        |
+
+
+  @smoke @invalidNameAndSurname
+  Scenario Outline: User tries to input invalid name and surname
+    Given the user is on registration page
+    When the user enters <data> into the "<field>"
+    Then the user should see <message> below the "<field>"
+
+    Examples:
+      | field        | data           | message                          |
+      | nameInput    | ""             | "Blank spaces not allowed"       |
+      | nameInput    | "Sai "         | "Blank spaces not allowed"       |
+      | nameInput    | "1"            | "Only Latin letters are allowed" |
+      | nameInput    | "@"            | "Only Latin letters are allowed" |
+      | nameInput    | "Swayam Shree" | "Blank spaces not allowed"       |
+      | surnameInput | "22 "          | "Only Latin letters are allowed" |
+      | surnameInput | "abc$"         | "Only Latin letters are allowed" |
+
+
+  @smoke @invalidEmail
+  Scenario Outline: User tries to input invalid email
+    Given the user is on registration page
+    When the user enters <data> into the "<field>"
+    Then the user should see <message> below the "<field>"
+
+    Examples:
+      | field      | data           | message                    |
+      | emailInput | ""             | "Blank spaces not allowed" |
+      | emailInput | " "            | "Email is required"        |
+      | emailInput | "saigmail.com" | "Invalid email format"     |
+      | emailInput | "sai@gmailcom" | "Invalid email format"     |
+      | emailInput | "@."           | "Invalid email format"     |
+
+
+  @smoke @invalidEmail
+  Scenario Outline: User tries to input a registered email
+    Given the user has entered the following data
+      | name   | surname   | email   | password   | confirmPassword   |
+      | <name> | <surname> | <email> | <password> | <confirmPassword> |
+    When the user clicks on Register button
+    Then the user should see "This email is already registered." below the "emailInput"
+
+    Examples:
+      | name | surname | email                    | password   | confirmPassword |
+      | Sai  | Swayam  | saiswayam_shree@epam.com | Password!1 | Password!1      |
+
+
+  @smoke @invalidPassword
+  Scenario Outline: User tries to input invalid password
+    Given the user is on registration page
+    When the user enters <data> into the "<field>"
+    Then the user should see <message> below the "<field>"
+
+    Examples:
+      | field         | data        | message                                                  |
+      | passwordInput | "  "        | "Password must be at least 8 characters long"            |
+      | passwordInput | "abc"       | "Password must be at least 8 characters long"            |
+      | passwordInput | "abcdABCD"  | "Password must contain one digit, one special character" |
+      | passwordInput | "abcdABCD1" | "Password must contain one special character"            |
+      | passwordInput | "abcdABCD!" | "Password must contain one digit"                        |
+      | passwordInput | "ABCD123!"  | "Password must contain one lowercase letter"             |
+      | passwordInput | "abcd123!"  | "Password must contain one uppercase letter"             |
+
+
+  @smoke @invalidConfirmPassword
+  Scenario Outline:  User tries to input invalid confirm password
+    Given the user is on registration page
+    When the user has entered the following data
+      | name   | surname   | email   | password   | confirmPassword   |
+      | <name> | <surname> | <email> | <password> | <confirmPassword> |
+    When the user clicks on Register button
+    Then the user should see "Passwords must match" below the "confirmPasswordInput"
+
+    Examples:
+      | name | surname | email                    | password   | confirmPassword |
+      | Sai  | Swayam  | saiswayam_shree@epam.com | Password!1 | Password!       |
+      | Sai  | Swayam  | saiswayam_shree@epam.com | Password!1 | Password!12     |
