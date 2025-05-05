@@ -6,7 +6,7 @@ import io.cucumber.testng.CucumberOptions;
 @CucumberOptions(
         features = "src/test/resources/features",
         glue = {"org.epam.carrent.stepdefinitions","org.epam.carrent.hooks" },
-        tags = "@clientRole"
+        tags = "@roleAssignment"
 
 )
 public class UiBasicTest extends AbstractTestNGCucumberTests {

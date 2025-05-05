@@ -5,25 +5,34 @@ Feature: Role Assignment
   in the header of the home page
 
   Background:
+   Given the user is on the Home page
+    Then the user should be redirected to the homepage
+
+
+  @visitorRole @roleAssignment
+  Scenario: Visitor is not logged in
+    Then the user should see "Login" in the right side of the header
+
+  @clientRole @roleAssignment
+  Scenario: Client is logged in
     Given the user visits the login page
     And the user enters "saiswayam_shree@epam.com" into "emailInput"
     And the user enters "Password!1" into "passwordInput"
     And the user clicks on Login button
-    Then the user should be redirected to the homepage
-
-
-#  @visitorRole
-#  Scenario: Visitor is not logged in
-#    Then the user should see "Login" in the right side of the header
-
-  @clientRole
-  Scenario: Client is logged in
     Then the user should see "Hello, Sai (Client)" in the right side of the header
 
-  @supportAgentRole
+  @supportAgentRole @roleAssignment
   Scenario: Support Agent is logged in
-    Then the user should see "Hello, Sai (Support Agent)" in the right side of the header
+    Given the user visits the login page
+    And the user enters "support_agent_1@example.com" into "emailInput"
+    And the user enters "Support@1234" into "passwordInput"
+    And the user clicks on Login button
+    Then the user should see "Hello, John (Support)" in the right side of the header
 
-  @adminRole
+  @adminRole @roleAssignment
   Scenario: Admin is logged in
-    Then the user should see "Hello, Sai (Admin)" in the right side of the header
+    Given the user visits the login page
+    And the user enters "robert_williams@example.com" into "emailInput"
+    And the user enters "PASFsword!112233" into "passwordInput"
+    And the user clicks on Login button
+    Then the user should see "Hello, Robert (Admin)" in the right side of the header
