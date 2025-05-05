@@ -1,5 +1,5 @@
 {
-  "users_get_info-role": {
+  "user_get_info-role": {
     "predefined_policies": [],
     "principal_service": "lambda",
     "custom_policies": [
