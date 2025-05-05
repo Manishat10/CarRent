@@ -28,7 +28,7 @@ export const handler = async (event) => {
  
  
     const routes = {
-      "POST /sign-in": handleLogin,
+      "POST /auth/sign-in": handleLogin,
     };
  
  
