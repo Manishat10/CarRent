@@ -327,7 +327,7 @@
                     "enable_proxy": true,
                     "authorization_type": "NONE",
                     "integration_type": "lambda",
-                    "lambda_name": "users_get_info",
+                    "lambda_name": "user_get_info",
                     "api_key_required": false,
                     "method_request_parameters": {},
                     "integration_request_body_template": {},
