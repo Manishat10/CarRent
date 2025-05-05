@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "name": "car_client_review",
+  "func_name": "lambdas/car_client_review/index.handler",
+  "resource_type": "lambda",
+  "iam_role_name": "car_client_review-role",
+  "runtime": "nodejs20.x",
+  "memory": 128,
+  "timeout": 100,
+  "lambda_path": "lambdas\\car_client_review",
+  "dependencies": [],
+  "event_sources": [],
+  "env_variables": {},
+  "publish_version": true,
+  "alias": "${lambdas_alias_name}",
+  "url_config": {},
+  "ephemeral_storage": 512,
+  "tags": {}
+}
