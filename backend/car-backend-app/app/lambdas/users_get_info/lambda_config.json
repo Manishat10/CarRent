@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "name": "users_get_info",
+  "func_name": "lambdas/users_get_info/index.handler",
+  "resource_type": "lambda",
+  "iam_role_name": "users_get_info-role",
+  "runtime": "nodejs20.x",
+  "memory": 128,
+  "timeout": 100,
+  "lambda_path": "lambdas\\users_get_info",
+  "dependencies": [],
+  "event_sources": [],
+  "env_variables": {},
+  "publish_version": true,
+  "alias": "${lambdas_alias_name}",
+  "url_config": {},
+  "ephemeral_storage": 512,
+  "tags": {}
+}
