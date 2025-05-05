@@ -1,6 +1,7 @@
 package org.epam.carrent.pages;
 
 import org.epam.carrent.utils.ConfigReader;
+import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -88,34 +89,53 @@ public class RegistrationPage extends BasePage {
 
     public LoginPage clickRegisterButton() {
         click(registerButton, "registerButton");
-        waitUntilPageLoaded(ConfigReader.getProperty("URL") + "login");
+//        waitUntilPageLoaded(ConfigReader.getProperty("URL") + "login");
         return new LoginPage(driver);
     }
 
     public LoginPage clickLoginLink() {
         click(loginLink, "loginLink");
-        waitUntilPageLoaded(ConfigReader.getProperty("URL") + "login");
+//        waitUntilPageLoaded(ConfigReader.getProperty("URL") + "login");
         return new LoginPage(driver);
     }
 
     // Error labels
     public String getNameError() {
+        waitForTextToAppear(nameErrorLabel);
+        System.out.println(getText(nameErrorLabel, "nameErrorLabel"));
         return getText(nameErrorLabel, "nameErrorLabel");
     }
 
     public String getSurnameError() {
+        waitForTextToAppear(surnameErrorLabel);
+        System.out.println(getText(surnameErrorLabel, "surnameErrorLabel"));
         return getText(surnameErrorLabel, "surnameErrorLabel");
     }
 
     public String getEmailError() {
+        waitForTextToAppear(emailErrorLabel);
         return getText(emailErrorLabel, "emailErrorLabel");
     }
 
     public String getPasswordError() {
+        waitForTextToAppear(passwordErrorLabel);
         return getText(passwordErrorLabel, "passwordErrorLabel");
     }
 
     public String getConfirmPasswordError() {
+        waitForTextToAppear(confirmPasswordErrorLabel);
         return getText(confirmPasswordErrorLabel, "confirmPasswordErrorLabel");
+    }
+
+    @Override
+    public String getFieldError(String fieldName) {
+        return switch (fieldName) {
+            case "nameInput" -> getNameError();
+            case "surnameInput" -> getSurnameError();
+            case "emailInput" -> getEmailError();
+            case "passwordInput" -> getPasswordError();
+            case "confirmPasswordInput" -> getConfirmPasswordError();
+            default -> throw new NoSuchElementException("No such input available");
+        };
     }
 }
