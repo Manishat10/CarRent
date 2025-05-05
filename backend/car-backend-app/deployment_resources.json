@@ -25,9 +25,9 @@
         "resource_type": "iam_policy",
         "tags": {}
     },
-    "FlexCarAPI": {
+    "FlexiCarAPI": {
         "resource_type": "api_gateway",
-        "deploy_stage": "api",
+        "deploy_stage": "dev",
         "dependencies": [],
         "resources": {
             "/auth/sign-in": {
@@ -210,7 +210,7 @@
             "/bookings/{userId}": {
                 "enable_cors": true,
                 "GET": {
-                   "enable_proxy": true,
+                    "enable_proxy": true,
                     "authorization_type": "NONE",
                     "integration_type": "lambda",
                     "lambda_name": "bookings_user",
@@ -270,7 +270,7 @@
             "/reports/{extension}": {
                 "enable_cors": true,
                 "POST": {
-                   "enable_proxy": true,
+                    "enable_proxy": true,
                     "authorization_type": "NONE",
                     "integration_type": "lambda",
                     "lambda_name": "reports_generate",
