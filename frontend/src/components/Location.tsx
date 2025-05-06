@@ -1,15 +1,15 @@
 
 import React, { useState } from "react";
-import MainPg from "../assets/JSON/MainPg.json";
-const HotelMap: React.FC = () => {
+import locations from "../assets/JSON/locations.json";
+const Location: React.FC = () => {
     const [selectedIndex, setSelectedIndex] = useState(0);
-    const selectedloc = MainPg.Locations[selectedIndex];
+    const selectedloc = locations.loc[selectedIndex];
     return (
         <div>
             <div className="text-gray-600 text-[1.5rem]">OUR LOCATIONS</div>
             <div className="flex h-screen">
                 <div className="w-1/3 overflow-y-auto p-4 space-y-2">
-                    {MainPg.Locations.map((loc, index) => (
+                    {locations.loc.map((l, index) => (
                         <div
                             key={index}
                             onClick={() => setSelectedIndex(index)}
@@ -18,11 +18,11 @@ const HotelMap: React.FC = () => {
                                 : "hover:bg-gray-200"
                             }`}
                         >
-                            <h3 className="font-semibold">{loc.name}</h3>
+                            <h3 className="font-semibold">{l.locationName}</h3>
                             <p className={`text-sm text-gray-600 transition ${selectedIndex ===index
                                 ?  "text-white"
                                 : "hover:bg-gray-200"
-                            }`}>{loc.address}</p>
+                            }`}>{l.locationAddress}</p>
                         </div>
                     ))}
                 </div>
@@ -34,7 +34,7 @@ const HotelMap: React.FC = () => {
                         className="w-full h-full"
                         loading="lazy"
                         allowFullScreen
-                        src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyCGB8r6HGmOvS1gv7jS3SUsvU7jiG-MmdE&q=${selectedloc.mapQuery}`}
+                        src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyCGB8r6HGmOvS1gv7jS3SUsvU7jiG-MmdE&q=${selectedloc.locationMapQuery}`}
                     ></iframe>
                 </div>
             </div>
@@ -43,5 +43,5 @@ const HotelMap: React.FC = () => {
     );
 };
 
-export default HotelMap;
+export default Location;
 

@@ -123,7 +123,7 @@ const Login: React.FC = () => {
             };
 
             axios
-                .post("https://demodata-5qcb.onrender.com/api/v1/auth/sign-in", loginData)
+                .post("https://6bco3qftef.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-in", loginData)
                 .then((response) => {
                     const { user } = response.data;
 
