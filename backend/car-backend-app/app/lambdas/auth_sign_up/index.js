@@ -1,5 +1,5 @@
 import {
-  CognitoIdentityProviderClient,AdminCreateUser,AdminConfirmSignUp,
+  CognitoIdentityProviderClient,SignUpCommand,AdminConfirmSignUpCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
 
 import { MongoClient } from "mongodb";
@@ -62,7 +62,7 @@ async function handleSignup(event) {
     }
 
 
-    const signupCmd = new AdminCreateUser({
+    const signupCmd = new SignUpCommand({
       ClientId: CLIENT_ID,
       Username: email,
       Password: password,
@@ -75,7 +75,7 @@ async function handleSignup(event) {
 
     await cognito.send(signupCmd);
 
-    const confirmCmd = new AdminConfirmSignUp({
+    const confirmCmd = new AdminConfirmSignUpCommand({
       UserPoolId: USER_POOL_ID,
       Username: email,
     });
