@@ -78,11 +78,13 @@ async function handleLogin(event){
       }
  
       const responseBody={
+        user:{
         idToken:cognitoResponse.AuthenticationResult.IdToken,
         role:user.role,
         userId:user._id.toString(),
         userImageUrl:user.userImageUrl || "Image not found",
         username:`${user.firstName} ${user.lastName}`,
+        },
       };
      
       return formatResponse(200,responseBody);
