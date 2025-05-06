@@ -1,12 +1,10 @@
 import {
-  CognitoIdentityProviderClient, InitiateAuthCommand
+  CognitoIdentityProviderClient, SignUpCommand, InitiateAuthCommand
 } from "@aws-sdk/client-cognito-identity-provider";
  
  
 import { MongoClient } from "mongodb";
  
- 
-// Environment variables
 const CLIENT_ID = process.env.cup_client_id;
 const MONGODB_URI = process.env.mongo_uri;
 const REGION = process.env.AWS_REGION || "eu-north-1";
@@ -73,6 +71,7 @@ async function handleLogin(event){
         {email},
         {projection:{password:0}}
       );
+      
  
       if(!user){
         return formatResponse(404,{error:"User not found."});
@@ -81,8 +80,8 @@ async function handleLogin(event){
       const responseBody={
         idToken:cognitoResponse.AuthenticationResult.IdToken,
         role:user.role,
-        userId:cognitoResponse.AuthenticationResult.IdToken.payload.sub,
-        userImageUrl:user.userImageUrl,
+        userId:user._id.toString(),
+        userImageUrl:user.userImageUrl || "Image not found",
         username:`${user.firstName} ${user.lastName}`,
       };
      
@@ -123,7 +122,7 @@ function formatErrorResponse(statusCode, message, err) {
  
 function corsHeaders() {
   return {
-    "Access-Control-Allow-Origin": "http://localhost:3000",
+    "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Headers": "Content-Type,Authorization",
     "Access-Control-Allow-Methods": "OPTIONS,POST,GET",
     "Content-Type": "application/json",
