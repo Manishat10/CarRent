@@ -32,7 +32,7 @@ public class RegistrationSteps {
     public Properties properties;
     String browser;
 
-    private final TestContextUi testContextUi = TestContextManager.getTestContext();
+    private final TestContextUi testContextUi = TestContextManager.getTestContextUi();
 
     @Given("the user is on the Home page")
     public void userIsOnHomePage() {

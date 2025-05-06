@@ -8,10 +8,8 @@ import org.epam.carrent.utils.ConfigReader;
 import org.epam.carrent.utils.browserfactory.WebDriverSingleton;
 
 import java.io.IOException;
-import java.util.Properties;
 
 public class SeleniumHooks {
-    public Properties properties;
     String browser;
     TestContextUi testContextUi;
 
@@ -19,12 +17,13 @@ public class SeleniumHooks {
     public void setup() throws IOException {
         browser = ConfigReader.getProperty("browser");
 
-        testContextUi = TestContextManager.getTestContext();
+        testContextUi = TestContextManager.getTestContextUi();
         testContextUi.setWebDriver();
     }
 
     @After
     public void cleanup() {
         WebDriverSingleton.quitDriver();
+        testContextUi.clear();
     }
 }
