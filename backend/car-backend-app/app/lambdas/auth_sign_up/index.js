@@ -1,17 +1,15 @@
 import {
-  CognitoIdentityProviderClient,
-  SignUpCommand,
+  CognitoIdentityProviderClient,AdminCreateUser,AdminConfirmSignUp,
 } from "@aws-sdk/client-cognito-identity-provider";
 
 import { MongoClient } from "mongodb";
 
-// Environment variables
+const USER_POOL_ID = process.env.cup_id;
 const CLIENT_ID = process.env.cup_client_id;
 const MONGODB_URI = process.env.mongo_uri;
 const REGION = process.env.AWS_REGION || "eu-north-1";
 const DEBUG_MODE = process.env.DEBUG_MODE || "false";
 
-// Initialize AWS Cognito client
 const cognito = new CognitoIdentityProviderClient({ region: REGION });
 
 // Main Lambda handler
@@ -36,14 +34,14 @@ export const handler = async (event) => {
   }
 };
 
-// Signup logic
+//Signup function
 async function handleSignup(event) {
   const client = new MongoClient(MONGODB_URI);
 
   try {
     const { firstName, lastName, email, password } = JSON.parse(event.body);
 
-    // Input validation
+    
     if (!firstName || !lastName || !email || !password) {
       return formatResponse(400, { error: "All fields are required." });
     }
@@ -63,8 +61,8 @@ async function handleSignup(event) {
       });
     }
 
-    // Step 1: Register user with Cognito
-    const signupCmd = new SignUpCommand({
+
+    const signupCmd = new AdminCreateUser({
       ClientId: CLIENT_ID,
       Username: email,
       Password: password,
@@ -77,7 +75,14 @@ async function handleSignup(event) {
 
     await cognito.send(signupCmd);
 
-    // Step 2: Store user in MongoDB
+    const confirmCmd = new AdminConfirmSignUp({
+      UserPoolId: USER_POOL_ID,
+      Username: email,
+    });
+
+    await cognito.send(confirmCmd);
+
+    
     await client.connect();
     const db = client.db("userDB");
     const users = db.collection("users");
