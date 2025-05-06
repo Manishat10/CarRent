@@ -12,12 +12,12 @@ import static io.restassured.RestAssured.given;
 
 public class SpecBuilder {
 
-    RequestSpecification requestSpecification;
-    ResponseSpecification responseSpecification;
+    static RequestSpecification requestSpecification;
+    static ResponseSpecification responseSpecification;
 
     // Params
-    private String ACCESS_TOKEN;
-    private String CREDENTIALS = """
+    private static String ACCESS_TOKEN;
+    private static String CREDENTIALS = """
                     {
                     "email": "john_smith@example.com",
                     "password": "&Q5m#9bX^d8!FwZ2",
@@ -27,7 +27,7 @@ public class SpecBuilder {
     public SpecBuilder() {
     }
 
-    public RequestSpecification getRequestSpecification() {
+    public static RequestSpecification getRequestSpecification() {
         if (requestSpecification == null) {
             baseURI = ConfigReader.getProperty("BASE_URI");
 
@@ -51,10 +51,10 @@ public class SpecBuilder {
         return requestSpecification;
     }
 
-    public ResponseSpecification getGetResponseSpecification() {
+    public static ResponseSpecification getGetResponseSpecification() {
         if (responseSpecification == null) {
             responseSpecification = (ResponseSpecification) new ResponseSpecBuilder()
-                    .expectStatusCode(200)
+//                    .expectStatusCode(200)
                     .expectResponseTime(Matchers.lessThan(2000L))
 //                    .expectHeader("Content-Type", "application/json")
                     .log(LogDetail.ALL)

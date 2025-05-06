@@ -1,14 +1,25 @@
 package org.epam.carrent.stepdefinitions.common;
 
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import io.restassured.module.jsv.JsonSchemaValidator;
+import io.restassured.response.Response;
+import io.restassured.specification.RequestSpecification;
+import io.restassured.specification.ResponseSpecification;
 import org.epam.carrent.context.TestContextApi;
 import org.epam.carrent.context.TestContextManager;
 import org.epam.carrent.utils.ConfigReader;
+import org.epam.carrent.utils.SpecBuilder;
+
+import static io.restassured.RestAssured.given;
 
 public class CommonStepsApi {
 
     private final TestContextApi testContextApi = TestContextManager.getTestContextApi();
+    private final RequestSpecification requestSpecification = SpecBuilder.getRequestSpecification();
+    private final ResponseSpecification responseSpecification = SpecBuilder.getGetResponseSpecification();
 
     @Given("user has the base URI")
     public void userHasBaseUri() {
@@ -16,7 +27,31 @@ public class CommonStepsApi {
     }
 
     @When("the user sends a POST request to {string} with the request payload")
-    public void userSendsPostRequestWithPayload() {
+    public void userSendsPostRequestWithPayload(String endpoint) {
+        Object payload = testContextApi.getRequestPayload();
 
+        Response response = given()
+                .spec(requestSpecification)
+                .post(endpoint);
+        response.prettyPrint();
+        testContextApi.setResponse(response);
     }
+
+    @Then("the response status should be {int}")
+    public void responseStatusShouldBe(int statusCode) {
+        testContextApi.getResponse()
+                .then()
+                .assertThat()
+                .statusCode(statusCode);
+    }
+
+    @And("the response should match with the {string} schema")
+    public void responseShouldMatchJsonSchema(String schemaName) {
+        testContextApi.getResponse()
+                .then()
+                .assertThat()
+                .body(JsonSchemaValidator.matchesJsonSchemaInClasspath("schemas/" + schemaName + ".json"))
+                .spec(responseSpecification);
+    }
+
 }
