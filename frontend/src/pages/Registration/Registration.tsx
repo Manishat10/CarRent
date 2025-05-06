@@ -171,32 +171,34 @@ const Registration: React.FC = () => {
             };
 
             try {
-                const response = await axios.post("https://demodata-5qcb.onrender.com/api/v1/auth/sign-up", newUser);
+                const response = await axios.post("https://6bco3qftef.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up", newUser);
                 console.log("User registered successfully:", response.data);
                 localStorage.setItem("registerSuccess", "true");
                 navigate("/login");
-            } catch (error: Error) {
-                if (error.response?.status === 400) {
-                    const serverError = error.response.data.error;
-                    if (serverError === "User already exists.") {
-                        setErrors((prev) => ({
-                            ...prev,
-                            email: "This email is already registered.",
-                        }));
+            } catch (error: unknown) {
+                if (error instanceof Error) {
+                    if (axios.isAxiosError(error) && error.response?.status === 400) {
+                        const serverError = error.response.data.error;
+                        if (serverError === "User already exists.") {
+                            setErrors((prev) => ({
+                                ...prev,
+                                email: "This email is already registered.",
+                            }));
+                        } else {
+                            setAlert({
+                                message: "Registration failed",
+                                sub: serverError || "Please try again.",
+                                type: "error",
+                            });
+                        }
                     } else {
+                        console.error("Registration failed:", error);
                         setAlert({
                             message: "Registration failed",
-                            sub: serverError || "Please try again.",
+                            sub: "Please try again later.",
                             type: "error",
                         });
                     }
-                } else {
-                    console.error("Registration failed:", error);
-                    setAlert({
-                        message: "Registration failed",
-                        sub: "Please try again later.",
-                        type: "error",
-                    });
                 }
             }
         }
