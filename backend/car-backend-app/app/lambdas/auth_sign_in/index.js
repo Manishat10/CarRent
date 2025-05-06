@@ -1,5 +1,5 @@
 import {
-  CognitoIdentityProviderClient,AdminIntiateAuth,
+  CognitoIdentityProviderClient, InitiateAuthCommand
 } from "@aws-sdk/client-cognito-identity-provider";
  
  
@@ -12,12 +12,9 @@ const MONGODB_URI = process.env.mongo_uri;
 const REGION = process.env.AWS_REGION || "eu-north-1";
 const DEBUG_MODE = process.env.DEBUG_MODE || "false";
  
- 
-// Initialize AWS Cognito client
+
 const cognito = new CognitoIdentityProviderClient({ region: REGION });
  
- 
-// Main Lambda handler
 export const handler = async (event) => {
   console.log("Event:", JSON.stringify(event));
  
@@ -55,7 +52,7 @@ async function handleLogin(event){
       return formatResponse(400,{error:"Email and password are required."});
     }
  
-    const authCmd=new AdminIntiateAuth({
+    const authCmd=new InitiateAuthCommand({
       AuthFlow:"USER_PASSWORD_AUTH",
       ClientId:CLIENT_ID,
       AuthParameters:{
@@ -74,7 +71,7 @@ async function handleLogin(event){
  
       const user=await users.findOne(
         {email},
-        {projection:{_id:0,password:0}}
+        {projection:{password:0}}
       );
  
       if(!user){
