@@ -26,23 +26,32 @@ const carSchema = new mongoose.Schema({
         type: String,
         enum: ["PETROL", "DIESEL", "ELECTRIC", "HYBRID"]
     },
-    locationId: {
+    location: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Location"
+        ref: "Location",
+        required: true,
     },
-    images: [String],
-    specifications: {
-        engineCapacity: String,
-        fuelConsumption: String,
-        passengerCapacity: String,
-        climateControl: {
-            type: String,
-            enum: ["NONE", "AIR_CONDITIONER", "CLIMATE_CONTROL", "TWO_ZONE_CLIMATE_CONTROL"]
-        }
+    images: [{
+        type: String,
+    }],
+    engineCapacity: {
+        type: String,
     },
-    ratings: {
-        carRating: Number,
-        serviceRating: Number
+    fuelConsumption: {
+        type: String,
+    },
+    passengerCapacity: Number,
+    climateControl: {
+        type: String,
+        enum: ["NONE", "AIR_CONDITIONER", "CLIMATE_CONTROL", "TWO_ZONE_CLIMATE_CONTROL"]
+    },
+    carRating: {
+        type: Number,
+        default: 3.5
+    },
+    serviceRating: {
+        type: Number,
+        default: 3.5
     }
 }, {
     timestamps: true

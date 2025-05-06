@@ -11,27 +11,27 @@ exports.handler = async (event) => {
         let data = [];
         await connectDB();
         const basePipeline = [
-            // {
-            //     $lookup: {
-            //         from: "locations",
-            //         localField: "locationId",
-            //         foreignField: "_id",
-            //         as: "location"
-            //     }
-            // },
-            // {
-            //     $unwind: "$location"
-            // },
+            {
+                $lookup: {
+                    from: "location",
+                    localField: "location",
+                    foreignField: "_id",
+                    as: "locationDetails",
+                }
+            },
             {
                 $project: {
                     carId: "$_id",
                     _id: 0,
-                    carRating: "$ratings.carRating",
+                    carRating: 1,
                     imageUrl: { $arrayElemAt: ["$images", 0] },
                     model: 1,
-                    pricePerDay: { $toString: "$pricePerDay" },
-                    serviceRating: { $toString: "$ratings.serviceRating" },
-                    status: 1
+                    pricePerDay: 1,
+                    serviceRating: 1,
+                    status: 1,
+                    locationDetails: {
+                        $arrayElemAt: ["$locationDetails", 0]
+                    },
                 },
             },
             {
@@ -50,6 +50,7 @@ exports.handler = async (event) => {
         } else {
             data = await Car.aggregate(basePipeline);
         }
+        console.log("Data fetched successfully:", data);
         return formatResponse(200, { content: data });
     } catch (err) {
         console.error("Parsing or validation error:", err);
