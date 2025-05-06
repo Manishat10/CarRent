@@ -179,7 +179,7 @@ const Registration: React.FC = () => {
                 if (error instanceof Error) {
                     if (axios.isAxiosError(error) && error.response?.status === 400) {
                         const serverError = error.response.data.error;
-                        if (serverError === "User already exists.") {
+                        if (serverError === "Email already in use.") {
                             setErrors((prev) => ({
                                 ...prev,
                                 email: "This email is already registered.",
