@@ -1,6 +1,5 @@
 import {
-  CognitoIdentityProviderClient,
-  SignUpCommand, InitiateAuthCommand
+  CognitoIdentityProviderClient,AdminIntiateAuth,
 } from "@aws-sdk/client-cognito-identity-provider";
  
  
@@ -56,7 +55,7 @@ async function handleLogin(event){
       return formatResponse(400,{error:"Email and password are required."});
     }
  
-    const authCmd=new InitiateAuthCommand({
+    const authCmd=new AdminIntiateAuth({
       AuthFlow:"USER_PASSWORD_AUTH",
       ClientId:CLIENT_ID,
       AuthParameters:{
