@@ -69,7 +69,7 @@ async function handleSignup(event) {
     ) {
       return formatResponse(400, {
         error:
-          `Password must include letters, numbers, and special characters "@$!%*?#&^_-" and be at least 8 characters.`,
+          `Password must include letters, numbers, and special characters @$!%*?#&^_- and be at least 8 characters.`,
       });
     }
 
