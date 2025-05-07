@@ -1,5 +1,7 @@
 import {
-  CognitoIdentityProviderClient,SignUpCommand,AdminConfirmSignUpCommand,
+  CognitoIdentityProviderClient,
+  SignUpCommand,
+  AdminConfirmSignUpCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
 
 import { MongoClient } from "mongodb";
@@ -41,26 +43,35 @@ async function handleSignup(event) {
   try {
     const { firstName, lastName, email, password } = JSON.parse(event.body);
 
-    
     if (!firstName || !lastName || !email || !password) {
       return formatResponse(400, { error: "All fields are required." });
+    }
+
+    if (/^[A-Za-z]+$/.test(firstName) === false) {
+      return formatResponse(400, {
+        error: "Only latin letters allowed for firstName and lastName",
+      });
+    }
+
+    if (/^[A-Za-z]+$/.test(lastName) === false) {
+      return formatResponse(400, {
+        error: "Only latin letters allowed for firstName and lastName",
+      });
     }
 
     if (!/^[\w.%+-]+@[\w.-]+\.[a-zA-Z]{2,}$/.test(email)) {
       return formatResponse(400, { error: "Invalid email format." });
     }
 
-    if (
-      !/^(?=.*[A-Za-z])(?=.*\d)(?=.*[$%^*-_])[A-Za-z\d$%^*-_]{8,}$/.test(
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&^_-])[A-Za-z\d@$!%*?#&^_-]{8,}$/.test(
         password
       )
     ) {
       return formatResponse(400, {
         error:
-          "Password must include letters, numbers, and special characters, and be at least 8 characters.",
+          `Password must include letters, numbers, and special characters @$!%*?#&^_- and be at least 8 characters.`,
       });
     }
-
 
     const signupCmd = new SignUpCommand({
       ClientId: CLIENT_ID,
@@ -82,7 +93,6 @@ async function handleSignup(event) {
 
     await cognito.send(confirmCmd);
 
-    
     await client.connect();
     const db = client.db("userDB");
     const users = db.collection("users");
@@ -99,7 +109,7 @@ async function handleSignup(event) {
   } catch (err) {
     console.error("Signup error:", err);
     if (err.name === "UsernameExistsException") {
-      return formatResponse(400, {
+      return formatResponse(409, {
         error: "Email already in use.",
       });
     }
