@@ -4,5 +4,8 @@
     },
     "scripts": {
         "prepare": "husky"
+    },
+    "dependencies": {
+        "amazon-cognito-identity-js": "^6.3.15"
     }
 }
