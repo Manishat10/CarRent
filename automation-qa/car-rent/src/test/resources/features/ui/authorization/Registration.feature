@@ -35,7 +35,7 @@ Feature: User Registration
       | field                | data  | message                                       |
       | nameInput            | " "   | "Name is required"                            |
       | surnameInput         | "  "  | "Surname is required"                         |
-      | emailInput           | "   " | "Email is required"                           |
+      | emailInput           | "   " | "Email is required"                                            |
       | passwordInput        | " "   | "Password must be at least 8 characters long" |
       | confirmPasswordInput | " "   | "Passwords must match"                        |
 
@@ -48,11 +48,11 @@ Feature: User Registration
 
     Examples:
       | field        | data           | message                          |
-      | nameInput    | ""             | "Blank spaces not allowed"       |
+      | nameInput    | ""             | "Name is required"               |
       | nameInput    | "Sai "         | "Blank spaces not allowed"       |
       | nameInput    | "1"            | "Only Latin letters are allowed" |
       | nameInput    | "@"            | "Only Latin letters are allowed" |
-      | nameInput    | "Swayam Shree" | "Blank spaces not allowed"       |
+      | nameInput    | "Swayam Shree" | "Blank spaces not allowed"                               |
       | surnameInput | "22 "          | "Only Latin letters are allowed" |
       | surnameInput | "abc$"         | "Only Latin letters are allowed" |
 
@@ -65,8 +65,8 @@ Feature: User Registration
 
     Examples:
       | field      | data           | message                    |
-      | emailInput | ""             | "Blank spaces not allowed" |
-      | emailInput | " "            | "Email is required"        |
+      | emailInput | ""             | "Email is required"        |
+      | emailInput | " "            | "Blank spaces not allowed" |
       | emailInput | "saigmail.com" | "Invalid email format"     |
       | emailInput | "sai@gmailcom" | "Invalid email format"     |
       | emailInput | "@."           | "Invalid email format"     |
