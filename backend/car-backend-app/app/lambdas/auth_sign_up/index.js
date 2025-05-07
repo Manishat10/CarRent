@@ -69,7 +69,7 @@ async function handleSignup(event) {
     ) {
       return formatResponse(400, {
         error:
-          "Password must include letters, numbers, and special characters, and be at least 8 characters.",
+          `Password must include letters, numbers, and special characters "@$!%*?#&^_-" and be at least 8 characters.`,
       });
     }
 
@@ -109,7 +109,7 @@ async function handleSignup(event) {
   } catch (err) {
     console.error("Signup error:", err);
     if (err.name === "UsernameExistsException") {
-      return formatResponse(400, {
+      return formatResponse(409, {
         error: "Email already in use.",
       });
     }
