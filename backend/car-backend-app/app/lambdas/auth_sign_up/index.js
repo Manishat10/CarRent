@@ -49,13 +49,13 @@ async function handleSignup(event) {
 
     if (/^[A-Za-z]+$/.test(firstName) === false) {
       return formatResponse(400, {
-        error: "Only latin letters allowed for firstName",
+        error: "Only latin letters allowed for firstName and lastName",
       });
     }
 
     if (/^[A-Za-z]+$/.test(lastName) === false) {
       return formatResponse(400, {
-        error: "Only latin letters allowed for lastName",
+        error: "Only latin letters allowed for firstName and lastName",
       });
     }
 
