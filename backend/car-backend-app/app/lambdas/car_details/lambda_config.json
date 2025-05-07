@@ -10,7 +10,10 @@
   "lambda_path": "lambdas\\car_details",
   "dependencies": [],
   "event_sources": [],
-  "env_variables": {},
+  "env_variables": {
+    "MONGODB_URI": "mongodb+srv://team-8-db:rtGjVgk8VCHCxAh8@cluster0.zrvxcph.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0",
+    "DB_NAME": "userDB"
+  },
   "publish_version": true,
   "alias": "${lambdas_alias_name}",
   "url_config": {},
