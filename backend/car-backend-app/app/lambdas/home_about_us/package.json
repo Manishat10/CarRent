@@ -1,10 +1,14 @@
 {
   "name": "home_about_us",
   "version": "1.0.0",
-  "description": "",
+  "description": "Lambda function for home about us data",
   "main": "index.js",
-  "scripts": {},
+  "dependencies": {
+    "mongodb": "^6.16.0"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
   "author": "",
-  "license": "ISC",
-  "dependencies": {}
+  "license": "ISC"
 }
