@@ -49,6 +49,20 @@ async function handleLogin(event){
     if(!email|| !password){
       return formatResponse(400,{error:"Email and password are required."});
     }
+
+    if (!/^[\w.%+-]+@[\w.-]+\.[a-zA-Z]{2,}$/.test(email)) {
+      return formatResponse(400, { error: "Invalid email format." });
+    }
+
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&^_-])[A-Za-z\d@$!%*?#&^_-]{8,}$/.test(
+      password
+    )
+  ) {
+    return formatResponse(400, {
+      error:
+        `Password must include letters, numbers, and special characters "@$!%*?#&^_-" and be at least 8 characters.`,
+    });
+  }
  
     const authCmd=new InitiateAuthCommand({
       AuthFlow:"USER_PASSWORD_AUTH",
@@ -95,6 +109,9 @@ async function handleLogin(event){
     console.error("Login error:", err);
     if(err.name==="NotAuthorizedException"){
       return formatResponse(401,{error:"Invalid email or password."});
+    }
+    if(err.name==="UserNotFoundException"){
+      return formatResponse(404,{error:"User not found."});
     }
     return formatErrorResponse(500,"Login failed.",err);
   }
