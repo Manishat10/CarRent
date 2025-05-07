@@ -13,6 +13,7 @@ import Alert from "../../hooks/Alertfile";
 const Registration: React.FC = () => {
     const navigate = useNavigate();
     const userDetails = useSelector((state: RootState) => state.user);
+    
 
     const [formData, setFormData] = useState<FormData>({
         firstName: "",
@@ -54,19 +55,22 @@ const Registration: React.FC = () => {
             const newErrors = { ...prev };
             // Check error on each key press
             if (fieldName === "firstName") {
-                if (!value.trim()) newErrors.firstName = "Name is required";
+                if (!value) newErrors.firstName = "Name is required";
+                else if (/\s/.test(value)) newErrors.firstName = "Blank spaces are not allowed";
                 else if (!/^[A-Za-z]+$/.test(value.trim())) newErrors.firstName = "Only Latin letters are allowed";
                 else newErrors.firstName = "";
             }
 
             if (fieldName === "lastName") {
-                if (!value.trim()) newErrors.lastName = "Surname is required";
+                if (!value) newErrors.lastName = "Surname is required";
+                else if (/\s/.test(value)) newErrors.lastName = "Blank spaces are not allowed";
                 else if (!/^[A-Za-z]+$/.test(value.trim())) newErrors.lastName = "Only Latin letters are allowed";
                 else newErrors.lastName = "";
             }
 
             if (fieldName === "email") {
-                if (!value.trim()) newErrors.email = "Email is required";
+                if (!value) newErrors.email = "Email is required";
+                else if (/\s/.test(value)) newErrors.email = "Blank spaces are not allowed";
                 else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) newErrors.email = "Invalid email format";
                 else newErrors.email = "";
             }
@@ -79,7 +83,7 @@ const Registration: React.FC = () => {
                     if (!/[A-Z]/.test(value)) missing.push("one uppercase letter");
                     if (!/[a-z]/.test(value)) missing.push("one lowercase letter");
                     if (!/\d/.test(value)) missing.push("one digit");
-                    if (!/[@$!%*?&]/.test(value)) missing.push("one special character");
+                    if (!/[@$!%*?&]/.test(value)) missing.push("one special character \n(@$!%*?&)");
                     newErrors.password = missing.length > 0 ? `Password must contain ${missing.join(", ")}` : "";
                 }
             }
@@ -119,17 +123,21 @@ const Registration: React.FC = () => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (visitedFields.has("firstName")) {
-            if (!formData.firstName.trim()) newErrors.firstName = "Name is required";
+            if(!formData.firstName.trim()) newErrors.firstName = "Name is required";
             else if (!regex.test(formData.firstName.trim())) newErrors.firstName = "Only Latin letters are allowed";
         }
 
         if (visitedFields.has("lastName")) {
             if (!formData.lastName.trim()) newErrors.lastName = "Surname is required";
-            else if (!regex.test(formData.lastName.trim())) newErrors.lastName = "Only Latin letters are allowed";
+            else if (!formData.lastName && /\s/.test(formData.lastName)) newErrors.lastName = "Blank spaces are not allowed";
+            else if(/\s/.test(formData.lastName.trim())) newErrors.lastName = "Blank spaces are not allowed";
+            else if (!regex.test(formData.lastName)) newErrors.lastName = "Only Latin letters are allowed";
         }
 
         if (visitedFields.has("email")) {
             if (!formData.email.trim()) newErrors.email = "Email is required";
+            else if (!formData.email && /\s/.test(formData.email)) newErrors.email = "Blank spaces are not allowed";
+            else if(/\s/.test(formData.email)) newErrors.email = "Blank spaces are not allowed";
             else if (!emailRegex.test(formData.email)) newErrors.email = "Invalid email format";
         }
 
@@ -171,7 +179,7 @@ const Registration: React.FC = () => {
             };
 
             try {
-                const response = await axios.post("https://6bco3qftef.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up", newUser);
+                const response = await axios.post("https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up", newUser);
                 console.log("User registered successfully:", response.data);
                 localStorage.setItem("registerSuccess", "true");
                 navigate("/login");
@@ -296,7 +304,7 @@ const Registration: React.FC = () => {
                         </div>
                         <div className="">
                             <Input
-                                type="email"
+                                type=""
                                 name="email"
                                 value={formData.email}
                                 onChange={handleChange("email")}
