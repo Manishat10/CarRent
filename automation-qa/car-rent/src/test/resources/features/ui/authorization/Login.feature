@@ -31,8 +31,8 @@ Feature: User Login
 
     Examples:
       | field      | data           | message                    |
-      | emailInput | ""             | "Blank spaces not allowed" |
-      | emailInput | " "            | "Email is required"        |
+      | emailInput | ""             | "Email is required"        |
+      | emailInput | " "            | "Blank spaces not allowed" |
       | emailInput | "saigmail.com" | "Invalid email format"     |
       | emailInput | "sai@gmailcom" | "Invalid email format"     |
       | emailInput | "@."           | "Invalid email format"     |
