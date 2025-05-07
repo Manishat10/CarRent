@@ -96,6 +96,9 @@ async function handleLogin(event){
     if(err.name==="NotAuthorizedException"){
       return formatResponse(401,{error:"Invalid email or password."});
     }
+    if(err.name==="UserNotFoundException"){
+      return formatResponse(404,{error:"User not found."});
+    }
     return formatErrorResponse(500,"Login failed.",err);
   }
 }
