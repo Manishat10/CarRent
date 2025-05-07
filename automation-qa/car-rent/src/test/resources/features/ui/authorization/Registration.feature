@@ -48,7 +48,7 @@ Feature: User Registration
 
     Examples:
       | field        | data           | message                          |
-      | nameInput    | ""             | "Blank spaces not allowed"       |
+      | nameInput    | ""             | "Name is required"       |
       | nameInput    | "Sai "         | "Blank spaces not allowed"       |
       | nameInput    | "1"            | "Only Latin letters are allowed" |
       | nameInput    | "@"            | "Only Latin letters are allowed" |
@@ -65,8 +65,8 @@ Feature: User Registration
 
     Examples:
       | field      | data           | message                    |
-      | emailInput | ""             | "Blank spaces not allowed" |
-      | emailInput | " "            | "Email is required"        |
+      | emailInput | ""             | "Email is required" |
+      | emailInput | " "            | "Blank spaces not allowed"        |
       | emailInput | "saigmail.com" | "Invalid email format"     |
       | emailInput | "sai@gmailcom" | "Invalid email format"     |
       | emailInput | "@."           | "Invalid email format"     |
