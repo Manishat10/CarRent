@@ -7,6 +7,7 @@ import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
 import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
 import CarsPage from "../components/car/CarsPage";
+import HotelMap from "../components/Location";
 
 const MainPage = () => {
     const [filteredCars, setFilteredCars] = useState<CarCardT[]>([]);
@@ -137,6 +138,7 @@ const MainPage = () => {
             </Button>
 
             {/*About us */}
+            <HotelMap/>
             < AboutUs />
             <FAQComponent />
         </>

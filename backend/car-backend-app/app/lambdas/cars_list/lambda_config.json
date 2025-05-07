@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "name": "cars_list",
+  "func_name": "lambdas/cars_list/index.handler",
+  "resource_type": "lambda",
+  "iam_role_name": "cars_list-role",
+  "runtime": "nodejs20.x",
+  "memory": 128,
+  "timeout": 100,
+  "lambda_path": "lambdas\\cars_list",
+  "dependencies": [],
+  "event_sources": [],
+  "env_variables": {
+    "MONGODB_URI": "mongodb+srv://team-8-db:rtGjVgk8VCHCxAh8@cluster0.zrvxcph.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0",
+    "DB_NAME": "userDB"
+  },
+  "publish_version": true,
+  "alias": "${lambdas_alias_name}",
+  "url_config": {},
+  "ephemeral_storage": 512,
+  "tags": {}
+}

@@ -1,0 +1,15 @@
+{
+  "name": "cars_list",
+  "version": "1.0.0",
+  "description": "lambda function to list cars for car_Selection",
+  "main": "index.js",
+  "scripts": {
+    "test":"echo\"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "mongodb":"^6.16.0"
+  }
+
+}

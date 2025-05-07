@@ -518,5 +518,52 @@
             "insuranceIncluded": "Yes",
             "bookingModificationAllowedUntil": "2024-09-30T22:00:00"
         }
-    ]
+    ],
+    "Locations":[
+        {
+          "name": "Kyiv Hayatt Hotel 1",
+          "address": "5, Ally Tarasovoyi st",
+          "mapQuery": "Kyiv+Hayatt+Hotel"
+        },
+        {
+          "name": "M1 Club Hotel",
+          "address": "Hetmana Sahaidachnoho Boulevard, Odesa",
+          "mapQuery": "M1+Club+Hotel"
+        },
+        {
+          "name": "InterContinental Kyiv",
+          "address": "Velyka Zhytomyrska Street 2A",
+          "mapQuery": "InterContinental+Kyiv"
+        },
+        {
+          "name": "Kyiv Hayatt Hotel 4",
+          "address": "5, Ally Tarasovoyi st",
+          "mapQuery": "Kyiv+Hayatt+Hotel"
+        },
+        {
+          "name": "Kyiv Hayatt Hotel 5",
+          "address": "5, Ally Tarasovoyi st",
+          "mapQuery": "Kyiv+Hayatt+Hotel"
+        },
+        {
+          "name": "Kyiv Hayatt Hotel 6",
+          "address": "5, Ally Tarasovoyi st",
+          "mapQuery": "Kyiv+Hayatt+Hotel"
+        },
+        {
+          "name": "Kyiv Hayatt Hotel 7",
+          "address": "5, Ally Tarasovoyi st",
+          "mapQuery": "Kyiv+Hayatt+Hotel"
+        },
+        {
+          "name": "Kyiv Hayatt Hotel 8",
+          "address": "5, Ally Tarasovoyi st",
+          "mapQuery": "Kyiv+Hayatt+Hotel"
+        },
+        {
+          "name": "Kyiv Hayatt Hotel 9",
+          "address": "5, Ally Tarasovoyi st",
+          "mapQuery": "Kyiv+Hayatt+Hotel"
+        }
+      ]
 }

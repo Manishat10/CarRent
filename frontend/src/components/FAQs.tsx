@@ -30,7 +30,7 @@ const FAQComponent: React.FC = () => {
 
             {/* Left Side - FAQ Title */}
             <div className="md:w-[35%] flex-shrink-0">
-                <h2 className="text-[20px] font-medium uppercase text-[#666666]">(FAQ)</h2>
+                <h2 className="text-[1.5rem] uppercase text-[#666666]">FAQ</h2>
             </div>
 
             {/* Right Side - FAQ List */}

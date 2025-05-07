@@ -14,7 +14,19 @@
                         "dynamodb:DeleteItem",
                         "ssm:PutParameter",
                         "ssm:GetParameter",
-                        "kms:Decrypt"
+                        "kms:Decrypt",
+                        "cognito-idp:DescribeUserPool",
+                        "cognito-idp:GetUser",
+                        "cognito-idp:ListUsers",
+                        "cognito-idp:AdminCreateUser",
+                        "cognito-idp:AdminInitiateAuth",
+                        "cognito-idp:AdminSetUserPassword",
+                        "cognito-idp:GetIdentityProviderByIdentifier",
+                        "cognito-idp:ListUserPools",
+                        "cognito-idp:ListUserPoolClients",
+                        "cognito-idp:AdminRespondToAuthChallenge",
+                        "cognito-idp:AdminConfirmSignUp",
+                        "cognito_idp:SignUpCommand"
                     ],
                     "Effect": "Allow",
                     "Resource": "*"
@@ -25,11 +37,369 @@
         "resource_type": "iam_policy",
         "tags": {}
     },
-    "FlexCarAPI": {
+    "FlexiCarAPI": {
         "resource_type": "api_gateway",
-        "deploy_stage": "api",
+        "deploy_stage": "dev",
         "dependencies": [],
         "resources": {
+            "/auth/sign-in": {
+                "enable_cors": true,
+                "POST": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "auth_sign_in",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/auth/sign-up": {
+                "enable_cors": true,
+                "POST": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "auth_sign_up",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/home/about-us": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "home_about_us",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/home/faq": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "home_faq",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/home/locations": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "home_locations",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/cars": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "cars_list",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/cars/{carId}": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "car_details",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/cars/{carId}/booked-days": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "car_booked_days",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/cars/{carId}/client-review": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "car_client_review",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/cars/popular": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "popular_cars",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/bookings": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "bookings_list",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                },
+                "POST": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "bookings_create",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/bookings/{userId}": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "bookings_user",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/feedbacks": {
+                "enable_cors": true,
+                "POST": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "feedbacks_create",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/feedbacks/recent": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "feedbacks_recent",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/reports": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "reports_list",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/reports/{extension}": {
+                "enable_cors": true,
+                "POST": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "reports_generate",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/users/{id}/change-password": {
+                "enable_cors": true,
+                "PUT": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "user_change_password",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/users/{id}/personal-info": {
+                "enable_cors": true,
+                "PUT": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "user_update_info",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                },
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "user_get_info",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/users/agents": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "users_agents",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            },
+            "/users/clients": {
+                "enable_cors": true,
+                "GET": {
+                    "enable_proxy": true,
+                    "authorization_type": "NONE",
+                    "integration_type": "lambda",
+                    "lambda_name": "users_clients",
+                    "api_key_required": false,
+                    "method_request_parameters": {},
+                    "integration_request_body_template": {},
+                    "responses": [],
+                    "integration_responses": [],
+                    "default_error_pattern": true
+                }
+            }
+        },
+        "authorizers": {
+            "authorizer": {
+                "type": "COGNITO_USER_POOLS",
+                "identity_source": "method.request.header.Authorization",
+                "ttl": 300,
+                "user_pools": [
+                    "Userinfo_pool"
+                ]
+            }
+        }
+    },
+    "Userinfo_pool": {
+        "resource_type": "cognito_idp",
+        "password_policy": {
+            "minimum_length": 8,
+            "require_uppercase": true,
+            "require_symbols": true,
+            "require_lowercase": true,
+            "require_numbers": true
+        },
+        "auto_verified_attributes": [],
+        "sms_configuration": {},
+        "username_attributes": [],
+        "custom_attributes": [],
+        "client": {
+            "client_name": "client-app",
+            "generate_secret": false,
+            "explicit_auth_flows": [
+                "ALLOW_ADMIN_USER_PASSWORD_AUTH",
+                "ALLOW_CUSTOM_AUTH",
+                "ALLOW_USER_SRP_AUTH",
+                "ALLOW_REFRESH_TOKEN_AUTH"
+            ]
         },
         "tags": {}
     }

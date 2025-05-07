@@ -1,0 +1,14 @@
+{
+  "name": "auth_sign_in",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {},
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "mongoose": "^8.14.1",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
