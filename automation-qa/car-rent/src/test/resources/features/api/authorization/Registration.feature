@@ -1,44 +1,45 @@
 Feature: User Registration
 
-  AS an unregistered user,
+  As an unregistered user,
   I want to register for a new account
   in order to access the FlexiRide platform
 
   Background:
     Given user has the base URI
 
-  @smoke @schemaValidation
-  Scenario Outline: Verify response schema
-    Given user sends request for registration with following data
-      | email   | firstName   | lastName   | password   |
-      | <email> | <firstName> | <lastName> | <password> |
-    When the user sends a POST request to "/auth/signup" with the request payload
-    Then the response status should be 201
-    And the response should match with the "signupResponse" schema
-
-    Examples:
-      | email                    | firstName | lastName | password   |
-      | saiswayam_shree@epam.com | Sai       | Swayam   | Password!1 |
 
   @ValidClientRegistration @smoke
   Scenario Outline: Valid client registration
     Given user sends request for registration with following data
       | email   | firstName   | lastName   | password   |
       | <email> | <firstName> | <lastName> | <password> |
-    When the user sends a POST request to "/auth/signup" with the request payload
-    Then the response status should be 201
+    When the user sends a POST request to "/auth/sign-up" with the request payload
+    Then the response status should be 202
     And the success message should be "User successfully created"
 
     Examples:
       | email                | firstName | lastName | password       |
       | john.doe@example.com | John      | Doe      | StrongPass@123 |
 
+  @smoke @schemaValidation
+  Scenario Outline: Verify response schema
+    Given user sends request for registration with following data
+      | email   | firstName   | lastName   | password   |
+      | <email> | <firstName> | <lastName> | <password> |
+    When the user sends a POST request to "/auth/sign-up" with the request payload
+    Then the response status should be 200
+    And the response should match with the "signupResponse" schema
+
+    Examples:
+      | email                    | firstName | lastName | password   |
+      | saiswayam_shree@epam.com | Sai       | Swayam   | Password!1 |
+
   @missingFieldRegistration @regression
   Scenario Outline: Registration with missing field
     Given user sends request for registration with following data
       | email   | firstName   | lastName   | password   | message   |
       | <email> | <firstName> | <lastName> | <password> | <message> |
-    When the user sends a POST request to "/auth/signup" with the request payload
+    When the user sends a POST request to "/auth/sign-up" with the request payload
     Then the response status should be 400
     And the error message should contain "<message>"
 
@@ -54,7 +55,7 @@ Feature: User Registration
     Given user sends request for registration with following data
       | email   | firstName   | lastName   | password   | message   |
       | <email> | <firstName> | <lastName> | <password> | <message> |
-    When the user sends a POST request to "/auth/signup" with the request payload
+    When the user sends a POST request to "/auth/sign-up" with the request payload
     Then the response status should be 400
     And the error message should contain "<message>"
 
@@ -70,7 +71,7 @@ Feature: User Registration
     Given user sends request for registration with following data
       | email   | firstName   | lastName   | password   |
       | <email> | <firstName> | <lastName> | <password> |
-    When the user sends a POST request to "/auth/signup" with the request payload
+    When the user sends a POST request to "/auth/sign-up" with the request payload
     Then the response status should be 400
     And the error message should contain "Email Address is not valid"
 
@@ -87,7 +88,7 @@ Feature: User Registration
     Given user sends request for registration with following data
       | email   | firstName   | lastName   | password   | message   |
       | <email> | <firstName> | <lastName> | <password> | <message> |
-    When the user sends a POST request to "/auth/signup" with the request payload
+    When the user sends a POST request to "/auth/sign-up" with the request payload
     Then the response status should be 400
     And the error message should contain "<message>"
 
@@ -104,7 +105,7 @@ Feature: User Registration
     Given user sends request for registration with following data
       | email   | firstName   | lastName   | password   |
       | <email> | <firstName> | <lastName> | <password> |
-    When the user sends a POST request to "/auth/signup" with the request payload
+    When the user sends a POST request to "/auth/sign-up" with the request payload
     Then the response status should be 409
     And the error message should contain "Email Id already exists"
 

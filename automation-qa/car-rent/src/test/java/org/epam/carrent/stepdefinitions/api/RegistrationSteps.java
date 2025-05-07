@@ -30,13 +30,13 @@ public class RegistrationSteps {
                 signUpRequestBody.setEmail(dataColumn.get("email"));
             }
             if (dataColumn.get("firstName") != null) {
-                signUpRequestBody.setEmail(dataColumn.get("firstName"));
+                signUpRequestBody.setFirstName(dataColumn.get("firstName"));
             }
             if (dataColumn.get("lastName") != null) {
-                signUpRequestBody.setEmail(dataColumn.get("lastName"));
+                signUpRequestBody.setLastName(dataColumn.get("lastName"));
             }
             if (dataColumn.get("password") != null) {
-                signUpRequestBody.setEmail(dataColumn.get("password"));
+                signUpRequestBody.setPassword(dataColumn.get("password"));
             }
         }
 
@@ -57,7 +57,7 @@ public class RegistrationSteps {
         testContextApi.getResponse()
                 .then()
                 .assertThat()
-                .body("message", containsString("User successfully created"))
+                .body("error", containsString(message))
                 .spec(responseSpecification);
     }
 }

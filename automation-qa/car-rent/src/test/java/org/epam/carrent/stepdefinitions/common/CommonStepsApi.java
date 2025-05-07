@@ -1,5 +1,8 @@
 package org.epam.carrent.stepdefinitions.common;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.util.RequestPayload;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -20,6 +23,7 @@ public class CommonStepsApi {
     private final TestContextApi testContextApi = TestContextManager.getTestContextApi();
     private final RequestSpecification requestSpecification = SpecBuilder.getRequestSpecification();
     private final ResponseSpecification responseSpecification = SpecBuilder.getGetResponseSpecification();
+    ObjectMapper objectMapper = new ObjectMapper();
 
     @Given("user has the base URI")
     public void userHasBaseUri() {
@@ -27,13 +31,16 @@ public class CommonStepsApi {
     }
 
     @When("the user sends a POST request to {string} with the request payload")
-    public void userSendsPostRequestWithPayload(String endpoint) {
+    public void userSendsPostRequestWithPayload(String endpoint) throws JsonProcessingException {
         Object payload = testContextApi.getRequestPayload();
+        String serializedPayload = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(payload);
 
         Response response = given()
                 .spec(requestSpecification)
-                .post(endpoint);
-        response.prettyPrint();
+                .body(serializedPayload)
+                .post(testContextApi.getBaseURI() + endpoint);
+
+//        response.prettyPrint();
         testContextApi.setResponse(response);
     }
 

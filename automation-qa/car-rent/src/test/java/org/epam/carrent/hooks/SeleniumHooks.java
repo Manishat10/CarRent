@@ -2,6 +2,7 @@ package org.epam.carrent.hooks;
 
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
+import org.epam.carrent.context.TestContextApi;
 import org.epam.carrent.context.TestContextManager;
 import org.epam.carrent.context.TestContextUi;
 import org.epam.carrent.utils.ConfigReader;
@@ -12,6 +13,7 @@ import java.io.IOException;
 public class SeleniumHooks {
     String browser;
     TestContextUi testContextUi;
+    TestContextApi testContextApi;
 
     @Before
     public void setup() throws IOException {
@@ -19,6 +21,9 @@ public class SeleniumHooks {
 
         testContextUi = TestContextManager.getTestContextUi();
         testContextUi.setWebDriver();
+
+        testContextApi = TestContextManager.getTestContextApi();
+        testContextApi.setBaseURI(ConfigReader.getProperty("BASE_URI"));
     }
 
     @After

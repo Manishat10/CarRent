@@ -19,8 +19,8 @@ public class SpecBuilder {
     private static String ACCESS_TOKEN;
     private static String CREDENTIALS = """
                     {
-                    "email": "john_smith@example.com",
-                    "password": "&Q5m#9bX^d8!FwZ2",
+                    "email": "saiswayam_shree@epam.com",
+                    "password": "Password!1",
                     }
             """;
 
@@ -33,16 +33,16 @@ public class SpecBuilder {
 
             ACCESS_TOKEN =
                     given()
-                            .contentType("application/json") // header
+//                .contentType("application/json") // header
                             .accept("application/json") // header
                             .body(CREDENTIALS)
                             .when()
-                            .post("api/authenticate")
-                            .jsonPath().getString("idToken");
+                            .post(baseURI + "/auth/sign-in")
+                            .jsonPath().getString("user.idToken");
 
             requestSpecification = (RequestSpecification) new RequestSpecBuilder()
                     .setBaseUri(baseURI)
-                    .setPort(8080)
+//                    .setPort(8080)
                     .addHeader("Authorization", "Bearer " + ACCESS_TOKEN)
                     .addHeader("Content-Type", "application/json")
                     .addHeader("Accept", "application/json")
