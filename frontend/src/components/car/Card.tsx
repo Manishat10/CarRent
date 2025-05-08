@@ -53,7 +53,7 @@ export default function CarCard({
     }, [imageUrl]);
 
     return (
-        <div className="rounded-lg bg-gray-soft p-4 space-y-3" id={carID}>
+        <div className="rounded-lg bg-gray-soft p-4 space-y-3 h-full flex flex-col justify-between" id={carID}>
             <div className="relative">
                 {isLoading ? <LoaderImage /> : <img
                     src={imageUrl}
@@ -75,12 +75,14 @@ export default function CarCard({
                 </div>
                 <p className="text-sm text-gray-500">{location}</p>
             </div>
-            <Button variant="secondary-s" onClick={onBook}>
-                Book the car - ${pricePerDay}/day
-            </Button>
-            <Button variant="link" onClick={onViewDetails} className="text-sm mx-auto block">
-                See more details
-            </Button>
+            <div className="mt-auto space-y-2">
+                <Button variant="secondary-s" onClick={onBook}>
+                    Book the car - ${pricePerDay}/day
+                </Button>
+                <Button variant="link" onClick={onViewDetails} className="text-sm mx-auto block">
+                    See more details
+                </Button>
+            </div>
         </div>
     );
 }
