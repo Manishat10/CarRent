@@ -63,36 +63,36 @@ const Registration: React.FC = () => {
       // }
 
       if (fieldName === "firstName") {
-        const trimmedValue = value.trim();
-      
-        if (!trimmedValue) {
+        if (!value.trim()) {
           newErrors.firstName = "Name is required";
-        } else if (/[a-zA-Z]+\s+[a-zA-Z]+/.test(trimmedValue)) {
+        } else if (/\s/.test(value)) {
           newErrors.firstName = "Blank spaces are not allowed";
-        } else if (!/^[A-Za-z]+$/.test(trimmedValue)) {
+        } else if (!/^[A-Za-z]+$/.test(value)) {
           newErrors.firstName = "Only Latin letters are allowed";
         } else {
           newErrors.firstName = "";
         }
       }
-      
 
       if (fieldName === "lastName") {
-        const trimmedValue=value.trim();
-
-        if (!trimmedValue) newErrors.lastName = "Surname is required";
-        else if (/[a-zA-Z]+\s+[a-zA-Z]+/.test(value))
+        if (!value.trim()) {
+          newErrors.lastName = "Name is required";
+        } else if (/\s/.test(value)) {
           newErrors.lastName = "Blank spaces are not allowed";
-        else if (!/^[A-Za-z]+$/.test(trimmedValue))
+        } else if (!/^[A-Za-z]+$/.test(value)) {
           newErrors.lastName = "Only Latin letters are allowed";
-        else newErrors.lastName = "";
+        } else {
+          newErrors.lastName = "";
+        }
       }
 
       if (fieldName === "email") {
-        if (!value) newErrors.email = "Email is required";
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+        if (!value.trim()) newErrors.email = "Email is required";
+        else if (/\s/.test(value)) {
+          newErrors.email = "Blank spaces are not allowed";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
           newErrors.email = "Invalid email format";
-        else newErrors.email = "";
+        } else newErrors.email = "";
       }
 
       if (fieldName === "password") {
@@ -151,26 +151,24 @@ const Registration: React.FC = () => {
 
     if (visitedFields.has("firstName")) {
       if (!formData.firstName.trim()) newErrors.firstName = "Name is required";
+      else if (/\s/.test(formData.firstName))
+        newErrors.firstName = "Blank spaces are not allowed"; 
       else if (!regex.test(formData.firstName.trim()))
         newErrors.firstName = "Only Latin letters are allowed";
     }
 
     if (visitedFields.has("lastName")) {
       if (!formData.lastName.trim()) newErrors.lastName = "Surname is required";
-      else if (!formData.lastName && /\s/.test(formData.lastName))
-        newErrors.lastName = "Blank spaces are not allowed";
-      else if (/\s/.test(formData.lastName.trim()))
-        newErrors.lastName = "Blank spaces are not allowed";
+      else if (/\s/.test(formData.lastName))
+        newErrors.lastName = "Blank spaces are not allowed"; 
       else if (!regex.test(formData.lastName))
         newErrors.lastName = "Only Latin letters are allowed";
     }
 
     if (visitedFields.has("email")) {
       if (!formData.email.trim()) newErrors.email = "Email is required";
-      else if (!formData.email && /\s/.test(formData.email))
-        newErrors.email = "Blank spaces are not allowed";
       else if (/\s/.test(formData.email))
-        newErrors.email = "Blank spaces are not allowed";
+        newErrors.email = "Blank spaces are not allowed"; 
       else if (!emailRegex.test(formData.email))
         newErrors.email = "Invalid email format";
     }
@@ -236,8 +234,10 @@ const Registration: React.FC = () => {
                 email: "This email is already registered.",
               }));
             }
-          }
-          else if (axios.isAxiosError(error) && error.response?.status === 400) {
+          } else if (
+            axios.isAxiosError(error) &&
+            error.response?.status === 400
+          ) {
             const serverError = error.response?.data?.error;
 
             setAlert({
