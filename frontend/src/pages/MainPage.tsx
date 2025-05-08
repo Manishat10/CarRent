@@ -23,9 +23,17 @@ const MainPage = () => {
     });
 
     async function fetchData() {
+        const getPageSize = () => {
+            if (window.innerWidth >= 1536) return 5; // 2xl
+            if (window.innerWidth >= 1280) return 4; // xl
+            if (window.innerWidth >= 1024) return 3; // lg
+            if (window.innerWidth >= 640) return 2;  // sm
+            return 4;
+        };
+
         const reqData = {
             "page": 1,
-            "size": 4
+            "size": getPageSize()
         };
         const response = await fetch(`${ApiEndPointURL}/cars/popular`, {
             method: "POST",
