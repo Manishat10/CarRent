@@ -46,7 +46,7 @@ async function handleLogin(event){
   try{
     const{email,password}=JSON.parse(event.body);
  
-    if(!email|| !password){
+    if(!email.trim()|| !password){
       return formatResponse(400,{error:"Email and password are required."});
     }
 
