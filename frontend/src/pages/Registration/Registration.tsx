@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useState } from "react";
 import Input from "../../common/Input/Input.tsx";
 import { Button } from "../../components/Button.tsx";
@@ -276,9 +275,9 @@ const Registration: React.FC = () => {
   }, [userDetails, navigate]);
 
   return (
-    <div className="flex flex-col bg-[#FFFBF3] sm:p-2">
+    <div className="flex flex-col bg-[#FFFBF3]">
       <div className="w-full md:w-1/2  md:fixed items-center justify-center h-screen">
-        <div className="md:w-2/3   ">
+        <div className="md:w-2/3">
           <div className=" md:left-4/6 left-1/3  fixed z-30">
             {alert && (
               <Alert
@@ -367,6 +366,8 @@ const Registration: React.FC = () => {
                 onFocus={handleFocus("password")}
                 onBlur={handleBlur("password")}
                 errors={errors.password}
+                supportiveText="Maximum 8 characters with at least one Capital letter and one digit"
+                className="pb-2"
                 icon={
                   showPassword ? (
                     <IoMdEyeOff
