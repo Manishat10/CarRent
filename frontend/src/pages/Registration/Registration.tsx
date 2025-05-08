@@ -53,28 +53,43 @@ const Registration: React.FC = () => {
     setErrors((prev) => {
       const newErrors = { ...prev };
       // Check error on each key press
+      // if (fieldName === "firstName") {
+      //   if (!value) newErrors.firstName = "Name is required";
+      //   else if (/\s/.test(value))
+      //     newErrors.firstName = "Blank spaces are not allowed";
+      //   else if (!/^[A-Za-z]+$/.test(value.trim()))
+      //     newErrors.firstName = "Only Latin letters are allowed";
+      //   else newErrors.firstName = "";
+      // }
+
       if (fieldName === "firstName") {
-        if (!value) newErrors.firstName = "Name is required";
-        else if (/\s/.test(value))
+        const trimmedValue = value.trim();
+      
+        if (!trimmedValue) {
+          newErrors.firstName = "Name is required";
+        } else if (/[a-zA-Z]+\s+[a-zA-Z]+/.test(trimmedValue)) {
           newErrors.firstName = "Blank spaces are not allowed";
-        else if (!/^[A-Za-z]+$/.test(value.trim()))
+        } else if (!/^[A-Za-z]+$/.test(trimmedValue)) {
           newErrors.firstName = "Only Latin letters are allowed";
-        else newErrors.firstName = "";
+        } else {
+          newErrors.firstName = "";
+        }
       }
+      
 
       if (fieldName === "lastName") {
-        if (!value) newErrors.lastName = "Surname is required";
-        else if (/\s/.test(value))
+        const trimmedValue=value.trim();
+
+        if (!trimmedValue) newErrors.lastName = "Surname is required";
+        else if (/[a-zA-Z]+\s+[a-zA-Z]+/.test(value))
           newErrors.lastName = "Blank spaces are not allowed";
-        else if (!/^[A-Za-z]+$/.test(value.trim()))
+        else if (!/^[A-Za-z]+$/.test(trimmedValue))
           newErrors.lastName = "Only Latin letters are allowed";
         else newErrors.lastName = "";
       }
 
       if (fieldName === "email") {
         if (!value) newErrors.email = "Email is required";
-        else if (/\s/.test(value))
-          newErrors.email = "Blank spaces are not allowed";
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
           newErrors.email = "Invalid email format";
         else newErrors.email = "";
