@@ -50,35 +50,50 @@ const Registration: React.FC = () => {
             [fieldName]: value,
         }));
 
-        setErrors((prev) => {
-            const newErrors = { ...prev };
-            // Check error on each key press
-            if (fieldName === "firstName") {
-                if (!value) newErrors.firstName = "Name is required";
-                else if (/\s/.test(value))
-                    newErrors.firstName = "Blank spaces are not allowed";
-                else if (!/^[A-Za-z]+$/.test(value.trim()))
-                    newErrors.firstName = "Only Latin letters are allowed";
-                else newErrors.firstName = "";
-            }
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      // Check error on each key press
+      // if (fieldName === "firstName") {
+      //   if (!value) newErrors.firstName = "Name is required";
+      //   else if (/\s/.test(value))
+      //     newErrors.firstName = "Blank spaces are not allowed";
+      //   else if (!/^[A-Za-z]+$/.test(value.trim()))
+      //     newErrors.firstName = "Only Latin letters are allowed";
+      //   else newErrors.firstName = "";
+      // }
 
-            if (fieldName === "lastName") {
-                if (!value) newErrors.lastName = "Surname is required";
-                else if (/\s/.test(value))
-                    newErrors.lastName = "Blank spaces are not allowed";
-                else if (!/^[A-Za-z]+$/.test(value.trim()))
-                    newErrors.lastName = "Only Latin letters are allowed";
-                else newErrors.lastName = "";
-            }
+      if (fieldName === "firstName") {
+        if (!value.trim()) {
+          newErrors.firstName = "Name is required";
+        } else if (/\s/.test(value)) {
+          newErrors.firstName = "Blank spaces are not allowed";
+        } else if (!/^[A-Za-z]+$/.test(value)) {
+          newErrors.firstName = "Only Latin letters are allowed";
+        } else {
+          newErrors.firstName = "";
+        }
+      }
 
-            if (fieldName === "email") {
-                if (!value) newErrors.email = "Email is required";
-                else if (/\s/.test(value))
-                    newErrors.email = "Blank spaces are not allowed";
-                else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
-                    newErrors.email = "Invalid email format";
-                else newErrors.email = "";
-            }
+      if (fieldName === "lastName") {
+        if (!value.trim()) {
+          newErrors.lastName = "Name is required";
+        } else if (/\s/.test(value)) {
+          newErrors.lastName = "Blank spaces are not allowed";
+        } else if (!/^[A-Za-z]+$/.test(value)) {
+          newErrors.lastName = "Only Latin letters are allowed";
+        } else {
+          newErrors.lastName = "";
+        }
+      }
+
+      if (fieldName === "email") {
+        if (!value.trim()) newErrors.email = "Email is required";
+        else if (/\s/.test(value)) {
+          newErrors.email = "Blank spaces are not allowed";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          newErrors.email = "Invalid email format";
+        } else newErrors.email = "";
+      }
 
             if (fieldName === "password") {
                 if (!value) newErrors.password = "Password is required";
@@ -135,31 +150,29 @@ const Registration: React.FC = () => {
         const regex = /^[A-Za-z]+$/;
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        if (visitedFields.has("firstName")) {
-            if (!formData.firstName.trim()) newErrors.firstName = "Name is required";
-            else if (!regex.test(formData.firstName.trim()))
-                newErrors.firstName = "Only Latin letters are allowed";
-        }
+    if (visitedFields.has("firstName")) {
+      if (!formData.firstName.trim()) newErrors.firstName = "Name is required";
+      else if (/\s/.test(formData.firstName))
+        newErrors.firstName = "Blank spaces are not allowed"; 
+      else if (!regex.test(formData.firstName.trim()))
+        newErrors.firstName = "Only Latin letters are allowed";
+    }
 
-        if (visitedFields.has("lastName")) {
-            if (!formData.lastName.trim()) newErrors.lastName = "Surname is required";
-            else if (!formData.lastName && /\s/.test(formData.lastName))
-                newErrors.lastName = "Blank spaces are not allowed";
-            else if (/\s/.test(formData.lastName.trim()))
-                newErrors.lastName = "Blank spaces are not allowed";
-            else if (!regex.test(formData.lastName))
-                newErrors.lastName = "Only Latin letters are allowed";
-        }
+    if (visitedFields.has("lastName")) {
+      if (!formData.lastName.trim()) newErrors.lastName = "Surname is required";
+      else if (/\s/.test(formData.lastName))
+        newErrors.lastName = "Blank spaces are not allowed"; 
+      else if (!regex.test(formData.lastName))
+        newErrors.lastName = "Only Latin letters are allowed";
+    }
 
-        if (visitedFields.has("email")) {
-            if (!formData.email.trim()) newErrors.email = "Email is required";
-            else if (!formData.email && /\s/.test(formData.email))
-                newErrors.email = "Blank spaces are not allowed";
-            else if (/\s/.test(formData.email))
-                newErrors.email = "Blank spaces are not allowed";
-            else if (!emailRegex.test(formData.email))
-                newErrors.email = "Invalid email format";
-        }
+    if (visitedFields.has("email")) {
+      if (!formData.email.trim()) newErrors.email = "Email is required";
+      else if (/\s/.test(formData.email))
+        newErrors.email = "Blank spaces are not allowed"; 
+      else if (!emailRegex.test(formData.email))
+        newErrors.email = "Invalid email format";
+    }
 
         if (visitedFields.has("password")) {
             if (!formData.password) newErrors.password = "Password is required";
@@ -204,27 +217,29 @@ const Registration: React.FC = () => {
                 Role: "Client",
             };
 
-            try {
-                const response = await axios.post(
-                    "https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up",
-                    newUser
-                );
-                console.log("User registered successfully:", response.data);
-                localStorage.setItem("registerSuccess", "true");
-                navigate("/login");
-            } catch (error: unknown) {
-                if (error instanceof Error) {
-                    if (axios.isAxiosError(error) && error.response?.status === 409) {
-                        const serverError = error.response.data.error;
-                        if (serverError === "Email already in use.") {
-                            setErrors((prev) => ({
-                                ...prev,
-                                email: "This email is already registered.",
-                            }));
-                        }
-                    }
-                    else if (axios.isAxiosError(error) && error.response?.status === 400) {
-                        const serverError = error.response?.data?.error;
+      try {
+        const response = await axios.post(
+          "https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up",
+          newUser
+        );
+        console.log("User registered successfully:", response.data);
+        localStorage.setItem("registerSuccess", "true");
+        navigate("/login");
+      } catch (error: unknown) {
+        if (error instanceof Error) {
+          if (axios.isAxiosError(error) && error.response?.status === 409) {
+            const serverError = error.response.data.error;
+            if (serverError === "Email already in use.") {
+              setErrors((prev) => ({
+                ...prev,
+                email: "This email is already registered.",
+              }));
+            }
+          } else if (
+            axios.isAxiosError(error) &&
+            error.response?.status === 400
+          ) {
+            const serverError = error.response?.data?.error;
 
                         setAlert({
                             message: "Registration failed",

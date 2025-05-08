@@ -44,20 +44,20 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     const [totalPages, setTotalPages] = useState<number>(1);
     const [totalElements, setTotalElements] = useState<number>(0);
     const pageSize = 8;
-    
+
     // Get selected locations from localStorage
     const [selectedPickupLocation, setSelectedPickupLocation] = useState<string | null>(
-        localStorage.getItem('selectedPickupLocation')
+        localStorage.getItem("selectedPickupLocation")
     );
     const [selectedDropoffLocation, setSelectedDropoffLocation] = useState<string | null>(
-        localStorage.getItem('selectedDropoffLocation')
+        localStorage.getItem("selectedDropoffLocation")
     );
-    
+
     // Update selected locations when component mounts or filter changes
     useEffect(() => {
-        const storedPickupLocation = localStorage.getItem('selectedPickupLocation');
-        const storedDropoffLocation = localStorage.getItem('selectedDropoffLocation');
-        
+        const storedPickupLocation = localStorage.getItem("selectedPickupLocation");
+        const storedDropoffLocation = localStorage.getItem("selectedDropoffLocation");
+
         setSelectedPickupLocation(storedPickupLocation);
         setSelectedDropoffLocation(storedDropoffLocation);
     }, [filter]);
@@ -98,23 +98,23 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
         // Debug the car object and its images
         console.log(`Processing images for car: ${car.model}`);
         console.log("Car object:", JSON.stringify(car, null, 2));
-        
+
         // Check if images exists and is an array
         if (!car.images) {
             console.warn(`No images property found for car: ${car.model}`);
             return "https://via.placeholder.com/300x200?text=No+Image";
         }
-        
+
         if (!Array.isArray(car.images)) {
             console.warn(`Images is not an array for car: ${car.model}, it is: ${typeof car.images}`);
             return "https://via.placeholder.com/300x200?text=No+Image";
         }
-        
+
         if (car.images.length === 0) {
             console.warn(`Empty images array for car: ${car.model}`);
             return "https://via.placeholder.com/300x200?text=No+Image";
         }
-        
+
         // Return the first image URL and log it
         const imageUrl = car.images[0];
         console.log(`Selected image URL for ${car.model}: ${imageUrl}`);
@@ -126,22 +126,22 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
         return apiCars.map(car => {
             // Extract the location ID from the car object
             let locationId: string;
-            
-            if (typeof car.location === 'string') {
+
+            if (typeof car.location === "string") {
                 locationId = car.location;
-            } else if (car.location && '$oid' in car.location) {
+            } else if (car.location && "$oid" in car.location) {
                 locationId = car.location.$oid;
             } else {
-                locationId = '';
+                locationId = "";
             }
-            
+
             // Use the selected location from the filter if available
             let locationName: string;
-            
+
             // If we have a pickup location filter and this car matches that location
             if (filterRequest.pickupLocationId && locationId === filterRequest.pickupLocationId && selectedPickupLocation) {
                 locationName = selectedPickupLocation;
-            } 
+            }
             // If we have a dropoff location filter and this car matches that location
             else if (filterRequest.dropOffLocationId && locationId === filterRequest.dropOffLocationId && selectedDropoffLocation) {
                 locationName = selectedDropoffLocation;
@@ -153,20 +153,20 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
 
             // Extract car ID
             let carId: string;
-            if (typeof car._id === 'string') {
+            if (typeof car._id === "string") {
                 carId = car._id;
-            } else if (car._id && '$oid' in car._id) {
+            } else if (car._id && "$oid" in car._id) {
                 carId = car._id.$oid;
             } else {
-                carId = '';
+                carId = "";
             }
-            
+
             // Get the image URL with extensive error handling
             const imageUrl = getFirstImageUrl(car);
 
             return {
                 carId: carId,
-                model: car.model || '',
+                model: car.model || "",
                 imageUrl: imageUrl,
                 status: car.status || "Available",
                 location: locationName,
@@ -200,7 +200,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
             // Get the raw text first for debugging
             const responseText = await response.text();
             console.log("Raw API Response:", responseText);
-            
+
             // Parse the JSON
             let data: ApiResponse;
             try {
@@ -209,7 +209,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                 console.error("Error parsing API response:", parseError);
                 throw new Error("Failed to parse API response");
             }
-            
+
             // Check if content exists and has items
             if (!data.content || !Array.isArray(data.content) || data.content.length === 0) {
                 console.warn("API returned empty content array");
