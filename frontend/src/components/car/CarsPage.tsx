@@ -332,9 +332,9 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     }, [filterRequest, allCars, applyClientSideFilters, updatePagination]);
 
     return (
-        <div className="m-2 bg-[#FFFBF3] p-4 space-y-12">
+        <div className="space-y-12">
 
-            <div className="p-8 sm:p-1 flex flex-col gap-4">
+            <div className="flex flex-col gap-4">
                 {/* <FilteringComponent
                     setFilterRequest={handleFilterChange}
                     initialFilters={initialFilters}
@@ -369,7 +369,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
 
                 {!isLoading && !error && filteredCars.length > 0 && (
                     <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4">
                             {filteredCars.map((car) => (
                                 <div key={car.carId}>
                                     <CarCard

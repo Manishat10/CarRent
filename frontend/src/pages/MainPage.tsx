@@ -139,16 +139,14 @@ const MainPage = () => {
 
             {/*About us */}
             <HotelMap/>
-            < AboutUs />
+            <AboutUs />
             <FAQComponent />
         </>
     );
     const isMainPage = location.pathname === "/";
     return (<>
         <div className="bg-[#FFFBF3] p-8 space-y-12">
-            {/* header */}
-            {/* <Header name={username} email={useremail}/> */}
-            <div className="p-8 sm:p-1 flex flex-col gap-4">
+            <div className="flex flex-col gap-4">
 
                 <FilteringComponent
                     setFilterRequest={handleFilterChange}
