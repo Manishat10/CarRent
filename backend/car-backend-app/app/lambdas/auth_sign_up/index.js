@@ -63,13 +63,13 @@ async function handleSignup(event) {
       return formatResponse(400, { error: "Invalid email format." });
     }
 
-    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&^_-])[A-Za-z\d@$!%*?#&^_-]{8,}$/.test(
+    if (
+      !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&^_-])[A-Za-z\d@$!%*?#&^_-]{8,}$/.test(
         password
       )
     ) {
       return formatResponse(400, {
-        error:
-          `Password must include letters, numbers, and special characters @$!%*?#&^_- and be at least 8 characters.`,
+        error: `Password must include letters, numbers, and special characters @$!%*?#&^_- and be at least 8 characters.`,
       });
     }
 
@@ -97,11 +97,26 @@ async function handleSignup(event) {
     const db = client.db("userDB");
     const users = db.collection("users");
 
+    const agents = db.collection("supportAgent");
+    const admins = db.collection("admin");
+
+    let role = "Client";
+
+    const agent = await agents.findOne({ email });
+    if (agent) {
+      role = "Support";
+    } else {
+      const admin = await admins.findOne({ email });
+      if (admin) {
+        role = "Admin";
+      }
+    }
+
     await users.insertOne({
       firstName,
       lastName,
       email,
-      role: "Client",
+      role: role,
       createdAt: new Date(),
     });
 
