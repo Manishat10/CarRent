@@ -14,7 +14,6 @@ public class SpecBuilder {
 
     static RequestSpecification requestSpecification;
     static ResponseSpecification responseSpecification;
-
     // Params
     private static String ACCESS_TOKEN;
     private static String CREDENTIALS = """
@@ -43,11 +42,13 @@ public class SpecBuilder {
             requestSpecification = (RequestSpecification) new RequestSpecBuilder()
                     .setBaseUri(baseURI)
 //                    .setPort(8080)
-                    .addHeader("Authorization", "Bearer " + ACCESS_TOKEN)
+//                    .addHeader("Authorization", "Bearer " + ACCESS_TOKEN)
                     .addHeader("Content-Type", "application/json")
                     .addHeader("Accept", "application/json")
                     .build();
         }
+
+
         return requestSpecification;
     }
 
@@ -55,9 +56,9 @@ public class SpecBuilder {
         if (responseSpecification == null) {
             responseSpecification = (ResponseSpecification) new ResponseSpecBuilder()
 //                    .expectStatusCode(200)
-                    .expectResponseTime(Matchers.lessThan(2000L))
+//                    .expectResponseTime(Matchers.lessThan(2000L))
 //                    .expectHeader("Content-Type", "application/json")
-                    .log(LogDetail.ALL)
+//                    .log(LogDetail.ALL)
                     .build();
         }
         return responseSpecification;

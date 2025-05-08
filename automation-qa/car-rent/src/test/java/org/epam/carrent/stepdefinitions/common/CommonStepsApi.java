@@ -16,6 +16,7 @@ import org.epam.carrent.context.TestContextManager;
 import org.epam.carrent.utils.ConfigReader;
 import org.epam.carrent.utils.SpecBuilder;
 
+import static io.restassured.RestAssured.baseURI;
 import static io.restassured.RestAssured.given;
 
 public class CommonStepsApi {
@@ -37,10 +38,21 @@ public class CommonStepsApi {
 
         Response response = given()
                 .spec(requestSpecification)
+                .header("Authorization", "Bearer " + testContextApi.getToken())
                 .body(serializedPayload)
                 .post(testContextApi.getBaseURI() + endpoint);
 
 //        response.prettyPrint();
+        testContextApi.setResponse(response);
+    }
+
+    @When("the user sends a GET request to {string}")
+    public void userSendsGetRequest(String endpoint) throws JsonProcessingException {
+        Response response = given()
+                .spec(requestSpecification)
+                .header("Authorization", "Bearer " + testContextApi.getToken())
+                .get(testContextApi.getBaseURI() + endpoint);
+
         testContextApi.setResponse(response);
     }
 
@@ -57,8 +69,26 @@ public class CommonStepsApi {
         testContextApi.getResponse()
                 .then()
                 .assertThat()
-                .body(JsonSchemaValidator.matchesJsonSchemaInClasspath("schemas/" + schemaName + ".json"))
+                .body(JsonSchemaValidator.matchesJsonSchemaInClasspath("schema/" + schemaName + ".json"))
                 .spec(responseSpecification);
+    }
+
+    @Given("user is logged in")
+    public void userIsLoggedIn() {
+        String CREDENTIALS = """
+                        {
+                        "email": "saiswayam_shree@epam.com",
+                        "password": "Password!1",
+                        }
+                """;
+        String token = given()
+                .accept("application/json") // header
+                .body(CREDENTIALS)
+                .when()
+                .post(baseURI + "/auth/sign-in")
+                .jsonPath().getString("user.idToken");
+
+        testContextApi.setToken(token);
     }
 
 }
