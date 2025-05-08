@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useState } from "react";
 import Input from "../../common/Input/Input.tsx";
 import { Button } from "../../components/Button.tsx";
@@ -119,7 +118,8 @@ const Registration: React.FC = () => {
         }));
     };
 
-    const handleBlur = (_fieldName: keyof FormData) => () => {
+    // Modified to remove the unused parameter
+    const handleBlur = () => () => {
         validateForm();
     };
 
@@ -276,9 +276,9 @@ const Registration: React.FC = () => {
     }, [userDetails, navigate]);
 
     return (
-        <div className="flex flex-col bg-[#FFFBF3] sm:p-2">
+        <div className="flex flex-col bg-[#FFFBF3]">
             <div className="w-full md:w-1/2  md:fixed items-center justify-center h-screen">
-                <div className="md:w-2/3   ">
+                <div className="md:w-2/3">
                     <div className=" md:left-4/6 left-1/3  fixed z-30">
                         {alert && (
                             <Alert
@@ -317,7 +317,7 @@ const Registration: React.FC = () => {
                                     labelText="Name"
                                     inputId="name"
                                     onFocus={handleFocus("firstName")}
-                                    onBlur={handleBlur("firstName")}
+                                    onBlur={handleBlur()}
                                     errors={errors.firstName}
                                     supportiveText={errors.firstName ? undefined : " "}
                                 />
@@ -333,7 +333,7 @@ const Registration: React.FC = () => {
                                     labelText="Surname"
                                     inputId="surname"
                                     onFocus={handleFocus("lastName")}
-                                    onBlur={handleBlur("lastName")}
+                                    onBlur={handleBlur()}
                                     errors={errors.lastName}
                                     supportiveText={errors.lastName ? undefined : " "}
                                 />
@@ -349,7 +349,7 @@ const Registration: React.FC = () => {
                                 labelText="Email"
                                 inputId="email"
                                 onFocus={handleFocus("email")}
-                                onBlur={handleBlur("email")}
+                                onBlur={handleBlur()}
                                 className="pb-1"
                                 errors={errors.email}
                                 supportiveText={errors.email ? undefined : <p></p>}
@@ -365,8 +365,10 @@ const Registration: React.FC = () => {
                                 labelText="Password"
                                 inputId="password"
                                 onFocus={handleFocus("password")}
-                                onBlur={handleBlur("password")}
+                                onBlur={handleBlur()}
                                 errors={errors.password}
+                                supportiveText="Maximum 8 characters with at least one Capital letter and one digit"
+                                className="pb-2"
                                 icon={
                                     showPassword ? (
                                         <IoMdEyeOff
@@ -394,7 +396,7 @@ const Registration: React.FC = () => {
                                 labelText="Confirm Password"
                                 inputId="confirmPassword"
                                 onFocus={handleFocus("confirmpassword")}
-                                onBlur={handleBlur("confirmpassword")}
+                                onBlur={handleBlur()}
                                 errors={errors.confirmpassword}
                                 icon={
                                     showConfirmPassword ? (

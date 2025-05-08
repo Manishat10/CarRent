@@ -82,13 +82,13 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
         return apiCars.map(car => {
             // Extract the location ID from the car object
             let locationId: string;
-            
-            if (typeof car.location === 'string') {
+
+            if (typeof car.location === "string") {
                 locationId = car.location;
-            } else if (car.location && '$oid' in car.location) {
+            } else if (car.location && "$oid" in car.location) {
                 locationId = car.location.$oid;
             } else {
-                locationId = '';
+                locationId = "";
             }
 
             // Map the location ID to a display name
@@ -96,17 +96,17 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
 
             // Extract car ID
             let carId: string;
-            if (typeof car._id === 'string') {
+            if (typeof car._id === "string") {
                 carId = car._id;
-            } else if (car._id && '$oid' in car._id) {
+            } else if (car._id && "$oid" in car._id) {
                 carId = car._id.$oid;
             } else {
-                carId = '';
+                carId = "";
             }
 
             return {
                 carId: carId,
-                model: car.model || '',
+                model: car.model || "",
                 imageUrl: car.images && car.images.length > 0 ? car.images[0] : "https://via.placeholder.com/300x200?text=No+Image",
                 status: car.status || "Available",
                 location: locationName,

@@ -123,10 +123,11 @@ const Login: React.FC = () => {
             };
 
             axios
-                .post("https://6bco3qftef.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-in", loginData)
+                .post("https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-in", loginData)
                 .then((response) => {
                     const { user } = response.data;
 
+                    localStorage.setItem("userName", user.username);//added because it's not getting stored in redux
                     // Dispatch login success action to Redux store
                     dispatch(loginSuccess({
                         isAuth: true,
