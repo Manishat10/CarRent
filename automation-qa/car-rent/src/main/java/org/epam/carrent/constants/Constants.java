@@ -1,6 +1,7 @@
 package org.epam.carrent.constants;
 
 public class Constants {
+
     private Constants() {
     }
 

@@ -52,7 +52,7 @@ public class RegistrationPage extends BasePage {
 
     // Inputs
     public RegistrationPage setNameInput(String name) {
-        type(nameInput, name, "nameInput");
+        typeAndFocusOut(nameInput, name, "nameInput");
         return this;
     }
 
@@ -62,7 +62,7 @@ public class RegistrationPage extends BasePage {
     }
 
     public RegistrationPage setEmailInput(String email) {
-        type(emailInput, email, "emailInput");
+        typeAndFocusOut(emailInput, email, "emailInput");
         return this;
     }
 

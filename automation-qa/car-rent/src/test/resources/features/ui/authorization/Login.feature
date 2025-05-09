@@ -30,12 +30,12 @@ Feature: User Login
     Then the user must see <message> below the "<field>"
 
     Examples:
-      | field      | data           | message                    |
-      | emailInput | ""             | "Email is required"        |
-      | emailInput | " "            | "Blank spaces not allowed" |
-      | emailInput | "saigmail.com" | "Invalid email format"     |
-      | emailInput | "sai@gmailcom" | "Invalid email format"     |
-      | emailInput | "@."           | "Invalid email format"     |
+      | field      | data           | message                |
+      | emailInput | ""             | "Email is required"                     |
+      | emailInput | " "            | "Email is required"    |
+      | emailInput | "saigmail.com" | "Invalid email format" |
+      | emailInput | "sai@gmailcom" | "Invalid email format" |
+      | emailInput | "@."           | "Invalid email format" |
 
 
   @smoke @invalidLoginPassword
@@ -45,12 +45,12 @@ Feature: User Login
     Then the user must see <message> below the "<field>"
 
     Examples:
-      | field         | data        | message                                                  |
-      | passwordInput | "  "        | "Password must be at least 8 characters long"            |
-      | passwordInput | "abc"       | "Password must be at least 8 characters long"            |
-      | passwordInput | "abcdABCD"  | "Password must contain one digit, one special character" |
-      | passwordInput | "abcdABCD1" | "Password must contain one special character"            |
-      | passwordInput | "abcdABCD!" | "Password must contain one digit"                        |
-      | passwordInput | "ABCD123!"  | "Password must contain one lowercase letter"             |
-      | passwordInput | "abcd123!"  | "Password must contain one uppercase letter"             |
+      | field         | data        | message                                                                       |
+      | passwordInput | "  "        | "Password must contain at least 8 characters"                                 |
+      | passwordInput | "abc"       | "Password must contain at least 8 characters"                                 |
+      | passwordInput | "abcdABCD"  | "Password should contain at least one digit, one special character (@$!%*?&)" |
+      | passwordInput | "abcdABCD1" | "Password should contain at least one special character (@$!%*?&)"            |
+      | passwordInput | "abcdABCD!" | "Password should contain at least one digit"                                  |
+      | passwordInput | "ABCD123!"  | "Password should contain at least one lowercase letter"                       |
+      | passwordInput | "abcd123!"  | "Password should contain at least one capital letter"                         |
 

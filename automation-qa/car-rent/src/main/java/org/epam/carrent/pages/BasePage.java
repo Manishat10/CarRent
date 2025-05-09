@@ -52,7 +52,7 @@ public abstract class BasePage {
     protected void typeAndFocusOut(WebElement element, String text, String elementName) {
         try {
             wait.until(ExpectedConditions.visibilityOf(element)).sendKeys(text);
-            new Actions(driver).moveToElement((driver.findElement(By.tagName("body")))).perform();
+            new Actions(driver).moveToElement((driver.findElement(By.tagName("body")))).click().perform();
             logger.info("Typed text into " + elementName + ": " + text + " and focused out");
 
         } catch (Exception exception) {
@@ -60,6 +60,7 @@ public abstract class BasePage {
             throw exception;
         }
     }
+
 
     protected String getText(WebElement element, String elementName) {
         try {

@@ -32,7 +32,7 @@ public class LoginPage extends BasePage {
     // --------------- Actions ---------------
 
     public LoginPage setEmailInput(String email) {
-        type(emailInput, email, "emailInput");
+        typeAndFocusOut(emailInput, email, "emailInput");
         return this;
     }
 
