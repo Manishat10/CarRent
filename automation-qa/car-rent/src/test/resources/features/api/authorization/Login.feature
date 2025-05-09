@@ -14,6 +14,7 @@ Feature: User Login
       | <email> | <password> |
     When the user sends a POST request to "/auth/sign-in" with the request payload
     Then the response status should be 200
+    And the response should match with the "signInResponse" schema
 
     Examples:
       | email                    | password   |

@@ -3,8 +3,10 @@ package org.epam.carrent.pages;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.epam.carrent.constants.Constants;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedCondition;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -43,6 +45,18 @@ public abstract class BasePage {
 
         } catch (Exception exception) {
             logger.error("Failed to type in element " + elementName + ": " + exception.getMessage());
+            throw exception;
+        }
+    }
+
+    protected void typeAndFocusOut(WebElement element, String text, String elementName) {
+        try {
+            wait.until(ExpectedConditions.visibilityOf(element)).sendKeys(text);
+            new Actions(driver).moveToElement((driver.findElement(By.tagName("body")))).perform();
+            logger.info("Typed text into " + elementName + ": " + text + " and focused out");
+
+        } catch (Exception exception) {
+            logger.error("Failed to type in element " + elementName + " and focus out" + ": " + exception.getMessage());
             throw exception;
         }
     }

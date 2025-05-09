@@ -7,7 +7,7 @@ import io.cucumber.testng.CucumberOptions;
 @CucumberOptions(
         features = "src/test/resources/features",
         glue = {"org.epam.carrent.stepdefinitions"},
-        tags = "@cars"
+        tags = "@successLoginApi"
 
 )
 public class ApiBasicTest extends AbstractTestNGCucumberTests {

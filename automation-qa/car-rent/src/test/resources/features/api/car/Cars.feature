@@ -28,12 +28,12 @@ Feature:
     Examples:
       | endpoint                       | modelName      |
       | /cars/6819ced6601d738b008388f4 | Tesla Model 3  |
-      | 6819ced6601d738b008388ee       | Toyota Corolla |
-      | 6819ced6601d738b008388ef       | Honda Civic    |
+      | /cars/6819ced6601d738b008388ee | Toyota Corolla |
+      | /cars/6819ced6601d738b008388ef | Honda Civic    |
 
-    @smoke @cars
-      Scenario: Popular cars
-      Given user has the base URI
-      When the user sends a GET request to "/cars/popular"
-      Then the response status should be 200
-      And the response should match with the "carResponse" schema
+  @smoke @cars
+  Scenario: Popular cars
+    Given user has the base URI
+    When the user sends a GET request to "/cars/popular"
+    Then the response status should be 200
+    And the response should match with the "carResponse" schema
