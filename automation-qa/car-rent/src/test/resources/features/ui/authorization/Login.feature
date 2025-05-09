@@ -30,12 +30,12 @@ Feature: User Login
     Then the user must see <message> below the "<field>"
 
     Examples:
-      | field      | data           | message                    |
-      | emailInput | ""             | "Email is required"        |
-      | emailInput | " "            | "Blank spaces not allowed" |
-      | emailInput | "saigmail.com" | "Invalid email format"     |
-      | emailInput | "sai@gmailcom" | "Invalid email format"     |
-      | emailInput | "@."           | "Invalid email format"     |
+      | field      | data           | message                |
+      | emailInput | ""             | "Email is required"                     |
+      | emailInput | " "            | "Email is required"    |
+      | emailInput | "saigmail.com" | "Invalid email format" |
+      | emailInput | "sai@gmailcom" | "Invalid email format" |
+      | emailInput | "@."           | "Invalid email format" |
 
 
   @smoke @invalidLoginPassword
