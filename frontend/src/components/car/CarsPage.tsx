@@ -3,6 +3,7 @@ import { CarCardT } from "../../types/car/car";
 import CarCard from "./Card";
 import { FilterRequest } from "../filteringOption/FilteringComponent";
 import Pagination from "../Selection/Pagination";
+import { ApiEndPointURL } from "../../main";
 
 // Define interfaces for API response types
 interface ApiCarLocation {
@@ -28,7 +29,7 @@ interface ApiCar {
 }
 
 interface ApiResponse {
-  content: ApiCar[];
+  cars: ApiCar[];
   totalElements: number;
   totalPages: number;
   currentPage: number;
@@ -189,9 +190,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
             const updatedFilters = { ...filters, page };
             const queryString = buildQueryString(updatedFilters);
 
-            console.log(`Fetching cars with filters: ${queryString}`);
-
-            const response = await fetch(`https://0fxaql37dc.execute-api.eu-north-1.amazonaws.com/dev/cars?${queryString}`);
+            const response = await fetch(`${ApiEndPointURL}/cars?${queryString}`);
 
             if (!response.ok) {
                 throw new Error(`API request failed with status ${response.status}`);
@@ -199,7 +198,6 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
 
             // Get the raw text first for debugging
             const responseText = await response.text();
-            console.log("Raw API Response:", responseText);
 
             // Parse the JSON
             let data: ApiResponse;
@@ -211,7 +209,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
             }
 
             // Check if content exists and has items
-            if (!data.content || !Array.isArray(data.content) || data.content.length === 0) {
+            if (!data.cars || !Array.isArray(data.cars) || data.cars.length === 0) {
                 console.warn("API returned empty content array");
                 setFilteredCars([]);
                 setTotalElements(0);
@@ -220,7 +218,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
             }
 
             // Map API response to our car model
-            const cars = mapApiResponseToCars(data.content);
+            const cars = mapApiResponseToCars(data.cars);
 
             setFilteredCars(cars);
             setTotalElements(data.totalElements || 0);
@@ -264,8 +262,14 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     };
 
     return (
-        <div className="m-2 bg-[#FFFBF3] p-4 space-y-12">
-            <div className="p-8 sm:p-1 flex flex-col gap-4">
+        <div className="space-y-12">
+
+            <div className="flex flex-col gap-4">
+                {/* <FilteringComponent
+                    setFilterRequest={handleFilterChange}
+                    initialFilters={initialFilters}
+                /> */}
+
                 {isLoading && (
                     <div className="text-center py-8">
                         <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent"></div>
@@ -295,7 +299,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
 
                 {!isLoading && !error && filteredCars.length > 0 && (
                     <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-4">
                             {filteredCars.map((car) => (
                                 <div key={car.carId}>
                                     <CarCard

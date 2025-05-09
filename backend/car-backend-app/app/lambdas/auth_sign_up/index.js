@@ -2,6 +2,7 @@ import {
   CognitoIdentityProviderClient,
   SignUpCommand,
   AdminConfirmSignUpCommand,
+  AdminGetUserCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
 
 import { MongoClient } from "mongodb";
@@ -41,21 +42,25 @@ async function handleSignup(event) {
   const client = new MongoClient(MONGODB_URI);
 
   try {
-    const { firstName, lastName, email, password } = JSON.parse(event.body);
+    let { firstName, lastName, email, password } = JSON.parse(event.body);
+
+    firstName = firstName;
+    lastName = lastName;
+    email = email.toLowerCase();
 
     if (!firstName.trim() || !lastName.trim() || !email.trim() || !password) {
       return formatResponse(400, { error: "All fields are required." });
     }
-    
+
     if (/\s/.test(firstName)) {
       return formatResponse(400, {
-        error: "Blank spaces are not allowed.",
+        error: "Blank spaces are not allowed in firstName.",
       });
     }
-    
+
     if (/\s/.test(lastName)) {
       return formatResponse(400, {
-        error: "Blank spaces are not allowed.",
+        error: "Blank spaces are not allowed in lastName.",
       });
     }
 
@@ -73,7 +78,7 @@ async function handleSignup(event) {
 
     if (/\s/.test(email)) {
       return formatResponse(400, {
-        error: "Blank spaces are not allowed.",
+        error: "Blank spaces are not allowed in email.",
       });
     }
 
@@ -91,33 +96,14 @@ async function handleSignup(event) {
       });
     }
 
-    const signupCmd = new SignUpCommand({
-      ClientId: CLIENT_ID,
-      Username: email,
-      Password: password,
-      UserAttributes: [
-        { Name: "email", Value: email },
-        { Name: "given_name", Value: firstName },
-        { Name: "family_name", Value: lastName },
-      ],
-    });
-
-    await cognito.send(signupCmd);
-
-    const confirmCmd = new AdminConfirmSignUpCommand({
-      UserPoolId: USER_POOL_ID,
-      Username: email,
-    });
-
-    await cognito.send(confirmCmd);
-    
-    try{
+    try {
       await client.connect();
+    } catch (err) {
+      return formatResponse(500, {
+        error: "Failed to connect to the database.",
+      });
     }
-    catch(err){
-      return formatResponse(500, { error: "Failed to connect to the database." });
-    }
-    
+
     const db = client.db("userDB");
     const users = db.collection("users");
 
@@ -140,8 +126,42 @@ async function handleSignup(event) {
     if (existingUser) {
       return formatResponse(409, { error: "User already exists in database." });
     }
-    
+
+    const signupCmd = new SignUpCommand({
+      ClientId: CLIENT_ID,
+      Username: email,
+      Password: password,
+      UserAttributes: [
+        { Name: "email", Value: email },
+        { Name: "given_name", Value: firstName },
+        { Name: "family_name", Value: lastName },
+      ],
+    });
+
+    await cognito.send(signupCmd);
+
+    const confirmCmd = new AdminConfirmSignUpCommand({
+      UserPoolId: USER_POOL_ID,
+      Username: email,
+    });
+
+    await cognito.send(confirmCmd);
+
+    const getUserCmd = new AdminGetUserCommand({
+      UserPoolId: USER_POOL_ID,
+      Username: email,
+    });
+
+    const { UserAttributes } = await cognito.send(getUserCmd);
+    const subAttr = UserAttributes.find((attr) => attr.Name === "sub");
+    const userId = subAttr ? subAttr.Value : null;
+
+    if (!userId) {
+      return formatResponse(500, { error: "Failed to retrieve user ID." });
+    }
+
     await users.insertOne({
+      userId,
       firstName,
       lastName,
       email,
