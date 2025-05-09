@@ -126,7 +126,7 @@ const Login: React.FC = () => {
                 .post("https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-in", loginData)
                 .then((response) => {
                     const { user } = response.data;
-                    
+
                     localStorage.setItem("token",user.idToken);
                     localStorage.setItem("userName", user.username);//added because it's not getting stored in redux
                     // Dispatch login success action to Redux store
