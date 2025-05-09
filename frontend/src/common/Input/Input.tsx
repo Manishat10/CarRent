@@ -46,7 +46,7 @@ const Input: React.FC<InputProps> = ({
         <div className={`grid gap-1 ${className}`}>
             <label
                 htmlFor={inputId}
-                className={`font-inter text-gray-600 text-xs`}
+                className={"font-inter text-gray-600 text-xs"}
             >
                 {labelText}
             </label>
@@ -70,7 +70,7 @@ const Input: React.FC<InputProps> = ({
 
                 {icon && (
                     <div
-                        className={`absolute inset-y-0 right-3 flex items-center pointer-events-auto text-gray-600`}
+                        className={"absolute inset-y-0 right-3 flex items-center pointer-events-auto text-gray-600"}
                     >
                         {icon}
                     </div>

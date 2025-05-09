@@ -127,6 +127,7 @@ const Login: React.FC = () => {
                 .then((response) => {
                     const { user } = response.data;
                     
+                    localStorage.setItem("token",user.idToken);
                     localStorage.setItem("userName", user.username);//added because it's not getting stored in redux
                     // Dispatch login success action to Redux store
                     dispatch(loginSuccess({

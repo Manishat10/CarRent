@@ -2,6 +2,7 @@ import {
   CognitoIdentityProviderClient,
   SignUpCommand,
   AdminConfirmSignUpCommand,
+  AdminGetUserCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
 
 import { MongoClient } from "mongodb";
@@ -41,10 +42,26 @@ async function handleSignup(event) {
   const client = new MongoClient(MONGODB_URI);
 
   try {
-    const { firstName, lastName, email, password } = JSON.parse(event.body);
+    let { firstName, lastName, email, password } = JSON.parse(event.body);
 
-    if (!firstName || !lastName || !email || !password) {
+    firstName = firstName;
+    lastName = lastName;
+    email = email.toLowerCase();
+
+    if (!firstName.trim() || !lastName.trim() || !email.trim() || !password) {
       return formatResponse(400, { error: "All fields are required." });
+    }
+
+    if (/\s/.test(firstName)) {
+      return formatResponse(400, {
+        error: "Blank spaces are not allowed in firstName.",
+      });
+    }
+
+    if (/\s/.test(lastName)) {
+      return formatResponse(400, {
+        error: "Blank spaces are not allowed in lastName.",
+      });
     }
 
     if (/^[A-Za-z]+$/.test(firstName) === false) {
@@ -53,9 +70,15 @@ async function handleSignup(event) {
       });
     }
 
-    if (/^[A-Za-z]+$/.test(lastName) === false) {
+    if (/^[A-Za-z]+$/.test(lastName.trim()) === false) {
       return formatResponse(400, {
         error: "Only latin letters allowed for firstName and lastName",
+      });
+    }
+
+    if (/\s/.test(email)) {
+      return formatResponse(400, {
+        error: "Blank spaces are not allowed in email.",
       });
     }
 
@@ -63,14 +86,45 @@ async function handleSignup(event) {
       return formatResponse(400, { error: "Invalid email format." });
     }
 
-    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&^_-])[A-Za-z\d@$!%*?#&^_-]{8,}$/.test(
+    if (
+      !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&^_-])[A-Za-z\d@$!%*?#&^_-]{8,}$/.test(
         password
       )
     ) {
       return formatResponse(400, {
-        error:
-          `Password must include letters, numbers, and special characters @$!%*?#&^_- and be at least 8 characters.`,
+        error: `Password must include letters, numbers, and special characters @$!%*?#&^_- and be at least 8 characters.`,
       });
+    }
+
+    try {
+      await client.connect();
+    } catch (err) {
+      return formatResponse(500, {
+        error: "Failed to connect to the database.",
+      });
+    }
+
+    const db = client.db("userDB");
+    const users = db.collection("users");
+
+    const agents = db.collection("supportAgent");
+    const admins = db.collection("admin");
+
+    let role = "Client";
+
+    const agent = await agents.findOne({ email });
+    if (agent) {
+      role = "Support";
+    } else {
+      const admin = await admins.findOne({ email });
+      if (admin) {
+        role = "Admin";
+      }
+    }
+
+    const existingUser = await users.findOne({ email });
+    if (existingUser) {
+      return formatResponse(409, { error: "User already exists in database." });
     }
 
     const signupCmd = new SignUpCommand({
@@ -93,15 +147,25 @@ async function handleSignup(event) {
 
     await cognito.send(confirmCmd);
 
-    await client.connect();
-    const db = client.db("userDB");
-    const users = db.collection("users");
+    const getUserCmd = new AdminGetUserCommand({
+      UserPoolId: USER_POOL_ID,
+      Username: email,
+    });
+
+    const { UserAttributes } = await cognito.send(getUserCmd);
+    const subAttr = UserAttributes.find((attr) => attr.Name === "sub");
+    const userId = subAttr ? subAttr.Value : null;
+
+    if (!userId) {
+      return formatResponse(500, { error: "Failed to retrieve user ID." });
+    }
 
     await users.insertOne({
+      userId,
       firstName,
       lastName,
       email,
-      role: "Client",
+      role: role,
       createdAt: new Date(),
     });
 

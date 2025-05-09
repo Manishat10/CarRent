@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Menu from "./utils/Menu";
 import img from "../../assets/Logo.png";
 // import profileimg from "../../assets/photo.png";
-import profileimg from "../../assets/user.png"
+import profileimg from "../../assets/user.png";
 import { Link, useNavigate } from "react-router-dom";
 import { VscBell, VscThreeBars, VscClose } from "react-icons/vsc";
 import { useSelector, useDispatch } from "react-redux";
@@ -62,7 +62,7 @@ const Header: React.FC = () => {
     const username = userN ? userN.split(" ")[0] : "";
 
     return (
-        <div className="fixed w-full bg-[#fef5e3] z-50 border-b border-b-gray-light">
+        <div className="fixed w-full bg-[#fef5e3] z-50 border-b border-b-gray-light top-0">
             <nav className="flex justify-between bg-[#fef5e3]">
                 <div className="flex items-center p-3">
                     <button
@@ -202,31 +202,31 @@ const Header: React.FC = () => {
                                         <p className="text-sm text-gray-600">({currentRole})</p>
                                     </div>
 
-                  {isDropdownOpen && (
-                    <div className="absolute left-0 mt-2 p-3 bg-[#FFFBF3]rounded-md shadow flex flex-col space-y-2 w-full min-w-[150px] z-50 " onMouseLeave={() => setIsDropdownOpen(false)}>
-                      <button
-                        className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
-                        onClick={() => {
-                          handleMyProfile();
-                          closeMenu();
-                        }}
-                      >
+                                    {isDropdownOpen && (
+                                        <div className="absolute left-0 mt-2 p-3 bg-[#FFFBF3]rounded-md shadow flex flex-col space-y-2 w-full min-w-[150px] z-50 " onMouseLeave={() => setIsDropdownOpen(false)}>
+                                            <button
+                                                className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
+                                                onClick={() => {
+                                                    handleMyProfile();
+                                                    closeMenu();
+                                                }}
+                                            >
                         My Profile
-                      </button>
-                      <button
-                        className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
-                        onClick={() => {
-                          handleLogout();
-                          closeMenu();
-                        }}
-                      >
+                                            </button>
+                                            <button
+                                                className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
+                                                onClick={() => {
+                                                    handleLogout();
+                                                    closeMenu();
+                                                }}
+                                            >
                         Logout
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
 
                         {currentRole !== "Visitor" && (
                             <div className="flex items-center justify-center space-x-4">

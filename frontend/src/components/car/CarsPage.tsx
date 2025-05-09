@@ -3,338 +3,268 @@ import { CarCardT } from "../../types/car/car";
 import CarCard from "./Card";
 import { FilterRequest } from "../filteringOption/FilteringComponent";
 import Pagination from "../Selection/Pagination";
+import { ApiEndPointURL } from "../../main";
+
+// Define interfaces for API response types
+interface ApiCarLocation {
+  $oid: string;
+}
+
+interface ApiCar {
+  _id: { $oid: string } | string;
+  model: string;
+  category: string;
+  pricePerDay: number;
+  status: string;
+  gearBoxType: string;
+  fuelType: string;
+  images: string[];
+  engineCapacity: string;
+  fuelConsumption: string;
+  passengerCapacity: number;
+  climateControl: string;
+  carRating: number;
+  serviceRating: number;
+  location: ApiCarLocation | string;
+}
+
+interface ApiResponse {
+  cars: ApiCar[];
+  totalElements: number;
+  totalPages: number;
+  currentPage: number;
+  size: number;
+}
 
 const CarsPage = ({ filter }: { filter: FilterRequest }) => {
-    // const location = useLocation();
-    // const initialFilters = location.state?.filterRequest || {};
-
-    const [allCars, setAllCars] = useState<CarCardT[]>([]);
     const [filteredCars, setFilteredCars] = useState<CarCardT[]>([]);
     const [filterRequest, setFilterRequest] = useState<FilterRequest>(filter);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState<number>(1);
-    const pageSize = 8;
     const [totalPages, setTotalPages] = useState<number>(1);
     const [totalElements, setTotalElements] = useState<number>(0);
-    // const navigate = useNavigate();
+    const pageSize = 8;
 
-    // Client-side filtering function with more flexible matching
-    const applyClientSideFilters = useCallback((cars: CarCardT[], filters: FilterRequest): CarCardT[] => {
-        console.log("Applying client-side filters:", filters);
-        console.log("Cars before filtering:", cars.length);
+    // Get selected locations from localStorage
+    const [selectedPickupLocation, setSelectedPickupLocation] = useState<string | null>(
+        localStorage.getItem("selectedPickupLocation")
+    );
+    const [selectedDropoffLocation, setSelectedDropoffLocation] = useState<string | null>(
+        localStorage.getItem("selectedDropoffLocation")
+    );
 
-        // If no filters or empty filter object, return all cars
-        if (!filters || Object.keys(filters).length === 0) {
-            return cars;
+    // Update selected locations when component mounts or filter changes
+    useEffect(() => {
+        const storedPickupLocation = localStorage.getItem("selectedPickupLocation");
+        const storedDropoffLocation = localStorage.getItem("selectedDropoffLocation");
+
+        setSelectedPickupLocation(storedPickupLocation);
+        setSelectedDropoffLocation(storedDropoffLocation);
+    }, [filter]);
+
+    // Function to build query string from filter request
+    const buildQueryString = useCallback((filters: FilterRequest): string => {
+        const params = new URLSearchParams();
+
+        if (filters.pickupLocationId) params.append("pickupLocationId", filters.pickupLocationId);
+        if (filters.dropOffLocationId) params.append("dropOffLocationId", filters.dropOffLocationId);
+
+        // Format dates for API if they exist
+        if (filters.pickupDateTime) {
+            const pickupDate = new Date(filters.pickupDateTime);
+            params.append("pickupDateTime", pickupDate.toISOString());
         }
 
-        const filtered = cars.filter(car => {
-            // Match pickup location (case insensitive)
-            if (filters.pickupLocationId && car.location &&
-                car.location.toLowerCase() !== filters.pickupLocationId.toLowerCase()) {
-                return false;
-            }
-
-            // Match category (car type) - case insensitive partial match
-            if (filters.category && car.category &&
-                !car.category.toLowerCase().includes(filters.category.toLowerCase())) {
-                return false;
-            }
-
-            // Match gearbox type - case insensitive partial match
-            if (filters.gearBoxType && car.gearBoxType &&
-                !car.gearBoxType.toLowerCase().includes(filters.gearBoxType.toLowerCase())) {
-                return false;
-            }
-
-            // Match fuel type - case insensitive partial match
-            if (filters.fuelType && car.fuelType &&
-                !car.fuelType.toLowerCase().includes(filters.fuelType.toLowerCase())) {
-                return false;
-            }
-
-            // Match price range
-            if (filters.minPrice && car.pricePerDay < filters.minPrice) {
-                return false;
-            }
-            if (filters.maxPrice && car.pricePerDay > filters.maxPrice) {
-                return false;
-            }
-
-            // If all filters pass, include the car
-            return true;
-        });
-
-        console.log("Cars after filtering:", filtered.length);
-        return filtered;
-    }, []);
-
-    const updatePagination = useCallback((cars: CarCardT[], newCurrentPage?: number): void => {
-        const totalItems = cars.length;
-        const pages = Math.ceil(totalItems / pageSize);
-        setTotalElements(totalItems);
-        setTotalPages(Math.max(1, pages));
-
-        // Use the newCurrentPage parameter if provided, otherwise use currentPage state
-        const pageToUse = newCurrentPage !== undefined ? newCurrentPage : currentPage;
-
-        // Ensure current page is valid
-        const validPage = pageToUse > pages && pages > 0 ? 1 : pageToUse;
-        if (validPage !== currentPage) {
-            setCurrentPage(validPage);
+        if (filters.dropOffDateTime) {
+            const dropOffDate = new Date(filters.dropOffDateTime);
+            params.append("dropOffDateTime", dropOffDate.toISOString());
         }
 
-        // Get current page of cars
-        const startIndex = (validPage - 1) * pageSize;
-        const endIndex = startIndex + pageSize;
-        setFilteredCars(cars.slice(startIndex, endIndex));
-        console.log(validPage, pages);
+        if (filters.category) params.append("category", filters.category);
+        if (filters.gearBoxType) params.append("gearBoxType", filters.gearBoxType);
+        if (filters.fuelType) params.append("fuelType", filters.fuelType);
+        if (filters.minPrice) params.append("minPrice", filters.minPrice.toString());
+        if (filters.maxPrice) params.append("maxPrice", filters.maxPrice.toString());
+
+        // Always include pagination parameters
+        params.append("page", (filters.page || currentPage).toString());
+        params.append("size", (filters.size || pageSize).toString());
+
+        return params.toString();
     }, [currentPage, pageSize]);
 
-    // Use mock data as fallback
-    const mockDataHandler = useCallback((): void => {
-        const mockCars: CarCardT[] = [
-            {
-                carId: "1",
-                model: "Audi A6 Quattro 2023",
-                imageUrl: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=2070&auto=format&fit=crop",
-                status: "Available",
-                location: "NYC",
-                category: "Passenger car",
-                gearBoxType: "Automatic",
-                fuelType: "Gasoline",
-                carRating: 4.8,
-                pricePerDay: 180,
-            },
-            {
-                carId: "2",
-                model: "Nissan Z 2024",
-                imageUrl: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?q=80&w=2070&auto=format&fit=crop",
-                status: "Available",
-                location: "NYC",
-                category: "Passenger car",
-                gearBoxType: "Automatic",
-                fuelType: "Gasoline",
-                carRating: 4.8,
-                pricePerDay: 550,
-            },
-            {
-                carId: "3",
-                model: "Jeep Wrangler 2020",
-                imageUrl: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?q=80&w=2070&auto=format&fit=crop",
-                status: "Available",
-                location: "LAX",
-                category: "SUV",
-                gearBoxType: "Manual",
-                fuelType: "Diesel",
-                carRating: 4.8,
-                pricePerDay: 220,
-            },
-            {
-                carId: "4",
-                model: "Ford Focus 2019",
-                imageUrl: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?q=80&w=2070&auto=format&fit=crop",
-                status: "Available",
-                location: "LAX",
-                category: "Passenger car",
-                gearBoxType: "Manual",
-                fuelType: "Gasoline",
-                carRating: 4.8,
-                pricePerDay: 110,
-            },
-            {
-                carId: "5",
-                model: "Tesla Model 3 2023",
-                imageUrl: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?q=80&w=2071&auto=format&fit=crop",
-                status: "Available",
-                location: "NYC",
-                category: "Passenger car",
-                gearBoxType: "Automatic",
-                fuelType: "Electric",
-                carRating: 4.9,
-                pricePerDay: 300,
-            },
-            {
-                carId: "6",
-                model: "Toyota Prius 2022",
-                imageUrl: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?q=80&w=2064&auto=format&fit=crop",
-                status: "Available",
-                location: "LAX",
-                category: "Passenger car",
-                gearBoxType: "Automatic",
-                fuelType: "Hybrid",
-                carRating: 4.6,
-                pricePerDay: 150,
-            },
-            {
-                carId: "7",
-                model: "Range Rover 2023",
-                imageUrl: "https://images.unsplash.com/photo-1550355291-bbee04a92027?q=80&w=2036&auto=format&fit=crop",
-                status: "Available",
-                location: "NYC",
-                category: "SUV",
-                gearBoxType: "Automatic",
-                fuelType: "Gasoline",
-                carRating: 4.9,
-                pricePerDay: 450,
-            },
-            {
-                carId: "8",
-                model: "Mercedes E-Class 2022",
-                imageUrl: "https://images.unsplash.com/photo-1617654112368-307b8c998f06?q=80&w=2070&auto=format&fit=crop",
-                status: "Available",
-                location: "LAX",
-                category: "Luxury",
-                gearBoxType: "Automatic",
-                fuelType: "Gasoline",
-                carRating: 4.8,
-                pricePerDay: 380,
-            },
-            {
-                carId: "9",
-                model: "Mercedes E-Class 2022",
-                imageUrl: "https://images.unsplash.com/photo-1617654112368-307b8c998f06?q=80&w=2070&auto=format&fit=crop",
-                status: "Available",
-                location: "LAX",
-                category: "Luxury",
-                gearBoxType: "Automatic",
-                fuelType: "Gasoline",
-                carRating: 4.8,
-                pricePerDay: 380,
-            },
-            {
-                carId: "10",
-                model: "Mercedes E-Class 2022",
-                imageUrl: "https://images.unsplash.com/photo-1617654112368-307b8c998f06?q=80&w=2070&auto=format&fit=crop",
-                status: "Available",
-                location: "LAX",
-                category: "Luxury",
-                gearBoxType: "Automatic",
-                fuelType: "Gasoline",
-                carRating: 4.8,
-                pricePerDay: 380,
-            },
-            {
-                carId: "11",
-                model: "Mercedes E-Class 2022",
-                imageUrl: "https://images.unsplash.com/photo-1617654112368-307b8c998f06?q=80&w=2070&auto=format&fit=crop",
-                status: "Available",
-                location: "LAX",
-                category: "Luxury",
-                gearBoxType: "Automatic",
-                fuelType: "Gasoline",
-                carRating: 4.8,
-                pricePerDay: 380,
-            },
-            {
-                carId: "12",
-                model: "Mercedes E-Class 2022",
-                imageUrl: "https://images.unsplash.com/photo-1617654112368-307b8c998f06?q=80&w=2070&auto=format&fit=crop",
-                status: "Available",
-                location: "LAX",
-                category: "Luxury",
-                gearBoxType: "Automatic",
-                fuelType: "Gasoline",
-                carRating: 4.8,
-                pricePerDay: 380,
-            },
-            {
-                carId: "13",
-                model: "Mercedes E-Class 2022",
-                imageUrl: "https://images.unsplash.com/photo-1617654112368-307b8c998f06?q=80&w=2070&auto=format&fit=crop",
-                status: "Available",
-                location: "LAX",
-                category: "Luxury",
-                gearBoxType: "Automatic",
-                fuelType: "Gasoline",
-                carRating: 4.8,
-                pricePerDay: 380,
-            },
+    // Function to safely get the first image URL from an array
+    const getFirstImageUrl = (car: ApiCar): string => {
+        // Debug the car object and its images
+        console.log(`Processing images for car: ${car.model}`);
+        console.log("Car object:", JSON.stringify(car, null, 2));
 
-        ];
-
-        setAllCars(mockCars);
-
-        // Apply any existing filters to the mock data
-        if (Object.keys(filterRequest).length > 0) {
-            const filtered = applyClientSideFilters(mockCars, filterRequest);
-            updatePagination(filtered);
-        } else {
-            setFilteredCars(mockCars.slice(0, pageSize));
-            setTotalElements(mockCars.length);
-            setTotalPages(Math.ceil(mockCars.length / pageSize));
+        // Check if images exists and is an array
+        if (!car.images) {
+            console.warn(`No images property found for car: ${car.model}`);
+            return "https://via.placeholder.com/300x200?text=No+Image";
         }
 
-        setIsLoading(false);
-        setError(null);
-    }, [filterRequest, applyClientSideFilters, updatePagination]);
+        if (!Array.isArray(car.images)) {
+            console.warn(`Images is not an array for car: ${car.model}, it is: ${typeof car.images}`);
+            return "https://via.placeholder.com/300x200?text=No+Image";
+        }
 
-    // Function to fetch all cars
-    const fetchAllCars = useCallback(async (): Promise<void> => {
+        if (car.images.length === 0) {
+            console.warn(`Empty images array for car: ${car.model}`);
+            return "https://via.placeholder.com/300x200?text=No+Image";
+        }
+
+        // Return the first image URL and log it
+        const imageUrl = car.images[0];
+        console.log(`Selected image URL for ${car.model}: ${imageUrl}`);
+        return imageUrl;
+    };
+
+    // Function to map API response to frontend car model
+    const mapApiResponseToCars = useCallback((apiCars: ApiCar[]): CarCardT[] => {
+        return apiCars.map(car => {
+            // Extract the location ID from the car object
+            let locationId: string;
+
+            if (typeof car.location === "string") {
+                locationId = car.location;
+            } else if (car.location && "$oid" in car.location) {
+                locationId = car.location.$oid;
+            } else {
+                locationId = "";
+            }
+
+            // Use the selected location from the filter if available
+            let locationName: string;
+
+            // If we have a pickup location filter and this car matches that location
+            if (filterRequest.pickupLocationId && locationId === filterRequest.pickupLocationId && selectedPickupLocation) {
+                locationName = selectedPickupLocation;
+            }
+            // If we have a dropoff location filter and this car matches that location
+            else if (filterRequest.dropOffLocationId && locationId === filterRequest.dropOffLocationId && selectedDropoffLocation) {
+                locationName = selectedDropoffLocation;
+            }
+            // Otherwise use a default location name
+            else {
+                locationName = "Car Location";
+            }
+
+            // Extract car ID
+            let carId: string;
+            if (typeof car._id === "string") {
+                carId = car._id;
+            } else if (car._id && "$oid" in car._id) {
+                carId = car._id.$oid;
+            } else {
+                carId = "";
+            }
+
+            // Get the image URL with extensive error handling
+            const imageUrl = getFirstImageUrl(car);
+
+            return {
+                carId: carId,
+                model: car.model || "",
+                imageUrl: imageUrl,
+                status: car.status || "Available",
+                location: locationName,
+                pricePerDay: car.pricePerDay || 0,
+                carRating: car.carRating || 0,
+                category: car.category || "",
+                gearBoxType: car.gearBoxType || "",
+                fuelType: car.fuelType || ""
+            };
+        });
+    }, [filterRequest.pickupLocationId, filterRequest.dropOffLocationId, selectedPickupLocation, selectedDropoffLocation]);
+
+    // Function to fetch cars from API with filters
+    const fetchCars = useCallback(async (filters: FilterRequest, page: number = 1): Promise<void> => {
         try {
             setIsLoading(true);
             setError(null);
 
-            console.log("Fetching all cars...");
+            // Update the filter with the current page
+            const updatedFilters = { ...filters, page };
+            const queryString = buildQueryString(updatedFilters);
 
-            // Use mock data directly instead of API call
-            mockDataHandler();
+            const response = await fetch(`${ApiEndPointURL}/cars?${queryString}`);
+
+            if (!response.ok) {
+                throw new Error(`API request failed with status ${response.status}`);
+            }
+
+            // Get the raw text first for debugging
+            const responseText = await response.text();
+
+            // Parse the JSON
+            let data: ApiResponse;
+            try {
+                data = JSON.parse(responseText) as ApiResponse;
+            } catch (parseError) {
+                console.error("Error parsing API response:", parseError);
+                throw new Error("Failed to parse API response");
+            }
+
+            // Check if content exists and has items
+            if (!data.cars || !Array.isArray(data.cars) || data.cars.length === 0) {
+                console.warn("API returned empty content array");
+                setFilteredCars([]);
+                setTotalElements(0);
+                setTotalPages(1);
+                return;
+            }
+
+            // Map API response to our car model
+            const cars = mapApiResponseToCars(data.cars);
+
+            setFilteredCars(cars);
+            setTotalElements(data.totalElements || 0);
+            setTotalPages(data.totalPages || 1);
+            setCurrentPage(data.currentPage || 1);
 
         } catch (error) {
-            console.error("Error fetching all cars:", error);
+            console.error("Error fetching cars:", error);
             setError(error instanceof Error ? error.message : "An unknown error occurred");
-            mockDataHandler();
+
+            // Clear cars and set empty state when API fails
+            setFilteredCars([]);
+            setTotalElements(0);
+            setTotalPages(1);
         } finally {
             setIsLoading(false);
         }
-    }, [mockDataHandler]);
+    }, [buildQueryString, mapApiResponseToCars]);
 
     // Handle filter changes
     const handleFilterChange = useCallback((newFilters: FilterRequest): void => {
         console.log("Filter change received:", newFilters);
         setFilterRequest(newFilters);
 
-        // Always use client-side filtering for reliable results
-        const filtered = applyClientSideFilters(allCars, newFilters);
-        updatePagination(filtered);
+        // Reset to page 1 when filters change
+        fetchCars(newFilters, 1);
+    }, [fetchCars]);
 
-    }, [allCars, applyClientSideFilters, updatePagination]);
-
+    // Apply initial filters
     useEffect(() => {
         handleFilterChange(filter);
     }, [filter, handleFilterChange]);
+
     // Handle page change
     const handlePageChange = (page: number): void => {
         setCurrentPage(page);
         window.scrollTo(0, 0);
 
-        // For client-side filtering, just update the page
-        const startIndex = (page - 1) * pageSize;
-        const endIndex = startIndex + pageSize;
-        const filtered = applyClientSideFilters(allCars, filterRequest);
-        setFilteredCars(filtered.slice(startIndex, endIndex));
+        // Fetch the new page of data
+        fetchCars(filterRequest, page);
     };
 
-
-    // Apply initial filters if they exist
-    useEffect(() => {
-        fetchAllCars();
-    }, [fetchAllCars]);
-
-    // Apply filters when filterRequest changes
-    useEffect(() => {
-        if (allCars.length > 0 && Object.keys(filterRequest).length > 0) {
-            console.log("Applying filters to cars:", filterRequest);
-            const filtered = applyClientSideFilters(allCars, filterRequest);
-            updatePagination(filtered);
-        }
-    }, [filterRequest, allCars, applyClientSideFilters, updatePagination]);
-
     return (
-        <div className="m-2 bg-[#FFFBF3] p-4 space-y-12">
+        <div className="space-y-12">
 
-            <div className="p-8 sm:p-1 flex flex-col gap-4">
+            <div className="flex flex-col gap-4">
                 {/* <FilteringComponent
                     setFilterRequest={handleFilterChange}
                     initialFilters={initialFilters}
@@ -352,7 +282,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                         <p>Error: {error}</p>
                         <div className="mt-2 flex justify-center gap-4">
                             <button
-                                onClick={() => fetchAllCars()}
+                                onClick={() => fetchCars(filterRequest, currentPage)}
                                 className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
                             >
                                 Try Again
@@ -369,7 +299,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
 
                 {!isLoading && !error && filteredCars.length > 0 && (
                     <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-4">
                             {filteredCars.map((car) => (
                                 <div key={car.carId}>
                                     <CarCard
@@ -401,32 +331,6 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                         )}
                     </>
                 )}
-
-                {/* Debug panel - only in development
-                {process.env.NODE_ENV !== 'production' && (
-                    <div className="mt-8 p-4 border border-gray-200 rounded-md bg-gray-50">
-                        <h3 className="font-medium mb-2">Debug Information</h3>
-                        <pre className="text-xs overflow-auto max-h-40">
-                            {JSON.stringify({
-                                filterRequest,
-                                currentPage,
-                                pageSize,
-                                totalPages,
-                                totalElements,
-                                carsCount: filteredCars.length,
-                                allCarsCount: allCars.length
-                            }, null, 2)}
-                        </pre>
-                        <div className="mt-2">
-                            <button
-                                onClick={() => console.log("Filter Request:", filterRequest)}
-                                className="text-xs text-blue-600 hover:underline mr-4"
-                            >
-                                Log Filters to Console
-                            </button>
-                        </div>
-                    </div>
-                )} */}
             </div>
         </div>
     );
