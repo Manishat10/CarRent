@@ -38,12 +38,34 @@ const Location: React.FC = () => {
 
     return (
         <div>
-            <div className="text-gray-600 text-[1.5rem]">OUR LOCATIONS</div>
-            <div className="flex h-screen">
-                <div className="w-1/3 overflow-y-auto p-4 space-y-2">
+            <div className="text-gray-600 text-[1.3rem] md:text-[1.5rem] px-4 md:px-0">OUR LOCATIONS</div>
+            <div className="flex flex-col md:flex-row h-[600px] md:h-screen mt-4">
+                {/* Map Section - Shows first on mobile */}
+                <div className="order-1 md:order-2 w-full md:w-2/3 h-[300px] md:h-auto">
                     {isPending ? (
                         <div className="flex items-center justify-center h-full">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
+                        </div>
+                    ) : selectedloc ? (
+                        <iframe
+                            title="Hotel Location"
+                            className="w-full h-full"
+                            loading="lazy"
+                            allowFullScreen
+                            src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${selectedloc.locationMap}`}
+                        ></iframe>
+                    ) : (
+                        <div className="flex items-center justify-center h-full">
+                            <p>Select a location</p>
+                        </div>
+                    )}
+                </div>
+
+                {/* Locations List - Shows second on mobile */}
+                <div className="order-2 md:order-1 w-full md:w-1/3 h-[300px] md:h-auto overflow-y-auto p-4 space-y-2">
+                    {isPending ? (
+                        <div className="flex justify-center">
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
                         </div>
                     ) : locations.length === 0 ? (
                         <p>No locations found</p>
@@ -72,27 +94,6 @@ const Location: React.FC = () => {
                                 </p>
                             </div>
                         ))
-                    )}
-                </div>
-
-                {/* Map Section */}
-                <div className="w-2/3">
-                    {isPending ? (
-                        <div className="flex items-center justify-center h-full">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
-                        </div>
-                    ) : selectedloc ? (
-                        <iframe
-                            title="Hotel Location"
-                            className="w-full h-full"
-                            loading="lazy"
-                            allowFullScreen
-                            src={`https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${selectedloc.locationMap}`}
-                        ></iframe>
-                    ) : (
-                        <div className="flex items-center justify-center h-full">
-                            <p>Select a location</p>
-                        </div>
                     )}
                 </div>
             </div>

@@ -52,8 +52,6 @@ const MainPage = () => {
         fetchData();
     }, []);
 
-
-
     // Client-side filtering function with more flexible matching
     const applyClientSideFilters = useCallback((cars: CarCardT[], filters: FilterRequest): CarCardT[] => {
         console.log("Applying client-side filters:", filters);
@@ -114,50 +112,55 @@ const MainPage = () => {
     }, [filteredCars, applyClientSideFilters]);
 
     const MainContent = () => (
-        <>
-
-            <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
-            <div className="carCards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
-                {isLoading && <>
-                    <span>Loading...</span>
-                </>}
-                {filteredCars?.map((car) => (
-                    <CarCard
-                        carID={car.carId}
-                        imageUrl={car.imageUrl}
-                        status={car.status}
-                        name={car.model}
-                        location={car.location}
-                        rating={car.carRating}
-                        pricePerDay={car.pricePerDay}
-                        onViewDetails={() => console.log(`Viewing details for ${car.model}`)}
-                    />
-                ))}
+        <div className="space-y-12">
+            <div className="space-y-6">
+                <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
+                <div className="carCards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+                    {isLoading && <span>Loading...</span>}
+                    {filteredCars?.map((car) => (
+                        <CarCard
+                            key={car.carId}
+                            carID={car.carId}
+                            imageUrl={car.imageUrl}
+                            status={car.status}
+                            name={car.model}
+                            location={car.location}
+                            rating={car.carRating}
+                            pricePerDay={car.pricePerDay}
+                            onViewDetails={() => console.log(`Viewing details for ${car.model}`)}
+                        />
+                    ))}
+                </div>
+                <Button 
+                    variant="link" 
+                    className="font-semibold text-sm ml-auto" 
+                    onClick={() => {
+                        navigate("/cars");
+                        setFilterRequest(initialFilters);
+                    }}
+                >
+                    View all cars
+                </Button>
             </div>
-            <Button variant="link" className="font-semibold text-sm ml-auto" onClick={() => {
-                navigate("/cars");
-                setFilterRequest(initialFilters);
-            }}>
-                View all cars
-            </Button>
 
-            {/*About us */}
-            <HotelMap />
-            <AboutUs />
-            <FAQComponent />
-        </>
+            <div className="space-y-12">
+                <HotelMap />
+                <AboutUs />
+                <FAQComponent />
+            </div>
+        </div>
     );
     const isMainPage = location.pathname === "/";
     return (<>
-        <div className="bg-[#FFFBF3] p-8 space-y-12">
-            <div className="flex flex-col gap-4">
-
+        <div className="bg-[#FFFBF3] p-8">
+            <div className="space-y-12">
                 <FilteringComponent
                     setFilterRequest={handleFilterChange}
                     initialFilters={initialFilters}
                 />
                 {isMainPage ? <MainContent /> : <CarsPage filter={filterRequest} />}
-            </div></div>
+            </div>
+        </div>
     </>);
 };
 
