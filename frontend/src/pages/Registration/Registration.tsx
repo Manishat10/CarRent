@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React, { useEffect, useState } from "react";
 import Input from "../../common/Input/Input.tsx";
 import { Button } from "../../components/Button.tsx";
@@ -32,17 +31,18 @@ const Registration: React.FC = () => {
     });
 
     const [alert, setAlert] = useState<{
-        type: "success" | "error";
-        message: string;
-        sub?: string;
-    } | null>(null);
+    type: "success" | "error";
+    message: string;
+    sub?: string;
+  } | null>(null);
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [visitedFields, setVisitedFields] = useState<Set<string>>(new Set());
 
     const toggleShowPassword = () => setShowPassword((prev) => !prev);
-    const toggleShowConfirmPassword = () => setShowConfirmPassword((prev) => !prev);
+    const toggleShowConfirmPassword = () =>
+        setShowConfirmPassword((prev) => !prev);
 
     const handleChange = (fieldName: keyof FormData) => (value: string) => {
         setFormData((prev) => ({
@@ -50,43 +50,74 @@ const Registration: React.FC = () => {
             [fieldName]: value,
         }));
 
-        setErrors((prev) => {
-            const newErrors = { ...prev };
-            // Check error on each key press
-            if (fieldName === "firstName") {
-                if (!value.trim()) newErrors.firstName = "Name is required";
-                else if (!/^[A-Za-z]+$/.test(value.trim())) newErrors.firstName = "Only Latin letters are allowed";
-                else newErrors.firstName = "";
-            }
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      // Check error on each key press
+      // if (fieldName === "firstName") {
+      //   if (!value) newErrors.firstName = "Name is required";
+      //   else if (/\s/.test(value))
+      //     newErrors.firstName = "Blank spaces are not allowed";
+      //   else if (!/^[A-Za-z]+$/.test(value.trim()))
+      //     newErrors.firstName = "Only Latin letters are allowed";
+      //   else newErrors.firstName = "";
+      // }
 
-            if (fieldName === "lastName") {
-                if (!value.trim()) newErrors.lastName = "Surname is required";
-                else if (!/^[A-Za-z]+$/.test(value.trim())) newErrors.lastName = "Only Latin letters are allowed";
-                else newErrors.lastName = "";
-            }
+      if (fieldName === "firstName") {
+        if (!value.trim()) {
+          newErrors.firstName = "Name is required";
+        } else if (/\s/.test(value)) {
+          newErrors.firstName = "Blank spaces are not allowed";
+        } else if (!/^[A-Za-z]+$/.test(value)) {
+          newErrors.firstName = "Only Latin letters are allowed";
+        } else {
+          newErrors.firstName = "";
+        }
+      }
 
-            if (fieldName === "email") {
-                if (!value.trim()) newErrors.email = "Email is required";
-                else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) newErrors.email = "Invalid email format";
-                else newErrors.email = "";
-            }
+      if (fieldName === "lastName") {
+        if (!value.trim()) {
+          newErrors.lastName = "Name is required";
+        } else if (/\s/.test(value)) {
+          newErrors.lastName = "Blank spaces are not allowed";
+        } else if (!/^[A-Za-z]+$/.test(value)) {
+          newErrors.lastName = "Only Latin letters are allowed";
+        } else {
+          newErrors.lastName = "";
+        }
+      }
+
+      if (fieldName === "email") {
+        if (!value.trim()) newErrors.email = "Email is required";
+        else if (/\s/.test(value)) {
+          newErrors.email = "Blank spaces are not allowed";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          newErrors.email = "Invalid email format";
+        } else newErrors.email = "";
+      }
 
             if (fieldName === "password") {
                 if (!value) newErrors.password = "Password is required";
-                else if (value.length < 8) newErrors.password = "Password must be at least 8 characters long";
+                else if (value.length < 8)
+                    newErrors.password = "Password must be at least 8 characters long";
                 else {
                     const missing = [];
                     if (!/[A-Z]/.test(value)) missing.push("one uppercase letter");
                     if (!/[a-z]/.test(value)) missing.push("one lowercase letter");
                     if (!/\d/.test(value)) missing.push("one digit");
-                    if (!/[@$!%*?&]/.test(value)) missing.push("one special character");
-                    newErrors.password = missing.length > 0 ? `Password must contain ${missing.join(", ")}` : "";
+                    if (!/[@$!%*?&]/.test(value))
+                        missing.push("one special character \n(@$!%*?&)");
+                    newErrors.password =
+            missing.length > 0
+                ? `Password must contain ${missing.join(", ")}`
+                : "";
                 }
             }
 
             if (fieldName === "confirmpassword") {
-                if (!value) newErrors.confirmpassword = "Password confirmation is required";
-                else if (value !== formData.password) newErrors.confirmpassword = "Passwords must match";
+                if (!value)
+                    newErrors.confirmpassword = "Password confirmation is required";
+                else if (value !== formData.password)
+                    newErrors.confirmpassword = "Passwords must match";
                 else newErrors.confirmpassword = "";
             }
 
@@ -102,7 +133,8 @@ const Registration: React.FC = () => {
         }));
     };
 
-    const handleBlur = (_fieldName: keyof FormData) => () => {
+    // Modified to remove the unused parameter
+    const handleBlur = () => () => {
         validateForm();
     };
 
@@ -118,30 +150,43 @@ const Registration: React.FC = () => {
         const regex = /^[A-Za-z]+$/;
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-        if (visitedFields.has("firstName")) {
-            if (!formData.firstName.trim()) newErrors.firstName = "Name is required";
-            else if (!regex.test(formData.firstName.trim())) newErrors.firstName = "Only Latin letters are allowed";
-        }
+    if (visitedFields.has("firstName")) {
+      if (!formData.firstName.trim()) newErrors.firstName = "Name is required";
+      else if (/\s/.test(formData.firstName))
+        newErrors.firstName = "Blank spaces are not allowed"; 
+      else if (!regex.test(formData.firstName.trim()))
+        newErrors.firstName = "Only Latin letters are allowed";
+    }
 
-        if (visitedFields.has("lastName")) {
-            if (!formData.lastName.trim()) newErrors.lastName = "Surname is required";
-            else if (!regex.test(formData.lastName.trim())) newErrors.lastName = "Only Latin letters are allowed";
-        }
+    if (visitedFields.has("lastName")) {
+      if (!formData.lastName.trim()) newErrors.lastName = "Surname is required";
+      else if (/\s/.test(formData.lastName))
+        newErrors.lastName = "Blank spaces are not allowed"; 
+      else if (!regex.test(formData.lastName))
+        newErrors.lastName = "Only Latin letters are allowed";
+    }
 
-        if (visitedFields.has("email")) {
-            if (!formData.email.trim()) newErrors.email = "Email is required";
-            else if (!emailRegex.test(formData.email)) newErrors.email = "Invalid email format";
-        }
+    if (visitedFields.has("email")) {
+      if (!formData.email.trim()) newErrors.email = "Email is required";
+      else if (/\s/.test(formData.email))
+        newErrors.email = "Blank spaces are not allowed"; 
+      else if (!emailRegex.test(formData.email))
+        newErrors.email = "Invalid email format";
+    }
 
         if (visitedFields.has("password")) {
             if (!formData.password) newErrors.password = "Password is required";
-            else if (formData.password.length < 8) newErrors.password = "Password must be at least 8 characters long";
+            else if (formData.password.length < 8)
+                newErrors.password = "Password must be at least 8 characters long";
             else {
                 const missing = [];
-                if (!/[A-Z]/.test(formData.password)) missing.push("one uppercase letter");
-                if (!/[a-z]/.test(formData.password)) missing.push("one lowercase letter");
+                if (!/[A-Z]/.test(formData.password))
+                    missing.push("one uppercase letter");
+                if (!/[a-z]/.test(formData.password))
+                    missing.push("one lowercase letter");
                 if (!/\d/.test(formData.password)) missing.push("one digit");
-                if (!/[@$!%*?&]/.test(formData.password)) missing.push("one special character");
+                if (!/[@$!%*?&]/.test(formData.password))
+                    missing.push("one special character");
 
                 if (missing.length > 0) {
                     newErrors.password = `Password must contain ${missing.join(", ")}`;
@@ -150,8 +195,10 @@ const Registration: React.FC = () => {
         }
 
         if (visitedFields.has("confirmpassword")) {
-            if (!formData.confirmpassword) newErrors.confirmpassword = "Password confirmation is required";
-            else if (formData.confirmpassword !== formData.password) newErrors.confirmpassword = "Passwords must match";
+            if (!formData.confirmpassword)
+                newErrors.confirmpassword = "Password confirmation is required";
+            else if (formData.confirmpassword !== formData.password)
+                newErrors.confirmpassword = "Passwords must match";
         }
 
         setErrors(newErrors);
@@ -170,29 +217,38 @@ const Registration: React.FC = () => {
                 Role: "Client",
             };
 
-            try {
-                const response = await axios.post("https://6bco3qftef.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up", newUser);
-                console.log("User registered successfully:", response.data);
-                localStorage.setItem("registerSuccess", "true");
-                navigate("/login");
-            } catch (error: unknown) {
-                if (error instanceof Error) {
-                    if (axios.isAxiosError(error) && error.response?.status === 400) {
-                        const serverError = error.response.data.error;
-                        if (serverError === "Email already in use.") {
-                            setErrors((prev) => ({
-                                ...prev,
-                                email: "This email is already registered.",
-                            }));
-                        } else {
-                            setAlert({
-                                message: "Registration failed",
-                                sub: serverError || "Please try again.",
-                                type: "error",
-                            });
-                        }
+      try {
+        const response = await axios.post(
+          "https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up",
+          newUser
+        );
+        console.log("User registered successfully:", response.data);
+        localStorage.setItem("registerSuccess", "true");
+        navigate("/login");
+      } catch (error: unknown) {
+        if (error instanceof Error) {
+          if (axios.isAxiosError(error) && error.response?.status === 409) {
+            const serverError = error.response.data.error;
+            if (serverError === "Email already in use.") {
+              setErrors((prev) => ({
+                ...prev,
+                email: "This email is already registered.",
+              }));
+            }
+          } else if (
+            axios.isAxiosError(error) &&
+            error.response?.status === 400
+          ) {
+            const serverError = error.response?.data?.error;
+
+                        setAlert({
+                            message: "Registration failed",
+                            sub: serverError || "Invalid input. Please try again.",
+                            type: "error",
+                        });
                     } else {
                         console.error("Registration failed:", error);
+
                         setAlert({
                             message: "Registration failed",
                             sub: "Please try again later.",
@@ -207,8 +263,12 @@ const Registration: React.FC = () => {
     const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
         if (e.key === "Enter") {
             e.preventDefault();
-            const formElements = Array.from(e.currentTarget.elements) as HTMLElement[];
-            const inputs = formElements.filter((el) => ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
+            const formElements = Array.from(
+                e.currentTarget.elements
+            ) as HTMLElement[];
+            const inputs = formElements.filter((el) =>
+                ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)
+            );
             const index = inputs.findIndex((el) => el === document.activeElement);
             if (index !== -1) {
                 const next = inputs[index + 1];
@@ -231,9 +291,9 @@ const Registration: React.FC = () => {
     }, [userDetails, navigate]);
 
     return (
-        <div className="flex flex-col bg-[#FFFBF3] sm:p-2">
+        <div className="flex flex-col bg-[#FFFBF3]">
             <div className="w-full md:w-1/2  md:fixed items-center justify-center h-screen">
-                <div className="md:w-2/3   ">
+                <div className="md:w-2/3">
                     <div className=" md:left-4/6 left-1/3  fixed z-30">
                         {alert && (
                             <Alert
@@ -251,7 +311,7 @@ const Registration: React.FC = () => {
                     </div>
                     <div>
                         <p className="text-center text-[#666666] registration-belowh font-normal text-sm md:text-lg">
-                            Enter your details below to get started
+              Enter your details below to get started
                         </p>
                     </div>
                 </div>
@@ -272,7 +332,7 @@ const Registration: React.FC = () => {
                                     labelText="Name"
                                     inputId="name"
                                     onFocus={handleFocus("firstName")}
-                                    onBlur={handleBlur("firstName")}
+                                    onBlur={handleBlur()}
                                     errors={errors.firstName}
                                     supportiveText={errors.firstName ? undefined : " "}
                                 />
@@ -288,7 +348,7 @@ const Registration: React.FC = () => {
                                     labelText="Surname"
                                     inputId="surname"
                                     onFocus={handleFocus("lastName")}
-                                    onBlur={handleBlur("lastName")}
+                                    onBlur={handleBlur()}
                                     errors={errors.lastName}
                                     supportiveText={errors.lastName ? undefined : " "}
                                 />
@@ -296,7 +356,7 @@ const Registration: React.FC = () => {
                         </div>
                         <div className="">
                             <Input
-                                type="email"
+                                type=""
                                 name="email"
                                 value={formData.email}
                                 onChange={handleChange("email")}
@@ -304,7 +364,7 @@ const Registration: React.FC = () => {
                                 labelText="Email"
                                 inputId="email"
                                 onFocus={handleFocus("email")}
-                                onBlur={handleBlur("email")}
+                                onBlur={handleBlur()}
                                 className="pb-1"
                                 errors={errors.email}
                                 supportiveText={errors.email ? undefined : <p></p>}
@@ -320,8 +380,10 @@ const Registration: React.FC = () => {
                                 labelText="Password"
                                 inputId="password"
                                 onFocus={handleFocus("password")}
-                                onBlur={handleBlur("password")}
+                                onBlur={handleBlur()}
                                 errors={errors.password}
+                                supportiveText="Maximum 8 characters with at least one Capital letter and one digit"
+                                className="pb-2"
                                 icon={
                                     showPassword ? (
                                         <IoMdEyeOff
@@ -349,7 +411,7 @@ const Registration: React.FC = () => {
                                 labelText="Confirm Password"
                                 inputId="confirmPassword"
                                 onFocus={handleFocus("confirmpassword")}
-                                onBlur={handleBlur("confirmpassword")}
+                                onBlur={handleBlur()}
                                 errors={errors.confirmpassword}
                                 icon={
                                     showConfirmPassword ? (
@@ -375,19 +437,19 @@ const Registration: React.FC = () => {
                                 className="flex-1 w-full  bg-transparent text-black border border-black hover:bg-black hover:text-white"
                                 onClick={(e) => handleCancel(e)}
                             >
-                                Cancel
+                Cancel
                             </Button>
                             <Button
                                 variant={"primary-m"}
                                 className="flex-1 w-full focus:outline-none focus:ring-0"
                                 type="submit"
                             >
-                                Register
+                Register
                             </Button>
                         </div>
                         <div className="pb-4">
                             <p className="text-center">
-                                Already here?{" "}
+                Already here?{" "}
                                 <Link to="/login">
                                     <strong>Log in</strong>
                                 </Link>
@@ -401,3 +463,4 @@ const Registration: React.FC = () => {
 };
 
 export default Registration;
+
