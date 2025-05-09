@@ -131,9 +131,9 @@ const MainPage = () => {
                         />
                     ))}
                 </div>
-                <Button 
-                    variant="link" 
-                    className="font-semibold text-sm ml-auto" 
+                <Button
+                    variant="link"
+                    className="font-semibold text-sm ml-auto"
                     onClick={() => {
                         navigate("/cars");
                         setFilterRequest(initialFilters);
