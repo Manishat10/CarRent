@@ -3,8 +3,6 @@ package org.epam.carrent.utils.browserfactory;
 import org.epam.carrent.utils.ConfigReader;
 import org.openqa.selenium.WebDriver;
 
-import java.io.IOException;
-
 public class WebDriverSingleton {
     private static final ThreadLocal<WebDriver> threadLocalDriver = new ThreadLocal<>();
     private static volatile WebDriverSingleton instance;

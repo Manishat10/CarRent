@@ -27,7 +27,7 @@ public class RoleAssignmentSteps {
     private final TestContextUi testContextUi;
 
     {
-        testContextUi = TestContextManager.getTestContext();
+        testContextUi = TestContextManager.getTestContextUi();
         driver = testContextUi.getWebDriver();
         loginPage = new LoginPage(driver);
     }
