@@ -12,7 +12,7 @@ const MainLayout = () => {
         <>
             <main>
                 <Header />
-                <div className="min-md:pt-20 max-md:pt-20 sm:px-6">
+                <div className="min-md:pt-20 max-md:pt-20 sm:px-6 px-10">
                     <Outlet />
                 </div>
                 <Footer role={role} />

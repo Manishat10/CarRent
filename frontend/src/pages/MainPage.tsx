@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { CarCardT } from "../types/car/car";
 import CarCard from "../components/car/Card";
 import { Button } from "../components/Button";
@@ -9,6 +9,7 @@ import FilteringComponent, { FilterRequest } from "../components/filteringOption
 import CarsPage from "../components/car/CarsPage";
 import HotelMap from "../components/Location";
 import { ApiEndPointURL } from "../main";
+import CarCardSkeleton from "../components/skeletons/CarCardSkeleton";
 
 const MainPage = () => {
     const [filteredCars, setFilteredCars] = useState<CarCardT[]>([]);
@@ -22,20 +23,20 @@ const MainPage = () => {
         console.log("Filter Request", filterRequest);
     });
 
-    async function fetchData() {
-        // const getPageSize = () => {
-        //     if (window.innerWidth >= 1536) return 5; // 2xl
-        //     if (window.innerWidth >= 1280) return 4; // xl
-        //     if (window.innerWidth >= 1024) return 3; // lg
-        //     if (window.innerWidth >= 640) return 2;  // sm
-        //     return 4;
-        // };
+    const getPageSize = () => {
+        if (window.innerWidth >= 1536) return 5; // 2xl
+        if (window.innerWidth >= 1280) return 4; // xl
+        if (window.innerWidth >= 1024) return 3; // lg
+        if (window.innerWidth >= 640) return 2;  // sm
+        return 4;
+    };
 
-        // const reqData = {
-        //     "page": 1,
-        //     "size": getPageSize()
-        // };
-        const response = await fetch(`${ApiEndPointURL}/cars/popular`, {
+    const fetchData = useCallback(async () => {
+        const reqData = {
+            "page": 1,
+            "size": getPageSize()
+        };
+        const response = await fetch(`${ApiEndPointURL}/cars/popular?size=${reqData.size}`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"
@@ -45,11 +46,11 @@ const MainPage = () => {
         const data = await response.json();
         setFilteredCars(data.content);
         setIsLoading(false);
-    }
+    }, []);
 
     useEffect(() => {
         fetchData();
-    }, []);
+    }, [fetchData]);
 
     // Client-side filtering function with more flexible matching
     const applyClientSideFilters = useCallback((cars: CarCardT[], filters: FilterRequest): CarCardT[] => {
@@ -115,20 +116,27 @@ const MainPage = () => {
             <div className="space-y-6">
                 <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
                 <div className="carCards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
-                    {isLoading && <span>Loading...</span>}
-                    {filteredCars?.map((car) => (
-                        <CarCard
-                            key={car.carId}
-                            carID={car.carId}
-                            imageUrl={car.imageUrl}
-                            status={car.status}
-                            name={car.model}
-                            location={car.location}
-                            rating={car.carRating}
-                            pricePerDay={car.pricePerDay}
-                            onViewDetails={() => console.log(`Viewing details for ${car.model}`)}
-                        />
-                    ))}
+                    {isLoading ? (
+                        <Suspense fallback={<CarCardSkeleton />}>
+                            {Array.from({ length: getPageSize() }, (_, index) => (
+                                <CarCardSkeleton key={index} />
+                            ))}
+                        </Suspense>
+                    ) : (
+                        filteredCars.slice(0, getPageSize())?.map((car) => (
+                            <CarCard
+                                key={car.carId}
+                                carID={car.carId}
+                                imageUrl={car.imageUrl}
+                                status={car.status}
+                                name={car.model}
+                                location={car.location}
+                                rating={car.carRating}
+                                pricePerDay={car.pricePerDay}
+                                onViewDetails={() => console.log(`Viewing details for ${car.model}`)}
+                            />
+                        ))
+                    )}
                 </div>
                 <Button
                     variant="link"

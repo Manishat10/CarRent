@@ -6,7 +6,7 @@ const { formatResponse } = require("./config/response");
 exports.handler = async (event) => {
     try {
         const queryParams = event.queryStringParameters || {};
-        const { category = "" } = queryParams;
+        const { category = "", size = 4 } = queryParams;
         const parsedCategory = categorySchema.parse(category);
         let data = [];
         await connectDB();
@@ -44,6 +44,9 @@ exports.handler = async (event) => {
                     carRating: -1,
                     serviceRating: -1,
                 }
+            },
+            {
+                $limit: parseInt(size)
             },
         ];
 
