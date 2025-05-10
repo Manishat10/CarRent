@@ -10,7 +10,9 @@
   "lambda_path": "lambdas\\home_faq",
   "dependencies": [],
   "event_sources": [],
-  "env_variables": {},
+  "env_variables": {
+    "MONGO_URI": "mongodb+srv://t5-db:J7RcZS5OJXcbffXA@cluster0.zrvxcph.mongodb.net/"
+  },
   "publish_version": true,
   "alias": "${lambdas_alias_name}",
   "url_config": {},
