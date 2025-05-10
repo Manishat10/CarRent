@@ -19,9 +19,9 @@ const Location: React.FC = () => {
                 .then((res) => res.json())
                 .then((data) => {
                     console.log("API Response:", data);
-                    if (data.success && data.data && data.data.content) {
-                        console.log("Setting locations:", data.data.content);
-                        setLocations(data.data.content);
+                    if (data.content) {
+                        console.log("Setting locations:", data.content);
+                        setLocations(data.content);
                     } else {
                         console.log("Data structure not as expected:", data);
                     }
