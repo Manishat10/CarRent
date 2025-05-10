@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CarCardT } from "../types/car/car";
+import { CarApiResponse, CarCardT } from "../types/car/car";
 import CarCard from "../components/car/Card";
 import { Button } from "../components/Button";
 import { useLocation, useNavigate } from "react-router";
@@ -44,7 +44,10 @@ const MainPage = () => {
         });
         setIsLoading(true);
         const data = await response.json();
-        setFilteredCars(data.content);
+        setFilteredCars(data.content?.map((car: CarApiResponse): CarCardT => ({
+            ...car,
+            location: car?.location?.locationName,
+        })));
         setIsLoading(false);
     }, []);
 
@@ -140,7 +143,6 @@ const MainPage = () => {
                 </div>
                 <div className="flex justify-end">
                     <Button
-                        asChild={true}
                         variant="link"
                         type="button"
                         className="font-semibold text-sm"
