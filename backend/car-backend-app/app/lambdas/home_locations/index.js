@@ -59,10 +59,7 @@ exports.handler = async (event) => {
             statusCode: 200,
             headers: corsHeaders(),
             body: JSON.stringify({
-                success: true,
-                data: {
                     content
-                }
             })
         };
 
