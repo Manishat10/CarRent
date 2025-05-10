@@ -23,24 +23,23 @@ const MainPage = () => {
     });
 
     async function fetchData() {
-        const getPageSize = () => {
-            if (window.innerWidth >= 1536) return 5; // 2xl
-            if (window.innerWidth >= 1280) return 4; // xl
-            if (window.innerWidth >= 1024) return 3; // lg
-            if (window.innerWidth >= 640) return 2;  // sm
-            return 4;
-        };
+        // const getPageSize = () => {
+        //     if (window.innerWidth >= 1536) return 5; // 2xl
+        //     if (window.innerWidth >= 1280) return 4; // xl
+        //     if (window.innerWidth >= 1024) return 3; // lg
+        //     if (window.innerWidth >= 640) return 2;  // sm
+        //     return 4;
+        // };
 
-        const reqData = {
-            "page": 1,
-            "size": getPageSize()
-        };
+        // const reqData = {
+        //     "page": 1,
+        //     "size": getPageSize()
+        // };
         const response = await fetch(`${ApiEndPointURL}/cars/popular`, {
-            method: "POST",
+            method: "GET",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(reqData)
         });
         setIsLoading(true);
         const data = await response.json();
