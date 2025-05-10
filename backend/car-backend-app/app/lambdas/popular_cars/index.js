@@ -10,15 +10,18 @@ exports.handler = async (event) => {
         const parsedCategory = categorySchema.parse(category);
         let data = [];
         await connectDB();
-        const basePipeline = [
-            {
-                $match: {
-                    status: "AVAILABLE",
-                }
-            },
+        const matchStage = {
+            $match: {
+                status: "AVAILABLE",
+                ...(parsedCategory ? { category: parsedCategory } : {})
+            }
+        };
+
+        const finalPipeline = [
+            matchStage,
             {
                 $lookup: {
-                    from: "location",
+                    from: "locations",
                     localField: "location",
                     foreignField: "_id",
                     as: "locationDetails",
@@ -34,7 +37,7 @@ exports.handler = async (event) => {
                     pricePerDay: 1,
                     serviceRating: 1,
                     status: 1,
-                    locationDetails: {
+                    location: {
                         $arrayElemAt: ["$locationDetails", 0]
                     },
                 },
@@ -49,16 +52,7 @@ exports.handler = async (event) => {
                 $limit: parseInt(size)
             },
         ];
-
-        if (parsedCategory) {
-            data = await Car.aggregate([
-                { $match: { category: parsedCategory } },
-                ...basePipeline
-            ]);
-        } else {
-            data = await Car.aggregate(basePipeline);
-        }
-        console.log("Data fetched successfully:", data);
+        data = await Car.aggregate(finalPipeline);
         return formatResponse(200, { content: data });
     } catch (err) {
         console.error("Parsing or validation error:", err);
