@@ -17,8 +17,8 @@ const FAQs: React.FC = () => {
             fetch(`${ApiEndPointURL}/home/faq`)
                 .then((res) => res.json())
                 .then((data) => {
-                    if (data.success && data.data && data.data.content) {
-                        setFaqData(data.data.content);
+                    if (data.content) {
+                        setFaqData(data.content);
                     }
                 })
                 .catch((err) => {
