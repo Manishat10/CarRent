@@ -12,6 +12,11 @@ exports.handler = async (event) => {
         await connectDB();
         const basePipeline = [
             {
+                $match: {
+                    status: "AVAILABLE",
+                }
+            },
+            {
                 $lookup: {
                     from: "location",
                     localField: "location",
