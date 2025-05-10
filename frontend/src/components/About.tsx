@@ -17,9 +17,9 @@ const AboutUs: React.FC = () => {
                 .then((res) => res.json())
                 .then((data) => {
                     console.log("API Response:", data);
-                    if (data.success && data.data && data.data.content) {
-                        console.log("Setting about data:", data.data.content);
-                        setAboutData(data.data.content);
+                    if (data.content) {
+                        console.log("Setting about data:", data.content);
+                        setAboutData(data.content);
                     } else {
                         console.log("Data structure not as expected:", data);
                     }
