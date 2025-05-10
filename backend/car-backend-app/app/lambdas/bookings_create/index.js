@@ -2,6 +2,7 @@ const { formatResponse } = require("./config/response");
 const { connectDB } = require("./config/db");
 const { Booking } = require("./models/Booking.model");
 const moment = require("moment");
+const { User } = require("./models/User.model");
 
 function formatDateToMMMDD(date) {
     return moment(date).format("MMM dd");
@@ -48,9 +49,15 @@ exports.handler = async (event) => {
             return formatResponse(409, { error: "Car is already booked for this time frame" });
         }
 
+        const supportAgents = await User.find({ role: "support" });
+        if (!supportAgents || supportAgents.length === 0) {
+            return formatResponse(500, { error: "No support agents available" });
+        }
+        const randomSupportAgent = supportAgents[Math.floor(Math.random() * supportAgents.length)];
         const booking = await Booking.create({
             car: body.carId,
             user: body.clientId,
+            supportAgent: randomSupportAgent._id,
             pickUpLocation: body.pickUpLocationId,
             dropOffLocation: body.dropOffLocationId,
             pickUpDate,
