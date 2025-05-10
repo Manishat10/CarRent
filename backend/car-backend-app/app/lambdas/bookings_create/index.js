@@ -1,6 +1,19 @@
 const { formatResponse } = require("./config/response");
 const { connectDB } = require("./config/db");
 const { Booking } = require("./models/Booking.model");
+const moment = require("moment");
+
+function formatDateToMMMDD(date) {
+    return moment(date).format("MMM dd");
+}
+
+function formatDateToDDMMYY(date) {
+    return moment(date).format("DD.MM.YY");
+}
+
+function formatDateToHHMMDDMMM(date) {
+    return moment(date).format("HH:mm a DD MMM");
+}
 
 exports.handler = async (event) => {
     try {
@@ -45,7 +58,8 @@ exports.handler = async (event) => {
             madeBy: "client",
             status: "reserved"
         });
-        return formatResponse(200, { message: "Booking created successfully", booking });
+        const car = await booking.populate("car");
+        return formatResponse(200, { message: `New booking was successfully created. \n${car.model} is booked for ${formatDateToMMMDD(body.pickUpDate)} - ${formatDateToMMMDD(body.dropOffDate)} \nYou can change booking details until ${formatDateToHHMMDDMMM(body.dropOffDate)}\nYour order: #${booking._id} (${formatDateToDDMMYY(booking.createdAt)})` });
     } catch (err) {
         console.error("Booking error:", err);
         return formatResponse(500, { error: err.message });
