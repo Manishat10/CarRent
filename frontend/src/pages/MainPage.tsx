@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CarCardT } from "../types/car/car";
 import CarCard from "../components/car/Card";
 import { Button } from "../components/Button";
@@ -117,11 +117,11 @@ const MainPage = () => {
                 <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
                 <div className="carCards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
                     {isLoading ? (
-                        <Suspense fallback={<CarCardSkeleton />}>
+                        <>
                             {Array.from({ length: getPageSize() }, (_, index) => (
                                 <CarCardSkeleton key={index} />
                             ))}
-                        </Suspense>
+                        </>
                     ) : (
                         filteredCars.slice(0, getPageSize())?.map((car) => (
                             <CarCard
@@ -138,16 +138,20 @@ const MainPage = () => {
                         ))
                     )}
                 </div>
-                <Button
-                    variant="link"
-                    className="font-semibold text-sm ml-auto"
-                    onClick={() => {
-                        navigate("/cars");
-                        setFilterRequest(initialFilters);
-                    }}
-                >
-                    View all cars
-                </Button>
+                <div className="flex justify-end">
+                    <Button
+                        asChild={true}
+                        variant="link"
+                        type="button"
+                        className="font-semibold text-sm"
+                        onClick={() => {
+                            navigate("/cars");
+                            setFilterRequest(initialFilters);
+                        }}
+                    >
+                        View all cars
+                    </Button>
+                </div>
             </div>
 
             <div className="space-y-12">
