@@ -7,7 +7,7 @@ import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
 import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
 import CarsPage from "../components/car/CarsPage";
-import HotelMap from "../components/Location";
+import Location from "../components/Location";
 import { ApiEndPointURL } from "../main";
 import CarCardSkeleton from "../components/skeletons/CarCardSkeleton";
 
@@ -157,8 +157,8 @@ const MainPage = () => {
             </div>
 
             <div className="space-y-12">
-                <HotelMap />
                 <AboutUs />
+                <Location />
                 <FAQComponent />
             </div>
         </div>

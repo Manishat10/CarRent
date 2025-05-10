@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useTransition } from "react";
-
+import { ApiEndPointURL } from "../main";
 const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 interface LocationType {
     locationId: string;
@@ -15,7 +15,7 @@ const Location: React.FC = () => {
 
     useEffect(() => {
         startTransition(() => {
-            fetch("https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/home/locations")
+            fetch(`${ApiEndPointURL}/home/locations`)
                 .then((res) => res.json())
                 .then((data) => {
                     console.log("API Response:", data);
@@ -39,9 +39,9 @@ const Location: React.FC = () => {
     return (
         <div>
             <div className="text-gray-600 text-[1.3rem] md:text-[1.5rem] px-4 md:px-0">OUR LOCATIONS</div>
-            <div className="flex flex-col md:flex-row h-[600px] md:h-screen mt-4">
+            <div className="flex flex-col md:flex-row h-[600px] md:h-[500px] mt-4">
                 {/* Map Section - Shows first on mobile */}
-                <div className="order-1 md:order-2 w-full md:w-2/3 h-[300px] md:h-auto">
+                <div className="order-1 md:order-2 w-full md:w-2/3 h-[300px] md:h-full">
                     {isPending ? (
                         <div className="flex items-center justify-center h-full">
                             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
@@ -62,7 +62,7 @@ const Location: React.FC = () => {
                 </div>
 
                 {/* Locations List - Shows second on mobile */}
-                <div className="order-2 md:order-1 w-full md:w-1/3 h-[300px] md:h-auto overflow-y-auto p-4 space-y-2">
+                <div className="order-2 md:order-1 w-full md:w-1/3 h-[300px] md:h-full overflow-y-auto p-4 space-y-2">
                     {isPending ? (
                         <div className="flex justify-center">
                             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
