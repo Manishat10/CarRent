@@ -5,7 +5,7 @@ const moment = require("moment");
 const { User } = require("./models/User.model");
 
 function formatDateToMMMDD(date) {
-    return moment(date).format("MMM dd");
+    return moment(date).format("MMM Do");
 }
 
 function formatDateToDDMMYY(date) {
@@ -13,7 +13,7 @@ function formatDateToDDMMYY(date) {
 }
 
 function formatDateToHHMMDDMMM(date) {
-    return moment(date).format("HH:mm a DD MMM");
+    return moment(date).format("HH:mm A DD MMM");
 }
 
 exports.handler = async (event) => {
@@ -49,7 +49,7 @@ exports.handler = async (event) => {
             return formatResponse(409, { error: "Car is already booked for this time frame" });
         }
 
-        const supportAgents = await User.find({ role: "support" });
+        const supportAgents = await User.find({ role: "Support" });
         if (!supportAgents || supportAgents.length === 0) {
             return formatResponse(500, { error: "No support agents available" });
         }
@@ -65,7 +65,24 @@ exports.handler = async (event) => {
             madeBy: "client",
             status: "reserved"
         });
-        const car = await booking.populate("car");
+        const car = await Booking.aggregate([
+            { $match: { _id: booking._id } },
+            {
+                $lookup: {
+                    from: "cars",
+                    localField: "car",
+                    foreignField: "_id",
+                    as: "carDetails",
+                },
+            },
+            {
+                $project: {
+                    _id: 1,
+                    model: "$carDetails.model",
+                },
+            },
+        ]);
+        console.log(car);
         return formatResponse(200, { message: `New booking was successfully created. \n${car.model} is booked for ${formatDateToMMMDD(body.pickUpDate)} - ${formatDateToMMMDD(body.dropOffDate)} \nYou can change booking details until ${formatDateToHHMMDDMMM(body.dropOffDate)}\nYour order: #${booking._id} (${formatDateToDDMMYY(booking.createdAt)})` });
     } catch (err) {
         console.error("Booking error:", err);

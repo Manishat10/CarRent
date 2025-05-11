@@ -5,8 +5,9 @@ import { RootState } from "../../store";
 import DateRangePicker from "../filteringOption/DateRangePicker";
 // import { useNavigate } from "react-router";
 import Alert from "../../hooks/Alertfile";
-import {useAlert} from "../../hooks/usealert";
+import { useAlert } from "../../hooks/usealert";
 import { useNavigate } from "react-router";
+import { ApiEndPointURL } from "../../main";
 
 type CarReservationCardProps = {
     carID: string,
@@ -28,9 +29,9 @@ type ILocation = {
 type ReservationDetails = {
     carId: string,
     clientId: string,
-    pickupDateTime: string,
-    dropOffDateTime: string,
-    pickupLocationId: string,
+    pickupDate: string,
+    dropOffDate: string,
+    pickUpLocationId: string,
     dropOffLocationId: string,
 };
 
@@ -57,6 +58,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
     const [showPickupOptions, setShowPickupOptions] = useState(false);
     const [showDropoffOptions, setShowDropoffOptions] = useState(false);
     const [locationOptions, setLocationOptions] = useState<ILocation[]>([]);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const user = useSelector((state: RootState) => state.user.user);
 
@@ -67,7 +69,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
     useEffect(() => {
         async function getLocations() {
             const response = await fetch(
-                "https://demodata-5qcb.onrender.com/api/v1/home/locations",
+                `${ApiEndPointURL}/home/locations`,
                 { method: "GET" }
             );
             const data = await response.json();
@@ -161,14 +163,15 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
         const reservationDetails: ReservationDetails = {
             carId: carID,
             clientId: user?.id as string,
-            pickupDateTime: formatDate(pickupDate),
-            dropOffDateTime: formatDate(dropoffDate),
-            pickupLocationId: pickupLocation.locationId,
+            pickupDate: formatDate(pickupDate),
+            dropOffDate: formatDate(dropoffDate),
+            pickUpLocationId: pickupLocation.locationId,
             dropOffLocationId: dropoffLocation.locationId,
         };
 
         async function confirm() {
-            const response = await fetch("https://demodata-5qcb.onrender.com/api/v1/bookings", {
+            setIsSubmitting(true);
+            const response = await fetch(`${ApiEndPointURL}/bookings`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -176,7 +179,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                 body: JSON.stringify(reservationDetails),
             });
             const data = await response.json();
-
+            setIsSubmitting(false);
             if (response.status === 200) {
                 setAlert({
                     "message": data.message,
@@ -204,7 +207,6 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                 );
             }
         }
-
         confirm();
     };
 
@@ -396,7 +398,9 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                         <Button variant="primary-m" onClick={handleConfirm}
                             disabled={!pickupLocation || !dropoffLocation || !pickupDate || !dropoffDate || isChanging}
                         >
-                            Confirm reservation
+                            {isSubmitting ? <>
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white inline-block mx-auto"></div>
+                            </> : "Confirm Booking"}
                         </Button>
                     </div>
                 </div>
