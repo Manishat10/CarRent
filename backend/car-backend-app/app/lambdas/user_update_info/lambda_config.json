@@ -8,9 +8,28 @@
   "memory": 128,
   "timeout": 100,
   "lambda_path": "lambdas\\user_update_info",
-  "dependencies": [],
+  "dependencies": [
+    {
+      "resource_name": "Userinfo_pool",
+      "resource_type": "cognito_idp"
+    }
+  ],
   "event_sources": [],
-  "env_variables": {},
+  "env_variables": {
+    "cup_id": {
+      "resource_name": "Userinfo_pool",
+      "resource_type": "cognito_idp",
+      "parameter": "id"
+    },
+    "cup_client_id": {
+      "resource_name": "Userinfo_pool",
+      "resource_type": "cognito_idp",
+      "parameter": "client_id"
+    },
+    "mongo_uri": "mongodb+srv://team-8-db:rtGjVgk8VCHCxAh8@cluster0.zrvxcph.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0",
+    "frontend_url": "https://s3.eu-north-1.amazonaws.com/run8.2-team-5-frontend-bucket/index.html"
+    
+  },
   "publish_version": true,
   "alias": "${lambdas_alias_name}",
   "url_config": {},

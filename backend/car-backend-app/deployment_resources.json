@@ -26,7 +26,7 @@
                         "cognito-idp:ListUserPoolClients",
                         "cognito-idp:AdminRespondToAuthChallenge",
                         "cognito-idp:AdminConfirmSignUp",
-                        "cognito_idp:SignUpCommand"
+                        "cognito-idp:SignUp"
                     ],
                     "Effect": "Allow",
                     "Resource": "*"
