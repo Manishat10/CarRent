@@ -88,7 +88,7 @@ async function handleLogin(event) {
           idToken: cognitoResponse.AuthenticationResult.IdToken,
           role: user.role,
           userId: user.userId,
-          userImageUrl: user.userImageUrl || "Image not found",
+          userImageUrl: user.userImageUrl || "https://www.pngmart.com/files/23/Profile-PNG-Photo.png",
           username: `${user.firstName} ${user.lastName}`,
         },
       };
