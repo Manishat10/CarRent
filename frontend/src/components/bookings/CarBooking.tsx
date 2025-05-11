@@ -5,7 +5,7 @@ import { RootState } from "../../store";
 import DateRangePicker from "../filteringOption/DateRangePicker";
 // import { useNavigate } from "react-router";
 import Alert from "../../hooks/Alertfile";
-import { useAlert } from "../../hooks/usealert";
+import { useAlert } from "../../hooks/useAlert";
 import { useNavigate } from "react-router";
 import { ApiEndPointURL } from "../../main";
 
@@ -185,7 +185,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                     "message": data.message,
                     "type": "success",
                 });
-            } else if (response.status === 400) {
+            } else if (response.status === 409) {
                 showAlert(
                     <>
                         <h1 className="text-2xl font-medium text-left">Sorry,</h1>
@@ -205,11 +205,20 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                         </div>
                     </>
                 );
+            } else {
+                showAlert(
+                    <>
+                        <h1 className="text-lg text-red-500 font-medium">Error</h1>
+                        <p className="text-gray-medium">{data.error}</p>
+                        <Button variant="primary-m" onClick={hideAlert}>
+                            Ok
+                        </Button>
+                    </>
+                );
             }
         }
         confirm();
     };
-
 
     const Dropdown = ({
         selectedLocation,
@@ -270,7 +279,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
     return (
         <>
             {alert && (
-                <div className="relative z-50">
+                <div className="relative">
                     <Alert
                         type={alert.type}
                         message={alert.message}
