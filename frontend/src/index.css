@@ -1,7 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
 
 @import "tailwindcss";
-@config "../tailwind.config.ts";
 
 input::-ms-reveal,
 input::-ms-clear {
@@ -23,8 +22,6 @@ body {
     --color-gray-soft: #F0F0F0;
     --color-beige: #FFFBF3;
     --color-green: #149E32;
-    --breakpoint-3xl: 120rem;
-    --breakpoint-4xl: 140rem;
 }
 
 .rdp-chevron {

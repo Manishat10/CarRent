@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import Input from "../../common/Input/Input.tsx";
 import { Button } from "../../components/Button.tsx";
@@ -8,7 +9,6 @@ import axios from "axios";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/index.ts";
 import Alert from "../../hooks/Alertfile";
-import { Loader2 } from "lucide-react";
 
 const Registration: React.FC = () => {
     const navigate = useNavigate();
@@ -32,10 +32,10 @@ const Registration: React.FC = () => {
     });
 
     const [alert, setAlert] = useState<{
-    type: "success" | "error";
-    message: string;
-    sub?: string;
-  } | null>(null);
+        type: "success" | "error";
+        message: string;
+        sub?: string;
+    } | null>(null);
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -54,46 +54,22 @@ const Registration: React.FC = () => {
         setErrors((prev) => {
             const newErrors = { ...prev };
             // Check error on each key press
-            // if (fieldName === "firstName") {
-            //   if (!value) newErrors.firstName = "Name is required";
-            //   else if (/\s/.test(value))
-            //     newErrors.firstName = "Blank spaces are not allowed";
-            //   else if (!/^[A-Za-z]+$/.test(value.trim()))
-            //     newErrors.firstName = "Only Latin letters are allowed";
-            //   else newErrors.firstName = "";
-            // }
-
             if (fieldName === "firstName") {
-                if (!value.trim()) {
-                    newErrors.firstName = "Name is required";
-                } else if (/\s/.test(value)) {
-                    newErrors.firstName = "Blank spaces are not allowed";
-                } else if (!/^[A-Za-z]+$/.test(value)) {
-                    newErrors.firstName = "Only Latin letters are allowed";
-                } else {
-                    newErrors.firstName = "";
-                }
+                if (!value.trim()) newErrors.firstName = "Name is required";
+                else if (!/^[A-Za-z]+$/.test(value.trim())) newErrors.firstName = "Only Latin letters are allowed";
+                else newErrors.firstName = "";
             }
 
             if (fieldName === "lastName") {
-                if (!value.trim()) {
-                    newErrors.lastName = "Name is required";
-                } else if (/\s/.test(value)) {
-                    newErrors.lastName = "Blank spaces are not allowed";
-                } else if (!/^[A-Za-z]+$/.test(value)) {
-                    newErrors.lastName = "Only Latin letters are allowed";
-                } else {
-                    newErrors.lastName = "";
-                }
+                if (!value.trim()) newErrors.lastName = "Surname is required";
+                else if (!/^[A-Za-z]+$/.test(value.trim())) newErrors.lastName = "Only Latin letters are allowed";
+                else newErrors.lastName = "";
             }
 
             if (fieldName === "email") {
                 if (!value.trim()) newErrors.email = "Email is required";
-                else if (/\s/.test(value)) {
-                    newErrors.email = "Blank spaces are not allowed";
-                } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                    newErrors.email = "Invalid email format";
-                } else newErrors.email = "";
+                else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) newErrors.email = "Invalid email format";
+                else newErrors.email = "";
             }
 
             if (fieldName === "password") {
@@ -108,9 +84,9 @@ const Registration: React.FC = () => {
                     if (!/[@$!%*?&]/.test(value))
                         missing.push("one special character \n(@$!%*?&)");
                     newErrors.password =
-            missing.length > 0
-                ? `Password must contain ${missing.join(", ")}`
-                : "";
+                        missing.length > 0
+                            ? `Password must contain ${missing.join(", ")}`
+                            : "";
                 }
             }
 
@@ -242,7 +218,7 @@ const Registration: React.FC = () => {
                         }
                     } else if (
                         axios.isAxiosError(error) &&
-            error.response?.status === 400
+                        error.response?.status === 400
                     ) {
                         const serverError = error.response?.data?.error;
 
@@ -315,7 +291,7 @@ const Registration: React.FC = () => {
                 </div>
                 <div>
                     <p className="text-center text-[#666666] registration-belowh font-normal text-sm md:text-lg pb-2 lg:pb-1 xl:pb-4">
-            Enter your details below to get started
+                        Enter your details below to get started
                     </p>
                 </div>
 
@@ -441,7 +417,7 @@ const Registration: React.FC = () => {
                                 className="flex-1 w-full  bg-transparent text-black border border-black hover:bg-black hover:text-white"
                                 onClick={(e) => handleCancel(e)}
                             >
-                Cancel
+                                Cancel
                             </Button>
                             <Button
                                 variant={"primary-m"}
@@ -459,7 +435,7 @@ const Registration: React.FC = () => {
                         </div>
                         <div className="pb-4">
                             <p className="text-center">
-                Already here?{" "}
+                                Already here?{" "}
                                 <Link to="/login">
                                     <strong>Log in</strong>
                                 </Link>
