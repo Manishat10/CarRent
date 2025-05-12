@@ -23,7 +23,7 @@ const MyProfile: React.FC = () => {
             }
 
             try {
-                const response = await axios.get(`https://bz9sbn8im9.execute-api.eu-north-1.amazonaws.com/dev/users/${id}/personal-info`, {
+                const response = await axios.get(`https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/users/${id}/personal-info`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
                         "Content-Type": "application/json",
@@ -60,7 +60,7 @@ const MyProfile: React.FC = () => {
                 {activeTab === "documents" && <DocumentsInformation />}
                 {activeTab === "reviews" && (
                     <div className="text-gray-500 text-xl">
-            Reviews component coming soon...
+                        Reviews component coming soon...
                     </div>
                 )}
             </div>

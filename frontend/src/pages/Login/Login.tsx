@@ -36,10 +36,10 @@ const Login: React.FC = () => {
     });
 
     const [alert, setAlert] = useState<{
-    type: "success" | "error";
-    message: string;
-    sub?: string;
-  } | null>(null);
+        type: "success" | "error";
+        message: string;
+        sub?: string;
+    } | null>(null);
 
     const [showPassword, setShowPassword] = useState(false);
     const toggleShowPassword = () => setShowPassword((prev) => !prev);
@@ -85,14 +85,14 @@ const Login: React.FC = () => {
     };
 
     const handleChange =
-    (fieldName: keyof typeof formData) => (value: string) => {
-        setFormData((prevFormData) => ({
-            ...prevFormData,
-            [fieldName]: value,
-        }));
+        (fieldName: keyof typeof formData) => (value: string) => {
+            setFormData((prevFormData) => ({
+                ...prevFormData,
+                [fieldName]: value,
+            }));
 
-        validateField(fieldName, value);
-    };
+            validateField(fieldName, value);
+        };
 
     const validateForm = (): boolean => {
         let isValid = true;
@@ -131,7 +131,7 @@ const Login: React.FC = () => {
 
             try {
                 const response = await axios.post(
-                    "https://bz9sbn8im9.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-in",
+                    "https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-in",
                     loginData
                 );
                 const { user } = response.data;
@@ -140,8 +140,8 @@ const Login: React.FC = () => {
                 localStorage.setItem("token", user.idToken);
                 localStorage.setItem("userName", user.username);
                 localStorage.setItem("userId", user.userId);
-                localStorage.setItem("userEmail",formData.email);
-                localStorage.setItem("imageUrl",user.userImageUrl);
+                localStorage.setItem("userEmail", formData.email);
+                localStorage.setItem("imageUrl", user.userImageUrl);
                 localStorage.setItem("role", user.role);
                 // added because it's not getting stored in redux
                 // Dispatch login success action to Redux store
@@ -196,7 +196,7 @@ const Login: React.FC = () => {
                 <div className=" h-screen flex flex-col lg:p-26 p-8 md:p-15 items-center justify-center ">
                     <h1 className="text-6xl font-bold ">Log in </h1>
                     <span className="text-gray-400 text-xl pt-2">
-            Glad to see you again
+                        Glad to see you again
                     </span>
 
                     <form onSubmit={handleSubmit} className="flex md:w-full flex-col ">
