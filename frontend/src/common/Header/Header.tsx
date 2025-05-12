@@ -1,8 +1,7 @@
 import React, { useState } from "react";
 import Menu from "./utils/Menu";
 import img from "../../assets/Logo.png";
-// import profileimg from "../../assets/photo.png";
-import pimg from "../../assets/user.png";
+import profileimg from "../../assets/photo.png";
 import { Link, useNavigate } from "react-router-dom";
 import { VscBell, VscThreeBars, VscClose } from "react-icons/vsc";
 import { useSelector, useDispatch } from "react-redux";
@@ -10,12 +9,12 @@ import { persistor, RootState } from "../../store";
 import { logout } from "../../store/User/userSlice";
 
 interface LanguageOption {
-  lang_code: string;
-  lang_name: string;
+    lang_code: string;
+    lang_name: string;
 }
 
 const Header: React.FC = () => {
-    const profileimg=localStorage.getItem("imageUrl") || pimg;
+    const profileimg = localStorage.getItem("imageUrl") || pimg;
     console.log("Profile Image URL:", profileimg);
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -103,7 +102,7 @@ const Header: React.FC = () => {
                                 <Link to="/login">Login</Link>
                             ) : (
                                 <>
-                  Hello, {username} ({currentRole})
+                                    Hello, {username} ({currentRole})
                                 </>
                             )}
                         </p>
@@ -117,13 +116,13 @@ const Header: React.FC = () => {
                                     className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
                                     onClick={handleMyProfile}
                                 >
-                  My Profile
+                                    My Profile
                                 </button>
                                 <button
                                     className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
                                     onClick={handleLogout}
                                 >
-                  Logout
+                                    Logout
                                 </button>
                             </div>
                         )}
@@ -151,8 +150,7 @@ const Header: React.FC = () => {
 
             {/* Mobile Menu Sidebar */}
             <div
-                className={`fixed inset-y-0 left-0 transform ${
-                    isMenuOpen ? "translate-x-0" : "-translate-x-full"
+                className={`fixed inset-y-0 left-0 transform ${isMenuOpen ? "translate-x-0" : "-translate-x-full"
                 } 
                        md:hidden transition-transform duration-300 ease-in-out z-50 w-64 bg-[#fef5e3] shadow-lg overflow-y-auto`}
             >
@@ -202,7 +200,7 @@ const Header: React.FC = () => {
                                     className="hover:underline"
                                     onClick={closeMenu}
                                 >
-                  Login
+                                    Login
                                 </Link>
                             ) : (
                                 <div className="relative">
@@ -223,7 +221,7 @@ const Header: React.FC = () => {
                                                     closeMenu();
                                                 }}
                                             >
-                        My Profile
+                                                My Profile
                                             </button>
                                             <button
                                                 className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
@@ -232,7 +230,7 @@ const Header: React.FC = () => {
                                                     closeMenu();
                                                 }}
                                             >
-                        Logout
+                                                Logout
                                             </button>
                                         </div>
                                     )}

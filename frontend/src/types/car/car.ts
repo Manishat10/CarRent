@@ -9,22 +9,7 @@ export type CarCardT = {
     category?: string;
     gearBoxType?: string;
     fuelType?: string;
-}
 
-export interface CarApiResponse {
-    carId: string;
-    imageUrl: string;
-    status: string;
-    model: string;
-    location: {
-        _id: string;
-        locationName: string;
-        locationAddress: string;
-        locationMapQuery: string;
-    };
-    carRating: number;
-    pricePerDay: number;
-    category?: string;
-    gearBoxType?: string;
-    fuelType?: string;
+
+
 }

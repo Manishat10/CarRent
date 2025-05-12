@@ -34,7 +34,7 @@ Feature: User Registration
     Examples:
       | field                | data  | message                                       |
       | nameInput            | " "   | "Name is required"                            |
-      | surnameInput         | "  "  | "Name is required"                            |
+      | surnameInput         | "  "  | "Surname is required"                         |
       | emailInput           | "   " | "Email is required"                           |
       | passwordInput        | " "   | "Password must be at least 8 characters long" |
       | confirmPasswordInput | " "   | "Passwords must match"                        |
@@ -48,12 +48,12 @@ Feature: User Registration
 
     Examples:
       | field        | data           | message                          |
-      | nameInput    | ""             | "Name is required"               |
-      | nameInput    | "Sai "         | "Blank spaces are not allowed"   |
+      | nameInput    | ""             | "Blank spaces not allowed"       |
+      | nameInput    | "Sai "         | "Blank spaces not allowed"       |
       | nameInput    | "1"            | "Only Latin letters are allowed" |
       | nameInput    | "@"            | "Only Latin letters are allowed" |
-      | nameInput    | "Swayam Shree" | "Blank spaces are not allowed"   |
-      | surnameInput | "22 "          | "Blank spaces are not allowed"                               |
+      | nameInput    | "Swayam Shree" | "Blank spaces not allowed"       |
+      | surnameInput | "22 "          | "Only Latin letters are allowed" |
       | surnameInput | "abc$"         | "Only Latin letters are allowed" |
 
 
@@ -64,12 +64,12 @@ Feature: User Registration
     Then the user should see <message> below the "<field>"
 
     Examples:
-      | field      | data           | message                |
-      | emailInput | ""             | "Email is required"    |
-      | emailInput | " "            | "Email is required"                     |
-      | emailInput | "saigmail.com" | "Invalid email format" |
-      | emailInput | "sai@gmailcom" | "Invalid email format" |
-      | emailInput | "@."           | "Invalid email format" |
+      | field      | data           | message                    |
+      | emailInput | ""             | "Blank spaces not allowed" |
+      | emailInput | " "            | "Email is required"        |
+      | emailInput | "saigmail.com" | "Invalid email format"     |
+      | emailInput | "sai@gmailcom" | "Invalid email format"     |
+      | emailInput | "@."           | "Invalid email format"     |
 
 
   @smoke @invalidEmail
@@ -92,14 +92,14 @@ Feature: User Registration
     Then the user should see <message> below the "<field>"
 
     Examples:
-      | field         | data        | message                                                            |
-      | passwordInput | "  "        | "Password must be at least 8 characters long"                      |
-      | passwordInput | "abc"       | "Password must be at least 8 characters long"                      |
-      | passwordInput | "abcdABCD"  | "Password must contain one digit, one special character (@$!%*?&)" |
-      | passwordInput | "abcdABCD1" | "Password must contain one special character (@$!%*?&)"            |
-      | passwordInput | "abcdABCD!" | "Password must contain one digit"                                  |
-      | passwordInput | "ABCD123!"  | "Password must contain one lowercase letter"                       |
-      | passwordInput | "abcd123!"  | "Password must contain one uppercase letter"                       |
+      | field         | data        | message                                                  |
+      | passwordInput | "  "        | "Password must be at least 8 characters long"            |
+      | passwordInput | "abc"       | "Password must be at least 8 characters long"            |
+      | passwordInput | "abcdABCD"  | "Password must contain one digit, one special character" |
+      | passwordInput | "abcdABCD1" | "Password must contain one special character"            |
+      | passwordInput | "abcdABCD!" | "Password must contain one digit"                        |
+      | passwordInput | "ABCD123!"  | "Password must contain one lowercase letter"             |
+      | passwordInput | "abcd123!"  | "Password must contain one uppercase letter"             |
 
 
   @smoke @invalidConfirmPassword

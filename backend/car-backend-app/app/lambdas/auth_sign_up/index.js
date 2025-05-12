@@ -1,8 +1,5 @@
 import {
-  CognitoIdentityProviderClient,
-  SignUpCommand,
-  AdminConfirmSignUpCommand,
-  AdminGetUserCommand,
+  CognitoIdentityProviderClient,SignUpCommand,AdminConfirmSignUpCommand,
 } from "@aws-sdk/client-cognito-identity-provider";
 
 import { MongoClient } from "mongodb";
@@ -42,44 +39,11 @@ async function handleSignup(event) {
   const client = new MongoClient(MONGODB_URI);
 
   try {
-    let { firstName, lastName, email, password } = JSON.parse(event.body);
+    const { firstName, lastName, email, password } = JSON.parse(event.body);
 
-    firstName = firstName;
-    lastName = lastName;
-    email = email.toLowerCase();
-
-    if (!firstName.trim() || !lastName.trim() || !email.trim() || !password) {
+    
+    if (!firstName || !lastName || !email || !password) {
       return formatResponse(400, { error: "All fields are required." });
-    }
-
-    if (/\s/.test(firstName)) {
-      return formatResponse(400, {
-        error: "Blank spaces are not allowed in firstName.",
-      });
-    }
-
-    if (/\s/.test(lastName)) {
-      return formatResponse(400, {
-        error: "Blank spaces are not allowed in lastName.",
-      });
-    }
-
-    if (/^[A-Za-z]+$/.test(firstName) === false) {
-      return formatResponse(400, {
-        error: "Only latin letters allowed for firstName and lastName",
-      });
-    }
-
-    if (/^[A-Za-z]+$/.test(lastName.trim()) === false) {
-      return formatResponse(400, {
-        error: "Only latin letters allowed for firstName and lastName",
-      });
-    }
-
-    if (/\s/.test(email)) {
-      return formatResponse(400, {
-        error: "Blank spaces are not allowed in email.",
-      });
     }
 
     if (!/^[\w.%+-]+@[\w.-]+\.[a-zA-Z]{2,}$/.test(email)) {
@@ -87,45 +51,16 @@ async function handleSignup(event) {
     }
 
     if (
-      !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?#&^_-])[A-Za-z\d@$!%*?#&^_-]{8,}$/.test(
+      !/^(?=.*[A-Za-z])(?=.*\d)(?=.*[$%^*-_])[A-Za-z\d$%^*-_]{8,}$/.test(
         password
       )
     ) {
       return formatResponse(400, {
-        error: `Password must include letters, numbers, and special characters @$!%*?#&^_- and be at least 8 characters.`,
+        error:
+          "Password must include letters, numbers, and special characters, and be at least 8 characters.",
       });
     }
 
-    try {
-      await client.connect();
-    } catch (err) {
-      return formatResponse(500, {
-        error: "Failed to connect to the database.",
-      });
-    }
-
-    const db = client.db("userDB");
-    const users = db.collection("users");
-
-    const agents = db.collection("supportAgent");
-    const admins = db.collection("admin");
-
-    let role = "Client";
-
-    const agent = await agents.findOne({ email });
-    if (agent) {
-      role = "Support";
-    } else {
-      const admin = await admins.findOne({ email });
-      if (admin) {
-        role = "Admin";
-      }
-    }
-
-    const existingUser = await users.findOne({ email });
-    if (existingUser) {
-      return formatResponse(409, { error: "User already exists in database." });
-    }
 
     const signupCmd = new SignUpCommand({
       ClientId: CLIENT_ID,
@@ -147,25 +82,16 @@ async function handleSignup(event) {
 
     await cognito.send(confirmCmd);
 
-    const getUserCmd = new AdminGetUserCommand({
-      UserPoolId: USER_POOL_ID,
-      Username: email,
-    });
-
-    const { UserAttributes } = await cognito.send(getUserCmd);
-    const subAttr = UserAttributes.find((attr) => attr.Name === "sub");
-    const userId = subAttr ? subAttr.Value : null;
-
-    if (!userId) {
-      return formatResponse(500, { error: "Failed to retrieve user ID." });
-    }
+    
+    await client.connect();
+    const db = client.db("userDB");
+    const users = db.collection("users");
 
     await users.insertOne({
-      userId,
       firstName,
       lastName,
       email,
-      role: role,
+      role: "Client",
       createdAt: new Date(),
     });
 
@@ -173,7 +99,7 @@ async function handleSignup(event) {
   } catch (err) {
     console.error("Signup error:", err);
     if (err.name === "UsernameExistsException") {
-      return formatResponse(409, {
+      return formatResponse(400, {
         error: "Email already in use.",
       });
     }

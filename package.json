@@ -6,6 +6,6 @@
         "prepare": "husky"
     },
     "dependencies": {
-        "amazon-cognito-identity-js": "^6.3.15"
+        "mongodb": "^6.16.0"
     }
 }
