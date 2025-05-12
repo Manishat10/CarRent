@@ -51,12 +51,12 @@ export function useAlert(): UseAlertReturn {
 
         return (
             <>
-                <div className="fixed inset-0 z-[52] bg-black/30" onClick={hideAlert} />
+                <div className="fixed inset-0 z-[51] bg-black/30" onClick={hideAlert} />
                 <div
-                    className="fixed z-[80] bg-white rounded-[8px] p-[24px] shadow-md max-h-screen overflow-y-auto w-[400px] top-[325px] left-[520px] sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2"
+                    className="fixed z-[52] bg-white rounded-[8px] p-[24px] shadow-md max-h-screen overflow-y-auto w-[400px] top-[325px] left-[520px] sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2"
                     onClick={(e) => e.stopPropagation()}
                 >
-                    <div className="flex flex-col gap-[16px] z-[80]">
+                    <div className="flex flex-col gap-[16px]">
                         {alertContent}
                     </div>
                 </div>

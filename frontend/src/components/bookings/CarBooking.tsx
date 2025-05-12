@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button } from "../Button";
 import DateRangePicker from "../filteringOption/DateRangePicker";
-// import { useNavigate } from "react-router";
 import Alert from "../../hooks/Alertfile";
 import { useAlert } from "../../hooks/useAlert";
 import { useNavigate } from "react-router";
@@ -313,7 +312,12 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                         type={alert.type}
                         message={alert.message}
                         subMessage={alert.sub}
-                        onClose={() => setAlert(null)}
+                        onClose={() => {
+                            if (alert.type === "success") {
+                                navigate("/mybookings");
+                                setAlert(null);
+                            }
+                        }}
                         duration={8000}
                     />
                 </div>
