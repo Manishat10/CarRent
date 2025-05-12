@@ -54,7 +54,7 @@
 //   };
 
 //   return (
-//     <Box sx={{ 
+//     <Box sx={{
 //       display: 'flex',
 //       flexDirection: 'column',
 //       height: 600,
@@ -62,20 +62,20 @@
 //       bgcolor: '#FFFBF3'
 //     }}>
 //       {/* Main content area with heading aligned above TabPanel */}
-//       <Box sx={{ 
+//       <Box sx={{
 //         display: 'flex',
 //         flexDirection: 'column',
 //         flexGrow: 1
 //       }}>
 //         {/* Heading positioned above TabPanel content */}
-//         <Box sx={{ 
+//         <Box sx={{
 //           pl: '230px', // Matches tabs width (200px) + padding
 //           pb: 1
 //         }}>
-//           <Typography 
-//             variant="h5" 
-//             component="h2" 
-//             sx={{ 
+//           <Typography
+//             variant="h5"
+//             component="h2"
+//             sx={{
 //               fontWeight: 'bold',
 //             }}
 //           >
@@ -84,7 +84,7 @@
 //         </Box>
 
 //         {/* Tabs + content container */}
-//         <Box sx={{ 
+//         <Box sx={{
 //           display: 'flex',
 //           flexGrow: 1,
 //           overflow: 'hidden'
@@ -95,7 +95,7 @@
 //             value={value}
 //             onChange={handleChange}
 //             aria-label="Vertical tabs example"
-//             sx={{ 
+//             sx={{
 //               minWidth: 200,
 //               '& .MuiTab-root': {
 //                 alignItems: 'flex-start',
@@ -123,8 +123,8 @@
 //             <Tab label="Change password" {...a11yProps(3)} />
 //           </Tabs>
 
-//           <Box sx={{ 
-//             flex: 1, 
+//           <Box sx={{
+//             flex: 1,
 //             overflow: 'auto',
 //             pl: 2 // Additional padding for content
 //           }}>
@@ -147,9 +147,9 @@
 //   );
 // }
 
-import React, { useState } from 'react';
-import ProfileInformation from './ProfileMenuInformation/ProfileInformation';
-import PasswordInformation from './ProfileMenuInformation/PasswordInformation';
+import React, { useState } from "react";
+import ProfileInformation from "./ProfileMenuInformation/ProfileInformation";
+import PasswordInformation from "./ProfileMenuInformation/PasswordInformation";
 
 interface TabPanelProps {
   children: React.ReactNode;
@@ -158,21 +158,21 @@ interface TabPanelProps {
 }
 
 const TabPanel: React.FC<TabPanelProps> = ({ children, value, index }) => {
-  return (
-    <div 
-      role="tabpanel"
-      hidden={value !== index}
-      id={`tabpanel-${index}`}
-      aria-labelledby={`tab-${index}`}
-      style={{
-        height: '100%',
-        width: '100%',
-        display: value === index ? 'block' : 'none'
-      }}
-    >
-      {children}
-    </div>
-  );
+    return (
+        <div
+            role="tabpanel"
+            hidden={value !== index}
+            id={`tabpanel-${index}`}
+            aria-labelledby={`tab-${index}`}
+            style={{
+                height: "100%",
+                width: "100%",
+                display: value === index ? "block" : "none"
+            }}
+        >
+            {children}
+        </div>
+    );
 };
 
 interface TabData {
@@ -181,108 +181,108 @@ interface TabData {
 }
 
 const CustomTabs = () => {
-  const [activeTab, setActiveTab] = useState(0);
+    const [activeTab, setActiveTab] = useState(0);
 
-  const tabs: TabData[] = [
-    { label: 'Reviews', content: <div>Reviews content goes here</div> },
-    { label: 'Personal Info', content: <ProfileInformation /> },
-    { label: 'Documents', content: <div>Documents content goes here</div> },
-    { label: 'Change Password', content: <PasswordInformation /> }
-  ];
+    const tabs: TabData[] = [
+        { label: "Reviews", content: <div>Reviews content goes here</div> },
+        { label: "Personal Info", content: <ProfileInformation /> },
+        { label: "Documents", content: <div>Documents content goes here</div> },
+        { label: "Change Password", content: <PasswordInformation /> }
+    ];
 
-  return (
-    <div style={{
-      display: 'grid',
-      gridTemplateRows: 'auto 1fr',
-      height: '600px',
-      width: '100%',
-      backgroundColor: '#FFFBF3'
-    }}>
-      {/* Header */}
-      <div style={{
-        gridRow: 1,
-        padding: '16px 16px 8px 208px' // 200px tabs + 24px padding
-      }}>
-        <h2 style={{
-          fontWeight: 'bold',
-          fontSize: '1.25rem',
-          margin: 0,
-          color: '#333'
-        }}>
-          {tabs[activeTab].label}
-        </h2>
-      </div>
-      
-      {/* Grid container for tabs and content */}
-      <div style={{
-        gridRow: 2,
-        display: 'grid',
-        gridTemplateColumns: '200px 1fr',
-        height: '100%',
-        overflow: 'hidden'
-      }}>
-        {/* Tab buttons */}
+    return (
         <div style={{
-          gridColumn: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '0px',
-          gap: '4px'
+            display: "grid",
+            gridTemplateRows: "auto 1fr",
+            height: "600px",
+            width: "100%",
+            backgroundColor: "#FFFBF3"
         }}>
-          {tabs.map((tab, index) => (
-            <button
-              key={index}
-              onClick={() => setActiveTab(index)}
-              style={{
-                textAlign: 'left',
-                padding: '8px 15px',
-                border: 'none',
-                background: 'transparent',
-                cursor: 'pointer',
-                fontSize: '1rem',
-                fontFamily: 'inherit',
-                color: activeTab === index ? '#CC1D1D' : 'inherit',
-                borderRadius: '4px',
-                transition: 'all 0.2s ease',
-                fontWeight: activeTab === index ? '500' : 'normal'
-              }}
-              onMouseEnter={(e) => {
-                if (activeTab !== index) {
-                  e.currentTarget.style.color = '#CC1D1D';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (activeTab !== index) {
-                  e.currentTarget.style.color = 'inherit';
-                }
-              }}
-              aria-selected={activeTab === index}
-              aria-controls={`tabpanel-${index}`}
-              id={`tab-${index}`}
-            >
-              {tab.label}
-            </button>
-          ))}
+            {/* Header */}
+            <div style={{
+                gridRow: 1,
+                padding: "16px 16px 8px 208px" // 200px tabs + 24px padding
+            }}>
+                <h2 style={{
+                    fontWeight: "bold",
+                    fontSize: "1.25rem",
+                    margin: 0,
+                    color: "#333"
+                }}>
+                    {tabs[activeTab].label}
+                </h2>
+            </div>
+
+            {/* Grid container for tabs and content */}
+            <div style={{
+                gridRow: 2,
+                display: "grid",
+                gridTemplateColumns: "200px 1fr",
+                height: "100%",
+                overflow: "hidden"
+            }}>
+                {/* Tab buttons */}
+                <div style={{
+                    gridColumn: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                    padding: "0px",
+                    gap: "4px"
+                }}>
+                    {tabs.map((tab, index) => (
+                        <button
+                            key={index}
+                            onClick={() => setActiveTab(index)}
+                            style={{
+                                textAlign: "left",
+                                padding: "8px 15px",
+                                border: "none",
+                                background: "transparent",
+                                cursor: "pointer",
+                                fontSize: "1rem",
+                                fontFamily: "inherit",
+                                color: activeTab === index ? "#CC1D1D" : "inherit",
+                                borderRadius: "4px",
+                                transition: "all 0.2s ease",
+                                fontWeight: activeTab === index ? "500" : "normal"
+                            }}
+                            onMouseEnter={(e) => {
+                                if (activeTab !== index) {
+                                    e.currentTarget.style.color = "#CC1D1D";
+                                }
+                            }}
+                            onMouseLeave={(e) => {
+                                if (activeTab !== index) {
+                                    e.currentTarget.style.color = "inherit";
+                                }
+                            }}
+                            aria-selected={activeTab === index}
+                            aria-controls={`tabpanel-${index}`}
+                            id={`tab-${index}`}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Tab content area */}
+                <div style={{
+                    gridColumn: 2,
+                    overflowY: "auto",
+                    height: "100%",
+                    padding: "auto"
+                }}>
+                    {tabs.map((tab, index) => (
+                        <TabPanel key={index} value={activeTab} index={index}>
+                            <div style={{ padding: "8px" }}>
+                                {tab.content}
+                            </div>
+                        </TabPanel>
+                    ))}
+                </div>
+            </div>
         </div>
-        
-        {/* Tab content area */}
-        <div style={{
-          gridColumn: 2,
-          overflowY: 'auto',
-          height: '100%',
-          padding: 'auto'
-        }}>
-          {tabs.map((tab, index) => (
-            <TabPanel key={index} value={activeTab} index={index}>
-              <div style={{ padding: '8px' }}>
-                {tab.content}
-              </div>
-            </TabPanel>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+    );
 };
 
 export default CustomTabs;
