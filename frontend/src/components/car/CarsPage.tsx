@@ -113,14 +113,44 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     // Function to map API response to frontend car model
     const mapApiResponseToCars = useCallback((apiCars: ApiCar[]): CarCardT[] => {
         return apiCars.map((car, index) => {
+            // Log the entire car object
+            console.log(`Raw car object at index ${index}:`, JSON.stringify(car, null, 2));
+
             // Extract car ID
             let carId: string;
-            if (typeof car._id === "string") {
-                carId = car._id;
-            } else if (car._id && "$oid" in car._id) {
-                carId = car._id.$oid;
+
+            if (car._id) {
+                console.log(`Car _id type: ${typeof car._id}, value:`, car._id);
+
+                // If _id is a string, use it directly
+                if (typeof car._id === "string") {
+                    carId = car._id;
+                    console.log(`Car ID extracted as string: ${carId}`);
+                }
+                // If _id is an object with $oid property (MongoDB format)
+                else if (typeof car._id === "object" && car._id !== null) {
+                    console.log("Car _id is an object:", car._id);
+
+                    if ("$oid" in car._id) {
+                        carId = car._id.$oid;
+                        console.log(`Car ID extracted from $oid: ${carId}`);
+                    } else {
+                        // Try to stringify and extract
+                        const idStr = JSON.stringify(car._id);
+                        console.log(`Stringified _id: ${idStr}`);
+                        carId = String(car._id);
+                        console.log(`Car ID converted to string: ${carId}`);
+                    }
+                }
+                // Fallback
+                else {
+                    carId = String(car._id);
+                    console.log(`Car ID converted to string: ${carId}`);
+                }
             } else {
+                // If no _id is found, use a fallback
                 carId = `car-${index}`;
+                console.warn(`No _id found for car at index ${index}, using fallback ID: ${carId}`);
             }
 
             // Use a fallback image based on the car's index
@@ -153,17 +183,17 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
             let locationId: string;
             if (typeof car.location === "string") {
                 locationId = car.location;
-            } else if (car.location && "$oid" in car.location) {
+            } else if (car.location && typeof car.location === "object" && car.location !== null && "$oid" in car.location) {
                 locationId = car.location.$oid;
             } else {
-                locationId = "";
+                locationId = String(car.location || "");
             }
 
             // Use the location mapping to get the location name
             const locationName = LOCATION_ID_TO_NAME[locationId] || "Unknown Location";
 
-            // Log the location mapping for debugging
-            console.log(`Car ${car.model}: Location ID ${locationId} mapped to ${locationName}`);
+            // Log the extracted data for debugging
+            console.log(`Processed car data: ID=${carId}, Model=${car.model}, Location=${locationName}`);
 
             return {
                 carId: carId,
@@ -340,20 +370,34 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                 {!isLoading && !error && filteredCars.length > 0 && (
                     <>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-4">
-                            {filteredCars.map((car) => (
-                                <div key={car.carId}>
-                                    <CarCard
-                                        carID={car.carId}
-                                        imageUrl={car.imageUrl}
-                                        status={car.status}
-                                        name={car.model}
-                                        location={car.location}
-                                        rating={car.carRating}
-                                        pricePerDay={car.pricePerDay}
-                                        onViewDetails={() => console.log(`Viewing details for ${car.model}`)}
-                                    />
-                                </div>
-                            ))}
+                            {filteredCars.map((car) => {
+                                // Debug log to see what ID is being passed
+                                console.log(`Rendering CarCard for ${car.model} with ID: ${car.carId}`);
+
+                                // Check if the ID is in the expected format
+                                const isValidId = typeof car.carId === "string" &&
+                                    /^[0-9a-f]{24}$/i.test(car.carId) &&
+                                    !car.carId.startsWith("car-");
+
+                                if (!isValidId) {
+                                    console.error(`Invalid car ID format detected: ${car.carId}`);
+                                }
+
+                                return (
+                                    <div key={car.carId}>
+                                        <CarCard
+                                            carID={car.carId}
+                                            imageUrl={car.imageUrl}
+                                            status={car.status}
+                                            name={car.model}
+                                            location={car.location}
+                                            rating={car.carRating}
+                                            pricePerDay={car.pricePerDay}
+                                            onViewDetails={() => console.log(`Viewing details for ${car.model} with ID ${car.carId}`)}
+                                        />
+                                    </div>
+                                );
+                            })}
                         </div>
 
                         {/* Show results count and current page info */}
