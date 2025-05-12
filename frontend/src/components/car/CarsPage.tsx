@@ -3,7 +3,6 @@ import { CarCardT } from "../../types/car/car";
 import CarCard from "./Card";
 import { FilterRequest } from "../filteringOption/FilteringComponent";
 import Pagination from "../Selection/Pagination";
-import { ApiEndPointURL } from "../../main";
 
 // Define interfaces for API response types
 interface ApiCarLocation {
@@ -19,6 +18,7 @@ interface ApiCar {
   gearBoxType: string;
   fuelType: string;
   images: string[];
+  imageUrl?: string;
   engineCapacity: string;
   fuelConsumption: string;
   passengerCapacity: number;
@@ -28,13 +28,38 @@ interface ApiCar {
   location: ApiCarLocation | string;
 }
 
+// Updated ApiResponse interface to match the actual API response structure
 interface ApiResponse {
-  cars: ApiCar[];
-  totalElements: number;
-  totalPages: number;
-  currentPage: number;
-  size: number;
+  // Use optional properties to handle different response structures
+  content?: ApiCar[];
+  cars?: ApiCar[];  // Some APIs might return data under 'cars' instead of 'content'
+  data?: ApiCar[];  // Some APIs might return data under 'data'
+  totalElements?: number;
+  totalPages?: number;
+  currentPage?: number;
+  size?: number;
+  // Add any other possible response fields
 }
+
+// Fallback images to use if API images fail
+const FALLBACK_IMAGES = [
+    "https://carsguide-res.cloudinary.com/image/upload/f_auto,fl_lossy,q_auto,t_cg_hero_low/v1/editorial/toyota-corolla-2020-index-1.png",
+    "https://www.carscoops.com/wp-content/uploads/2021/06/Honda-Civic-Type-R-1a-1.jpg",
+    "https://platform.cstatic-images.com/xlarge/in/v2/stock_photos/f19e3815-e982-460f-986f-2191d7a7f6e6/63b84d38-3c98-44aa-803e-dbb61a8f4c03.png",
+    "https://i.gaw.to/vehicles/photos/40/35/403524-2022-honda-civic.jpg"
+];
+
+// Location name to ID mapping (for filtering)
+const LOCATION_NAME_TO_ID: Record<string, string> = {
+    "New York": "6819e5ca72ee8eadbc8c04da",
+    "Los Angeles": "6819e5ca72ee8eadbc8c04d9"
+};
+
+// Location ID to name mapping (for display)
+const LOCATION_ID_TO_NAME: Record<string, string> = {
+    "6819e5ca72ee8eadbc8c04da": "New York",
+    "6819e5ca72ee8eadbc8c04d9": "Los Angeles"
+};
 
 const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     const [filteredCars, setFilteredCars] = useState<CarCardT[]>([]);
@@ -46,29 +71,20 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     const [totalElements, setTotalElements] = useState<number>(0);
     const pageSize = 8;
 
-    // Get selected locations from localStorage
-    const [selectedPickupLocation, setSelectedPickupLocation] = useState<string | null>(
-        localStorage.getItem("selectedPickupLocation")
-    );
-    const [selectedDropoffLocation, setSelectedDropoffLocation] = useState<string | null>(
-        localStorage.getItem("selectedDropoffLocation")
-    );
-
-    // Update selected locations when component mounts or filter changes
-    useEffect(() => {
-        const storedPickupLocation = localStorage.getItem("selectedPickupLocation");
-        const storedDropoffLocation = localStorage.getItem("selectedDropoffLocation");
-
-        setSelectedPickupLocation(storedPickupLocation);
-        setSelectedDropoffLocation(storedDropoffLocation);
-    }, [filter]);
-
     // Function to build query string from filter request
-    const buildQueryString = useCallback((filters: FilterRequest): string => {
+    const buildQueryString = useCallback((filters: FilterRequest, pageNum: number): string => {
         const params = new URLSearchParams();
 
-        if (filters.pickupLocationId) params.append("pickupLocationId", filters.pickupLocationId);
-        if (filters.dropOffLocationId) params.append("dropOffLocationId", filters.dropOffLocationId);
+        // Use the correct location IDs for filtering
+        if (filters.pickupLocationId) {
+            // If the location ID is already in the correct format, use it directly
+            params.append("pickupLocationId", filters.pickupLocationId);
+        }
+
+        if (filters.dropOffLocationId) {
+            // If the location ID is already in the correct format, use it directly
+            params.append("dropOffLocationId", filters.dropOffLocationId);
+        }
 
         // Format dates for API if they exist
         if (filters.pickupDateTime) {
@@ -87,47 +103,54 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
         if (filters.minPrice) params.append("minPrice", filters.minPrice.toString());
         if (filters.maxPrice) params.append("maxPrice", filters.maxPrice.toString());
 
-        // Always include pagination parameters
-        params.append("page", (filters.page || currentPage).toString());
-        params.append("size", (filters.size || pageSize).toString());
+        // Always include pagination parameters - use the provided page number
+        params.append("page", pageNum.toString());
+        params.append("size", pageSize.toString());
 
         return params.toString();
-    }, [currentPage, pageSize]);
-
-    // Function to safely get the first image URL from an array
-    const getFirstImageUrl = (car: ApiCar): string => {
-        // Debug the car object and its images
-        console.log(`Processing images for car: ${car.model}`);
-        console.log("Car object:", JSON.stringify(car, null, 2));
-
-        // Check if images exists and is an array
-        if (!car.images) {
-            console.warn(`No images property found for car: ${car.model}`);
-            return "https://via.placeholder.com/300x200?text=No+Image";
-        }
-
-        if (!Array.isArray(car.images)) {
-            console.warn(`Images is not an array for car: ${car.model}, it is: ${typeof car.images}`);
-            return "https://via.placeholder.com/300x200?text=No+Image";
-        }
-
-        if (car.images.length === 0) {
-            console.warn(`Empty images array for car: ${car.model}`);
-            return "https://via.placeholder.com/300x200?text=No+Image";
-        }
-
-        // Return the first image URL and log it
-        const imageUrl = car.images[0];
-        console.log(`Selected image URL for ${car.model}: ${imageUrl}`);
-        return imageUrl;
-    };
+    }, [pageSize]);
 
     // Function to map API response to frontend car model
     const mapApiResponseToCars = useCallback((apiCars: ApiCar[]): CarCardT[] => {
-        return apiCars.map(car => {
-            // Extract the location ID from the car object
-            let locationId: string;
+        return apiCars.map((car, index) => {
+            // Extract car ID
+            let carId: string;
+            if (typeof car._id === "string") {
+                carId = car._id;
+            } else if (car._id && "$oid" in car._id) {
+                carId = car._id.$oid;
+            } else {
+                carId = `car-${index}`;
+            }
 
+            // Use a fallback image based on the car's index
+            const fallbackImageIndex = index % FALLBACK_IMAGES.length;
+            const fallbackImage = FALLBACK_IMAGES[fallbackImageIndex];
+
+            // Try to get an image from the car object, but use fallbacks if needed
+            let imageUrl;
+
+            // Check for direct imageUrl property first
+            if (car.imageUrl && typeof car.imageUrl === "string" && car.imageUrl.trim() !== "") {
+                imageUrl = car.imageUrl;
+            }
+            // Then check the images array
+            else if (car.images && Array.isArray(car.images) && car.images.length > 0) {
+                // Check if the first image URL is valid
+                const firstImage = car.images[0];
+                if (firstImage && typeof firstImage === "string" && firstImage.trim() !== "") {
+                    imageUrl = firstImage;
+                } else {
+                    // If car has images array but first image is invalid, use fallback
+                    imageUrl = fallbackImage;
+                }
+            } else {
+                // If car has no images array, use fallback
+                imageUrl = fallbackImage;
+            }
+
+            // Extract location ID
+            let locationId: string;
             if (typeof car.location === "string") {
                 locationId = car.location;
             } else if (car.location && "$oid" in car.location) {
@@ -136,38 +159,15 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                 locationId = "";
             }
 
-            // Use the selected location from the filter if available
-            let locationName: string;
+            // Use the location mapping to get the location name
+            const locationName = LOCATION_ID_TO_NAME[locationId] || "Unknown Location";
 
-            // If we have a pickup location filter and this car matches that location
-            if (filterRequest.pickupLocationId && locationId === filterRequest.pickupLocationId && selectedPickupLocation) {
-                locationName = selectedPickupLocation;
-            }
-            // If we have a dropoff location filter and this car matches that location
-            else if (filterRequest.dropOffLocationId && locationId === filterRequest.dropOffLocationId && selectedDropoffLocation) {
-                locationName = selectedDropoffLocation;
-            }
-            // Otherwise use a default location name
-            else {
-                locationName = "Car Location";
-            }
-
-            // Extract car ID
-            let carId: string;
-            if (typeof car._id === "string") {
-                carId = car._id;
-            } else if (car._id && "$oid" in car._id) {
-                carId = car._id.$oid;
-            } else {
-                carId = "";
-            }
-
-            // Get the image URL with extensive error handling
-            const imageUrl = getFirstImageUrl(car);
+            // Log the location mapping for debugging
+            console.log(`Car ${car.model}: Location ID ${locationId} mapped to ${locationName}`);
 
             return {
                 carId: carId,
-                model: car.model || "",
+                model: car.model || "Car Model",
                 imageUrl: imageUrl,
                 status: car.status || "Available",
                 location: locationName,
@@ -178,39 +178,47 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                 fuelType: car.fuelType || ""
             };
         });
-    }, [filterRequest.pickupLocationId, filterRequest.dropOffLocationId, selectedPickupLocation, selectedDropoffLocation]);
+    }, []);
 
     // Function to fetch cars from API with filters
-    const fetchCars = useCallback(async (filters: FilterRequest, page: number = 1): Promise<void> => {
+    const fetchCars = useCallback(async (filters: FilterRequest, pageNum: number): Promise<void> => {
         try {
             setIsLoading(true);
             setError(null);
 
-            // Update the filter with the current page
-            const updatedFilters = { ...filters, page };
-            const queryString = buildQueryString(updatedFilters);
+            // Build query string with the specific page number
+            const queryString = buildQueryString(filters, pageNum);
 
-            const response = await fetch(`${ApiEndPointURL}/cars?${queryString}`);
+            console.log(`Fetching cars for page ${pageNum} with filters:`, filters);
+            console.log(`Query string: ${queryString}`);
+
+            // Use the correct API endpoint with query parameters
+            const apiUrl = `https://s8klcoa1l8.execute-api.eu-north-1.amazonaws.com/dev/cars?${queryString}`;
+
+            const response = await fetch(apiUrl);
 
             if (!response.ok) {
                 throw new Error(`API request failed with status ${response.status}`);
             }
 
-            // Get the raw text first for debugging
-            const responseText = await response.text();
+            const data = await response.json() as ApiResponse;
+            console.log("API response:", data);
 
-            // Parse the JSON
-            let data: ApiResponse;
-            try {
-                data = JSON.parse(responseText) as ApiResponse;
-            } catch (parseError) {
-                console.error("Error parsing API response:", parseError);
-                throw new Error("Failed to parse API response");
-            }
+            // Extract cars array from the response, checking multiple possible fields
+            const carsArray = data.content || data.cars || data.data || [];
 
-            // Check if content exists and has items
-            if (!data.cars || !Array.isArray(data.cars) || data.cars.length === 0) {
-                console.warn("API returned empty content array");
+            // Check if we have valid cars data
+            if (!Array.isArray(carsArray) || carsArray.length === 0) {
+                console.warn(`API returned empty cars array for page ${pageNum}`);
+                if (pageNum > 1) {
+                    // If we're on a page beyond the first and get no results,
+                    // go back to page 1 as a fallback
+                    console.log("Empty results on page > 1, returning to page 1");
+                    setCurrentPage(1);
+                    fetchCars(filters, 1);
+                    return;
+                }
+
                 setFilteredCars([]);
                 setTotalElements(0);
                 setTotalPages(1);
@@ -218,21 +226,21 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
             }
 
             // Map API response to our car model
-            const cars = mapApiResponseToCars(data.cars);
+            const cars = mapApiResponseToCars(carsArray);
 
+            // Update state with the new data
             setFilteredCars(cars);
-            setTotalElements(data.totalElements || 0);
+            setTotalElements(data.totalElements || carsArray.length || 0);
             setTotalPages(data.totalPages || 1);
-            setCurrentPage(data.currentPage || 1);
+
+            // Only update currentPage if we got valid results
+            // This prevents page state from changing if the API returns an error
+            setCurrentPage(data.currentPage || pageNum);
 
         } catch (error) {
-            console.error("Error fetching cars:", error);
+            console.error(`Error fetching cars for page ${pageNum}:`, error);
             setError(error instanceof Error ? error.message : "An unknown error occurred");
 
-            // Clear cars and set empty state when API fails
-            setFilteredCars([]);
-            setTotalElements(0);
-            setTotalPages(1);
         } finally {
             setIsLoading(false);
         }
@@ -241,35 +249,67 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     // Handle filter changes
     const handleFilterChange = useCallback((newFilters: FilterRequest): void => {
         console.log("Filter change received:", newFilters);
-        setFilterRequest(newFilters);
+
+        // Make a copy of the filters to modify
+        const updatedFilters = { ...newFilters };
+
+        // If the filter contains location names, convert them to IDs
+        if (updatedFilters.pickupLocationId && LOCATION_NAME_TO_ID[updatedFilters.pickupLocationId]) {
+            updatedFilters.pickupLocationId = LOCATION_NAME_TO_ID[updatedFilters.pickupLocationId];
+        }
+
+        if (updatedFilters.dropOffLocationId && LOCATION_NAME_TO_ID[updatedFilters.dropOffLocationId]) {
+            updatedFilters.dropOffLocationId = LOCATION_NAME_TO_ID[updatedFilters.dropOffLocationId];
+        }
+
+        console.log("Updated filters with correct location IDs:", updatedFilters);
+
+        setFilterRequest(updatedFilters);
 
         // Reset to page 1 when filters change
-        fetchCars(newFilters, 1);
+        setCurrentPage(1);
+        fetchCars(updatedFilters, 1);
     }, [fetchCars]);
 
     // Apply initial filters
     useEffect(() => {
-        handleFilterChange(filter);
+        // Make a copy of the filter to modify
+        const initialFilter = { ...filter };
+
+        // If the filter contains location names, convert them to IDs
+        if (initialFilter.pickupLocationId && LOCATION_NAME_TO_ID[initialFilter.pickupLocationId]) {
+            initialFilter.pickupLocationId = LOCATION_NAME_TO_ID[initialFilter.pickupLocationId];
+        }
+
+        if (initialFilter.dropOffLocationId && LOCATION_NAME_TO_ID[initialFilter.dropOffLocationId]) {
+            initialFilter.dropOffLocationId = LOCATION_NAME_TO_ID[initialFilter.dropOffLocationId];
+        }
+
+        console.log("Initial filter with correct location IDs:", initialFilter);
+
+        handleFilterChange(initialFilter);
     }, [filter, handleFilterChange]);
 
     // Handle page change
-    const handlePageChange = (page: number): void => {
-        setCurrentPage(page);
+    const handlePageChange = (pageNum: number): void => {
+        console.log(`Page change requested: ${currentPage} -> ${pageNum}`);
+
+        // Don't do anything if we're already on this page
+        if (pageNum === currentPage) return;
+
+        // Scroll to top
         window.scrollTo(0, 0);
 
+        // Update the current page state first
+        setCurrentPage(pageNum);
+
         // Fetch the new page of data
-        fetchCars(filterRequest, page);
+        fetchCars(filterRequest, pageNum);
     };
 
     return (
-        <div className="space-y-12">
-
-            <div className="flex flex-col gap-4">
-                {/* <FilteringComponent
-                    setFilterRequest={handleFilterChange}
-                    initialFilters={initialFilters}
-                /> */}
-
+        <div className="m-2 bg-[#FFFBF3] p-4 space-y-12">
+            <div className="p-8 sm:p-1 flex flex-col gap-4">
                 {isLoading && (
                     <div className="text-center py-8">
                         <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent"></div>
@@ -299,7 +339,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
 
                 {!isLoading && !error && filteredCars.length > 0 && (
                     <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                             {filteredCars.map((car) => (
                                 <div key={car.carId}>
                                     <CarCard
@@ -316,12 +356,12 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                             ))}
                         </div>
 
-                        {/* Show results count */}
+                        {/* Show results count and current page info */}
                         <div className="text-sm text-gray-500 mt-4">
-                            Showing {filteredCars.length} of {totalElements} cars
+                            Showing {filteredCars.length} of {totalElements} cars (Page {currentPage} of {totalPages})
                         </div>
 
-                        {/* Pagination component */}
+                        {/* Pagination component - only show if we have more than one page */}
                         {totalPages > 1 && (
                             <Pagination
                                 currentPage={currentPage}

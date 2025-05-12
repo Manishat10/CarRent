@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import "react-day-picker/dist/style.css";
 import { DayPicker } from "react-day-picker";
-import { isAfter, isBefore, startOfDay, isEqual } from "date-fns";
+import { isAfter, isBefore, startOfDay, isEqual, format } from "date-fns";
 import { enGB } from "date-fns/locale";
 import type { Locale } from "date-fns";
 
@@ -25,7 +25,35 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     const [monthsToShow, setMonthsToShow] = useState(2);
     const calendarRef = useRef<HTMLDivElement>(null);
 
-    // Ref for the calendar container
+    // Get current time in HH:MM format
+    const getCurrentTime = (): string => {
+        const now = new Date();
+        const hours = now.getHours().toString().padStart(2, '0');
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        return `${hours}:${minutes}`;
+    };
+
+    // Initialize with current time if today is selected
+    useEffect(() => {
+        const now = new Date();
+        const today = startOfDay(now);
+        
+        // If pickup date is today, set pickup time to current time
+        if (pickupDate && isEqual(pickupDate, today)) {
+            const currentTime = getCurrentTime();
+            setPickupTime(currentTime);
+            
+            // If dropoff is also today and time is now before dropoff time, adjust dropoff time
+            if (dropoffDate && isEqual(dropoffDate, today) && currentTime >= dropoffTime) {
+                // Set dropoff time to current time + 1 hour
+                const [hours, minutes] = currentTime.split(':').map(Number);
+                let newHours = hours + 1;
+                if (newHours > 23) newHours = 23;
+                const newDropoffTime = `${newHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                setDropoffTime(newDropoffTime);
+            }
+        }
+    }, [pickupDate, dropoffDate]);
 
     // Custom locale
     const customLocale: Locale = {
@@ -81,10 +109,30 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         return pTime < dTime;
     };
 
+    // Function to validate if time is after current time for today's date
+    const isTimeValidForToday = (date: Date | undefined, time: string): boolean => {
+        if (!date || !isEqual(date, today)) {
+            return true; // Not today, so any time is valid
+        }
+        
+        const currentTime = getCurrentTime();
+        return time >= currentTime;
+    };
+
     // Handle pickup time change
     const handlePickupTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newPickupTime = e.target.value;
+        
+        // Check if pickup date is today and time is valid
+        if (!isTimeValidForToday(pickupDate, newPickupTime)) {
+            setErrorMessage("Pickup time cannot be earlier than current time");
+            // Set to current time
+            setPickupTime(getCurrentTime());
+            return;
+        }
+        
         setPickupTime(newPickupTime);
+        setErrorMessage(null);
 
         // If same day booking, validate times
         if (pickupDate && dropoffDate && isEqual(pickupDate, dropoffDate)) {
@@ -101,16 +149,26 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     // Handle dropoff time change
     const handleDropoffTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newDropoffTime = e.target.value;
+        
+        // Check if dropoff date is today and time is valid
+        if (!isTimeValidForToday(dropoffDate, newDropoffTime)) {
+            setErrorMessage("Dropoff time cannot be earlier than current time");
+            // Set to current time
+            setDropoffTime(getCurrentTime());
+            return;
+        }
+        
         setDropoffTime(newDropoffTime);
+        setErrorMessage(null);
 
         // If same day booking, validate times
         if (pickupDate && dropoffDate && isEqual(pickupDate, dropoffDate)) {
             if (!isPickupBeforeDropoff(pickupTime, newDropoffTime)) {
-                // setErrorMessage("For same-day bookings, pickup time must be before dropoff time");
+                setErrorMessage("For same-day bookings, pickup time must be before dropoff time");
                 setDropoffDate(undefined);
                 setBookedRange(null);
             } else {
-                // setErrorMessage(null);
+                setErrorMessage(null);
             }
         }
     };
@@ -122,23 +180,52 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
             setPickupDate(date);
             setDropoffDate(undefined);
             setBookedRange(null);
-            // setErrorMessage(null);
+            setErrorMessage(null);
+            
+            // If selecting today, adjust pickup time to current time
+            if (isEqual(date, today)) {
+                const currentTime = getCurrentTime();
+                setPickupTime(currentTime);
+                
+                // Adjust dropoff time to be at least 1 hour after current time
+                const [hours, minutes] = currentTime.split(':').map(Number);
+                let newHours = hours + 1;
+                if (newHours > 23) newHours = 23;
+                const newDropoffTime = `${newHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                setDropoffTime(newDropoffTime);
+            }
         } else {
             // Different day selection
             if (isAfter(date, pickupDate)) {
                 setDropoffDate(date);
                 setBookedRange({ from: pickupDate, to: date });
-                // setErrorMessage(null);
+                setErrorMessage(null);
+                
+                // If selecting today as dropoff, adjust dropoff time
+                if (isEqual(date, today)) {
+                    const currentTime = getCurrentTime();
+                    if (dropoffTime < currentTime) {
+                        setDropoffTime(currentTime);
+                    }
+                }
             }
             // Same day selection
             else if (isEqual(date, pickupDate)) {
+                // If selecting today, ensure pickup time is valid
+                if (isEqual(date, today)) {
+                    const currentTime = getCurrentTime();
+                    if (pickupTime < currentTime) {
+                        setPickupTime(currentTime);
+                    }
+                }
+                
                 // Check if pickup time is before dropoff time for same-day booking
                 if (isPickupBeforeDropoff(pickupTime, dropoffTime)) {
                     setDropoffDate(date);
                     setBookedRange({ from: pickupDate, to: date });
-                    // setErrorMessage(null);
+                    setErrorMessage(null);
                 } else {
-                    // setErrorMessage("For same-day bookings, pickup time must be before dropoff time");
+                    setErrorMessage("For same-day bookings, pickup time must be before dropoff time");
                 }
             }
             // Selected date is before pickup date
@@ -146,7 +233,13 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 setPickupDate(date);
                 setDropoffDate(undefined);
                 setBookedRange(null);
-                // setErrorMessage(null);
+                setErrorMessage(null);
+                
+                // If selecting today, adjust pickup time
+                if (isEqual(date, today)) {
+                    const currentTime = getCurrentTime();
+                    setPickupTime(currentTime);
+                }
             }
         }
     };
@@ -171,12 +264,18 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         selected: "bg-black text-white rounded-full",
     };
 
+    // Format dates for display
+    const formatDate = (date: Date | undefined): string => {
+        if (!date) return "";
+        return format(date, "MMMM d, yyyy");
+    };
+
     return (
         <div
             ref={calendarRef}
-            className=" rounded-lg  p-4 max-w-full overflow-auto max-h-[90vh]"
+            className="rounded-lg p-4 max-w-full overflow-auto max-h-[90vh]"
         >
-            {/* Close button for mobile */}
+            {/* Close button and header */}
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-lg font-semibold">Select Dates</h2>
                 <button
@@ -190,6 +289,22 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 </button>
             </div>
 
+            {/* Selected date range display */}
+            {(pickupDate || dropoffDate) && (
+                <div className="mb-4 p-3 bg-gray-50 rounded-lg">
+                    <p className="text-sm">
+                        <strong>Pickup:</strong> {formatDate(pickupDate)} {pickupDate && pickupTime}
+                        {pickupDate && dropoffDate && <span> → </span>}
+                        {dropoffDate && (
+                            <>
+                                <strong>Dropoff:</strong> {formatDate(dropoffDate)} {dropoffTime}
+                            </>
+                        )}
+                    </p>
+                </div>
+            )}
+
+            {/* Calendar */}
             <div className="calendar-container mb-4">
                 <DayPicker
                     mode="single"
@@ -210,6 +325,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 />
             </div>
 
+            {/* Time selection */}
             <div className="flex flex-col md:flex-row justify-between mt-6 space-y-4 md:space-y-0 md:space-x-4">
                 <div className="flex flex-col flex-1">
                     <label className="font-medium mb-1 text-gray-700">Pick-up time</label>
@@ -219,6 +335,11 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                         onChange={handlePickupTimeChange}
                         className="border border-gray-300 rounded-lg px-4 py-3 text-base w-full"
                     />
+                    {pickupDate && isEqual(pickupDate, today) && (
+                        <p className="text-xs text-gray-500 mt-1">
+                            Must be after current time ({getCurrentTime()})
+                        </p>
+                    )}
                 </div>
                 <div className="flex flex-col flex-1">
                     <label className="font-medium mb-1 text-gray-700">Drop-off time</label>
@@ -228,50 +349,20 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                         onChange={handleDropoffTimeChange}
                         className="border border-gray-300 rounded-lg px-4 py-3 text-base w-full"
                     />
+                    {dropoffDate && isEqual(dropoffDate, today) && (
+                        <p className="text-xs text-gray-500 mt-1">
+                            Must be after current time ({getCurrentTime()})
+                        </p>
+                    )}
                 </div>
             </div>
 
+            {/* Error message */}
             {errorMessage && (
                 <p className="mt-4 text-red-600 font-medium">
                     {errorMessage}
                 </p>
             )}
-
-            {/* {bookedRange && !errorMessage && (
-        <p className="mt-4 text-green-600 font-semibold booking-summary">
-          {isEqual(bookedRange.from, bookedRange.to)
-            ? `Booked for ${bookedRange.from.toDateString()} (1 day)`
-            : `Booked from ${bookedRange.from.toDateString()} to ${bookedRange.to.toDateString()}`}
-        </p>
-      )} */}
-
-            {/* Confirm button
-      <div className="mt-6 flex justify-end">
-        <button
-          onClick={onClose}
-          className="bg-black text-white py-2 px-6 rounded-lg font-medium hover:bg-gray-800 transition-colors"
-        >
-          Confirm
-        </button>
-      </div> */}
-
-            {/* Add custom CSS for responsive calendar */}
-            {/* <style jsx>{`
-        .responsive-calendar {
-          margin: 0 auto;
-          max-width: 100%;
-        }
-
-        @media (max-width: 768px) {
-          .responsive-calendar .rdp-months {
-            justify-content: center;
-          }
-
-          .responsive-calendar .rdp-month {
-            margin: 0;
-          }
-        }
-      `}</style> */}
         </div>
     );
 };

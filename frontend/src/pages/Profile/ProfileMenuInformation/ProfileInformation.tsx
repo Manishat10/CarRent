@@ -378,7 +378,7 @@ const ProfileInformation: React.FC<Props> = ({ user }) => {
     });
 
     const [formErrors, setFormErrors] = useState<Partial<FormDataProps>>({});
-    const [visitedFields, setVisitedFields] = useState<Set<string>>(new Set());
+    const [, setVisitedFields] = useState<Set<string>>(new Set());
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 

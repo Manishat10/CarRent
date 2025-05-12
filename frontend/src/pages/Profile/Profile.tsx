@@ -8,7 +8,7 @@ import axios from "axios";
 import { useParams } from "react-router";
 
 const MyProfile: React.FC = () => {
-    const { id } = useParams<{ id: string }>();
+    // const { id } = useParams<{ id: string }>();
     const [activeTab, setActiveTab] = useState("personalInfo");
     const [user, setUser] = useState<User | null>(null);
     const [error, setError] = useState<string>("");
