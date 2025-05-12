@@ -6,7 +6,7 @@ interface FooterProps {
 const Footer: React.FC<FooterProps> = ({ role }) => {
     const roleLinksMap: Record<string, string[]> = {
         Visitor: ["Home", "Cars"],
-        Client: ["Cars", "Feedback", "My Bookings"],
+        Client: ["Home", "Cars", "My Bookings"],
         Admin: ["Dashboard"],
         Support: ["Booking", "Cars", "Clients"]
     };
@@ -31,7 +31,7 @@ const Footer: React.FC<FooterProps> = ({ role }) => {
                         {links.map((link) => (
                             <a
                                 key={link}
-                                href="#"
+                                href={`${link.replace(/\s+/g, "").toLowerCase()}`}
                             >
                                 {link}
                             </a>

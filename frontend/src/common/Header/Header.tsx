@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import Menu from "./utils/Menu";
 import img from "../../assets/Logo.png";
 // import profileimg from "../../assets/photo.png";
-import profileimg from "../../assets/user.png";
+import pimg from "../../assets/user.png";
 import { Link, useNavigate } from "react-router-dom";
 import { VscBell, VscThreeBars, VscClose } from "react-icons/vsc";
 import { useSelector, useDispatch } from "react-redux";
@@ -10,11 +10,13 @@ import { persistor, RootState } from "../../store";
 import { logout } from "../../store/User/userSlice";
 
 interface LanguageOption {
-    lang_code: string;
-    lang_name: string;
+  lang_code: string;
+  lang_name: string;
 }
 
 const Header: React.FC = () => {
+    const profileimg=localStorage.getItem("imageUrl") || pimg;
+    console.log("Profile Image URL:", profileimg);
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -72,7 +74,9 @@ const Header: React.FC = () => {
                     >
                         {isMenuOpen ? <VscClose /> : <VscThreeBars />}
                     </button>
-                    <img src={img} alt="Logo" className="w-32 sm:w-28 xs:w-24 p-2" />
+                    <Link to="/">
+                        <img src={img} alt="Logo" className="w-32 sm:w-28 xs:w-24 p-2" />
+                    </Link>
                 </div>
 
                 {/* Desktop Menu */}
@@ -88,7 +92,7 @@ const Header: React.FC = () => {
                             <img
                                 src={profileimg}
                                 alt="Profile"
-                                className="w-10 h-10 bg-gray-100 rounded-full"
+                                className="w-10 h-10 rounded-full"
                             />
                         </div>
                     )}
@@ -99,24 +103,27 @@ const Header: React.FC = () => {
                                 <Link to="/login">Login</Link>
                             ) : (
                                 <>
-                                    Hello, {username} ({currentRole})
+                  Hello, {username} ({currentRole})
                                 </>
                             )}
                         </p>
 
                         {isDropdownOpen && currentRole && currentRole !== "Visitor" && (
-                            <div className="absolute right-0 mt-2 p-3 bg-[#FFFBF3] rounded-md shadow flex sm:w-1/6 w-1/8 flex-col space-y-2 min-w-[150px] z-50" onMouseLeave={() => setIsDropdownOpen(false)}>
+                            <div
+                                className="absolute right-0 mt-2 p-3 bg-[#FFFBF3] rounded-md shadow flex sm:w-1/6 w-1/8 flex-col space-y-2 min-w-[150px] z-50"
+                                onMouseLeave={() => setIsDropdownOpen(false)}
+                            >
                                 <button
                                     className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
                                     onClick={handleMyProfile}
                                 >
-                                    My Profile
+                  My Profile
                                 </button>
                                 <button
                                     className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
                                     onClick={handleLogout}
                                 >
-                                    Logout
+                  Logout
                                 </button>
                             </div>
                         )}
@@ -144,7 +151,9 @@ const Header: React.FC = () => {
 
             {/* Mobile Menu Sidebar */}
             <div
-                className={`fixed inset-y-0 left-0 transform ${isMenuOpen ? "translate-x-0" : "-translate-x-full"} 
+                className={`fixed inset-y-0 left-0 transform ${
+                    isMenuOpen ? "translate-x-0" : "-translate-x-full"
+                } 
                        md:hidden transition-transform duration-300 ease-in-out z-50 w-64 bg-[#fef5e3] shadow-lg overflow-y-auto`}
             >
                 <div className="p-4">
@@ -193,7 +202,7 @@ const Header: React.FC = () => {
                                     className="hover:underline"
                                     onClick={closeMenu}
                                 >
-                                    Login
+                  Login
                                 </Link>
                             ) : (
                                 <div className="relative">
@@ -203,7 +212,10 @@ const Header: React.FC = () => {
                                     </div>
 
                                     {isDropdownOpen && (
-                                        <div className="absolute left-0 mt-2 p-3 bg-[#FFFBF3]rounded-md shadow flex flex-col space-y-2 w-full min-w-[150px] z-50 " onMouseLeave={() => setIsDropdownOpen(false)}>
+                                        <div
+                                            className="absolute left-0 mt-2 p-3 bg-[#FFFBF3]rounded-md shadow flex flex-col space-y-2 w-full min-w-[150px] z-50 "
+                                            onMouseLeave={() => setIsDropdownOpen(false)}
+                                        >
                                             <button
                                                 className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
                                                 onClick={() => {

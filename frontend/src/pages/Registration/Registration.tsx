@@ -8,6 +8,7 @@ import axios from "axios";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/index.ts";
 import Alert from "../../hooks/Alertfile";
+import { Loader2 } from "lucide-react";
 
 const Registration: React.FC = () => {
     const navigate = useNavigate();
@@ -125,6 +126,8 @@ const Registration: React.FC = () => {
         });
     };
 
+    const [isLoading, setIsLoading] = useState(false);
+
     const handleFocus = (fieldName: keyof FormData) => () => {
         setVisitedFields((prev) => new Set(prev).add(fieldName));
         setErrors((prev) => ({
@@ -208,6 +211,7 @@ const Registration: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
         if (validateForm()) {
             const newUser = {
                 firstName: formData.firstName,
@@ -219,9 +223,10 @@ const Registration: React.FC = () => {
 
             try {
                 const response = await axios.post(
-                    "https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up",
+                    "https://bz9sbn8im9.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up",
                     newUser
                 );
+                await new Promise((resolve) => setTimeout(resolve, 2000));
                 console.log("User registered successfully:", response.data);
                 localStorage.setItem("registerSuccess", "true");
                 navigate("/login");
@@ -256,6 +261,8 @@ const Registration: React.FC = () => {
                         });
                     }
                 }
+            } finally {
+                setIsLoading(false);
             }
         }
     };
@@ -291,37 +298,34 @@ const Registration: React.FC = () => {
     }, [userDetails, navigate]);
 
     return (
-        <div className="flex flex-col bg-[#FFFBF3]">
-            <div className="w-full md:w-1/2  md:fixed items-center justify-center h-screen">
-                <div className="md:w-2/3">
-                    <div className=" md:left-4/6 left-1/3  fixed z-30">
-                        {alert && (
-                            <Alert
-                                type={alert.type}
-                                message={alert.message}
-                                subMessage={alert.sub}
-                                onClose={() => setAlert(null)}
-                            />
-                        )}
-                    </div>
+        <div className=" w-full items-center justify-center bg-[#FFFBF3]">
+            <div className="md:w-2/3 md:left-4/6 left-1/3  fixed z-30">
+                {alert && (
+                    <Alert
+                        type={alert.type}
+                        message={alert.message}
+                        subMessage={alert.sub}
+                        onClose={() => setAlert(null)}
+                    />
+                )}
+            </div>
+            <div className=" h-screen w-full flex flex-col items-center justify-center md:pl-8 md:pr-8 lg:pl-20 lg:pr-20 xl:pl-22 xl:pr-22 p-5 xl:pt-12 overflow-y-scroll no-scrollbar">
+                <div className="text-center registration-header text-3xl lg:text-5xl font-semibold">
+                    <h1>Create an account</h1>
                 </div>
-                <div className=" pt-18 lg:pt-3">
-                    <div className="text-center registration-header text-3xl md:text-3xl lg:text-[56px] font-semibold">
-                        <h1>Create an account</h1>
-                    </div>
-                    <div>
-                        <p className="text-center text-[#666666] registration-belowh font-normal text-sm md:text-lg">
-              Enter your details below to get started
-                        </p>
-                    </div>
+                <div>
+                    <p className="text-center text-[#666666] registration-belowh font-normal text-sm md:text-lg pb-2 lg:pb-1 xl:pb-4">
+            Enter your details below to get started
+                    </p>
                 </div>
+
                 <div>
                     <form
                         onSubmit={handleSubmit}
                         onKeyDown={handleKeyDown}
-                        className="registration-form pt-6 pl-10 pr-10 gap-1 md:pt-1  lg:pt-1 lg:pr-20 lg:pl-20 lg:scale-90"
+                        className="registration-form lg:p-0"
                     >
-                        <div className="flex flex-col md:flex-row  md:gap-6 lg:gap-8">
+                        <div className="flex flex-col md:flex-row md:gap-6 lg:gap-8">
                             <div className="flex-1">
                                 <Input
                                     type="text"
@@ -383,7 +387,7 @@ const Registration: React.FC = () => {
                                 onBlur={handleBlur()}
                                 errors={errors.password}
                                 supportiveText="Maximum 8 characters with at least one Capital letter and one digit"
-                                className="pb-2"
+                                className="pb-1"
                                 icon={
                                     showPassword ? (
                                         <IoMdEyeOff
@@ -431,7 +435,7 @@ const Registration: React.FC = () => {
                             />
                         </div>
 
-                        <div className="btn-section flex flex-row justify-center gap-4 md:gap-10 lg:gap:15 pt-4 pb-4 md:pt-4 md:pb-6">
+                        <div className="btn-section flex flex-row justify-center gap-4 md:gap-8 xl:gap:15 pt-4 pb-4 md:pt-2 md:pb-6">
                             <Button
                                 variant={"primary-m"}
                                 className="flex-1 w-full  bg-transparent text-black border border-black hover:bg-black hover:text-white"
@@ -441,10 +445,16 @@ const Registration: React.FC = () => {
                             </Button>
                             <Button
                                 variant={"primary-m"}
-                                className="flex-1 w-full focus:outline-none focus:ring-0"
+                                className="flex flex-1 w-full focus:outline-none focus:ring-0  items-center justify-center"
                                 type="submit"
+                                onClick={handleSubmit}
+                                disabled={isLoading}
                             >
-                Register
+                                {isLoading ? (
+                                    <Loader2 className="h-5 w-5 animate-spin" />
+                                ) : (
+                                    "Register"
+                                )}
                             </Button>
                         </div>
                         <div className="pb-4">
@@ -463,4 +473,3 @@ const Registration: React.FC = () => {
 };
 
 export default Registration;
-

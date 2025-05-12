@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store";
 import Alert from "../../hooks/Alertfile";
 import { loginSuccess } from "../../store/User/userSlice.ts";
+import { Loader2 } from "lucide-react";
 
 const Login: React.FC = () => {
     const registeredSuccess = localStorage.getItem("registerSuccess");
@@ -16,12 +17,13 @@ const Login: React.FC = () => {
             setAlert({
                 message: "Congratulations",
                 sub: "You have successfully created your account",
-                type: "success"
+                type: "success",
             });
             localStorage.removeItem("registerSuccess");
         }
     }, [registeredSuccess]);
 
+    const [isLoading, setIsLoading] = useState(false);
 
     const [formData, setFormData] = useState({
         email: "",
@@ -67,7 +69,8 @@ const Login: React.FC = () => {
                 if (!/[A-Z]/.test(value)) missing.push("one capital letter");
                 if (!/[a-z]/.test(value)) missing.push("one lowercase letter");
                 if (!/\d/.test(value)) missing.push("one digit");
-                if (!/[@$!%*?&]/.test(value)) missing.push("one special character (@$!%*?&)");
+                if (!/[@$!%*?&]/.test(value))
+                    missing.push("one special character (@$!%*?&)");
 
                 if (missing.length > 0) {
                     error = `Password should contain at least ${missing.join(", ")}`;
@@ -81,24 +84,27 @@ const Login: React.FC = () => {
         }));
     };
 
-    const handleChange = (fieldName: keyof typeof formData) => (value: string) => {
-        setFormData((prevFormData) => ({
-            ...prevFormData,
-            [fieldName]: value,
-        }));
+    const handleChange =
+        (fieldName: keyof typeof formData) => (value: string) => {
+            setFormData((prevFormData) => ({
+                ...prevFormData,
+                [fieldName]: value,
+            }));
 
-        validateField(fieldName, value);
-    };
+            validateField(fieldName, value);
+        };
 
     const validateForm = (): boolean => {
         let isValid = true;
 
-        (Object.keys(formData) as (keyof typeof formData)[]).forEach((fieldName) => {
-            validateField(fieldName, formData[fieldName]);
-            if (errors[fieldName]) {
-                isValid = false;
+        (Object.keys(formData) as (keyof typeof formData)[]).forEach(
+            (fieldName) => {
+                validateField(fieldName, formData[fieldName]);
+                if (errors[fieldName]) {
+                    isValid = false;
+                }
             }
-        });
+        );
 
         return isValid;
     };
@@ -116,39 +122,49 @@ const Login: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        setIsLoading(true);
         if (validateForm()) {
             const loginData = {
                 email: formData.email,
                 password: formData.password,
             };
 
-            axios
-                .post("https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-in", loginData)
-                .then((response) => {
-                    const { user } = response.data;
+            try {
+                const response = await axios.post(
+                    "https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-in",
+                    loginData
+                );
+                const { user } = response.data;
 
-                    localStorage.setItem("token", user.idToken);
-                    localStorage.setItem("userName", user.username);//added because it's not getting stored in redux
-                    // Dispatch login success action to Redux store
-                    dispatch(loginSuccess({
+                localStorage.setItem("token", user.idToken);
+                localStorage.setItem("userName", user.username);
+                localStorage.setItem("userId", user.userId);
+                localStorage.setItem("userEmail", formData.email);
+                localStorage.setItem("imageUrl", user.userImageUrl);
+                localStorage.setItem("role", user.role);
+                // added because it's not getting stored in redux
+                // Dispatch login success action to Redux store
+                dispatch(
+                    loginSuccess({
                         isAuth: true,
                         role: user.role,
                         user: user,
-                    }));
+                    })
+                );
 
-                    // Redirect based on user role
-                    if (user.role === "Admin") navigate("/admin");
-                    else if (user.role === "Support") navigate("/support");
-                    else navigate("/");
-
-                })
-                .catch(() => {
-                    setAlert({
-                        type: "error",
-                        message: "Login failed",
-                        sub: "Please check your credentials.",
-                    });
+                // Redirect based on user role
+                if (user.role === "Admin") navigate("/admin");
+                else if (user.role === "Support") navigate("/support");
+                else navigate("/");
+            } catch {
+                setAlert({
+                    type: "error",
+                    message: "Login failed",
+                    sub: "Please check your credentials.",
                 });
+            } finally {
+                setIsLoading(false);
+            }
         }
     };
 
@@ -178,7 +194,9 @@ const Login: React.FC = () => {
                 </div>
                 <div className=" h-screen flex flex-col lg:p-26 p-8 md:p-15 items-center justify-center ">
                     <h1 className="text-6xl font-bold ">Log in </h1>
-                    <span className="text-gray-400 text-xl pt-2">Glad to see you again</span>
+                    <span className="text-gray-400 text-xl pt-2">
+                        Glad to see you again
+                    </span>
 
                     <form onSubmit={handleSubmit} className="flex md:w-full flex-col ">
                         <Input
@@ -223,8 +241,17 @@ const Login: React.FC = () => {
                             }
                         />
 
-                        <Button variant="primary-s" className="mt-5 p-2">
-                            Login
+                        <Button
+                            variant="primary-s"
+                            className="mt-5 p-2 flex items-center justify-center"
+                            onClick={handleSubmit}
+                            disabled={isLoading}
+                        >
+                            {isLoading ? (
+                                <Loader2 className="h-5 w-5 animate-spin" />
+                            ) : (
+                                "Login"
+                            )}
                         </Button>
                     </form>
                     <span className="flex pt-3">
