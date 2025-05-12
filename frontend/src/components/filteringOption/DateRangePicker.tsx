@@ -28,8 +28,8 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     // Get current time in HH:MM format
     const getCurrentTime = (): string => {
         const now = new Date();
-        const hours = now.getHours().toString().padStart(2, '0');
-        const minutes = now.getMinutes().toString().padStart(2, '0');
+        const hours = now.getHours().toString().padStart(2, "0");
+        const minutes = now.getMinutes().toString().padStart(2, "0");
         return `${hours}:${minutes}`;
     };
 
@@ -37,19 +37,19 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     useEffect(() => {
         const now = new Date();
         const today = startOfDay(now);
-        
+
         // If pickup date is today, set pickup time to current time
         if (pickupDate && isEqual(pickupDate, today)) {
             const currentTime = getCurrentTime();
             setPickupTime(currentTime);
-            
+
             // If dropoff is also today and time is now before dropoff time, adjust dropoff time
             if (dropoffDate && isEqual(dropoffDate, today) && currentTime >= dropoffTime) {
                 // Set dropoff time to current time + 1 hour
-                const [hours, minutes] = currentTime.split(':').map(Number);
+                const [hours, minutes] = currentTime.split(":").map(Number);
                 let newHours = hours + 1;
                 if (newHours > 23) newHours = 23;
-                const newDropoffTime = `${newHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                const newDropoffTime = `${newHours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
                 setDropoffTime(newDropoffTime);
             }
         }
@@ -114,7 +114,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
         if (!date || !isEqual(date, today)) {
             return true; // Not today, so any time is valid
         }
-        
+
         const currentTime = getCurrentTime();
         return time >= currentTime;
     };
@@ -122,7 +122,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     // Handle pickup time change
     const handlePickupTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newPickupTime = e.target.value;
-        
+
         // Check if pickup date is today and time is valid
         if (!isTimeValidForToday(pickupDate, newPickupTime)) {
             setErrorMessage("Pickup time cannot be earlier than current time");
@@ -130,7 +130,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
             setPickupTime(getCurrentTime());
             return;
         }
-        
+
         setPickupTime(newPickupTime);
         setErrorMessage(null);
 
@@ -149,7 +149,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     // Handle dropoff time change
     const handleDropoffTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const newDropoffTime = e.target.value;
-        
+
         // Check if dropoff date is today and time is valid
         if (!isTimeValidForToday(dropoffDate, newDropoffTime)) {
             setErrorMessage("Dropoff time cannot be earlier than current time");
@@ -157,7 +157,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
             setDropoffTime(getCurrentTime());
             return;
         }
-        
+
         setDropoffTime(newDropoffTime);
         setErrorMessage(null);
 
@@ -181,17 +181,17 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
             setDropoffDate(undefined);
             setBookedRange(null);
             setErrorMessage(null);
-            
+
             // If selecting today, adjust pickup time to current time
             if (isEqual(date, today)) {
                 const currentTime = getCurrentTime();
                 setPickupTime(currentTime);
-                
+
                 // Adjust dropoff time to be at least 1 hour after current time
-                const [hours, minutes] = currentTime.split(':').map(Number);
+                const [hours, minutes] = currentTime.split(":").map(Number);
                 let newHours = hours + 1;
                 if (newHours > 23) newHours = 23;
-                const newDropoffTime = `${newHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                const newDropoffTime = `${newHours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`;
                 setDropoffTime(newDropoffTime);
             }
         } else {
@@ -200,7 +200,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 setDropoffDate(date);
                 setBookedRange({ from: pickupDate, to: date });
                 setErrorMessage(null);
-                
+
                 // If selecting today as dropoff, adjust dropoff time
                 if (isEqual(date, today)) {
                     const currentTime = getCurrentTime();
@@ -218,7 +218,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                         setPickupTime(currentTime);
                     }
                 }
-                
+
                 // Check if pickup time is before dropoff time for same-day booking
                 if (isPickupBeforeDropoff(pickupTime, dropoffTime)) {
                     setDropoffDate(date);
@@ -234,7 +234,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 setDropoffDate(undefined);
                 setBookedRange(null);
                 setErrorMessage(null);
-                
+
                 // If selecting today, adjust pickup time
                 if (isEqual(date, today)) {
                     const currentTime = getCurrentTime();
