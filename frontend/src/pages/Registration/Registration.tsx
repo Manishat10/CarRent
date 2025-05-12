@@ -223,7 +223,7 @@ const Registration: React.FC = () => {
 
             try {
                 const response = await axios.post(
-                    "https://bz9sbn8im9.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up",
+                    "https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up",
                     newUser
                 );
                 await new Promise((resolve) => setTimeout(resolve, 2000));
