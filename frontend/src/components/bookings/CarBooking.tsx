@@ -1,13 +1,20 @@
 import { useEffect, useState } from "react";
 import { Button } from "../Button";
-import { useSelector } from "react-redux";
-import { RootState } from "../../store";
 import DateRangePicker from "../filteringOption/DateRangePicker";
 // import { useNavigate } from "react-router";
 import Alert from "../../hooks/Alertfile";
 import { useAlert } from "../../hooks/useAlert";
 import { useNavigate } from "react-router";
 import { ApiEndPointURL } from "../../main";
+import { jwtDecode } from "jwt-decode";
+
+type ExtendedJwtPayload = {
+    id: string;
+    email: string;
+    given_name: string;
+    family_name: string;
+    role: string;
+};
 
 type CarReservationCardProps = {
     carID: string,
@@ -29,7 +36,7 @@ type ILocation = {
 type ReservationDetails = {
     carId: string,
     clientId: string,
-    pickupDate: string,
+    pickUpDate: string,
     dropOffDate: string,
     pickUpLocationId: string,
     dropOffLocationId: string,
@@ -59,8 +66,14 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
     const [showDropoffOptions, setShowDropoffOptions] = useState(false);
     const [locationOptions, setLocationOptions] = useState<ILocation[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
-
-    const user = useSelector((state: RootState) => state.user.user);
+    const [user, setUser] = useState<{
+        id: string;
+        email: string;
+        firstName: string;
+        lastName: string;
+        role: string;
+    } | null>(null);
+    const [token, setToken] = useState<string | null>(null);
 
     const [alert, setAlert] = useState<{ type: "success" | "error"; message: string; sub?: string } | null>(null);
     const { showAlert, AlertComponent, hideAlert } = useAlert();
@@ -76,7 +89,22 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
             setLocationOptions(data.content);
         }
         getLocations();
-    }, []);
+        const token = localStorage.getItem("token");
+        if (!token) {
+            navigate("/login");
+        }
+        setToken(token);
+        const decodedToken: ExtendedJwtPayload = jwtDecode(token as string);
+        const userData = {
+            id: decodedToken.id,
+            email: decodedToken.email,
+            firstName: decodedToken.given_name,
+            lastName: decodedToken.family_name,
+            role: decodedToken.role,
+        };
+        setUser(userData);
+
+    }, [navigate]);
 
     const handleSave = () => {
         setIsChanging(false);
@@ -162,8 +190,8 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
 
         const reservationDetails: ReservationDetails = {
             carId: carID,
-            clientId: user?.id as string,
-            pickupDate: formatDate(pickupDate),
+            clientId: "682118716d1fa151de0f49e6",
+            pickUpDate: formatDate(pickupDate),
             dropOffDate: formatDate(dropoffDate),
             pickUpLocationId: pickupLocation.locationId,
             dropOffLocationId: dropoffLocation.locationId,
@@ -175,6 +203,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
                 },
                 body: JSON.stringify(reservationDetails),
             });
@@ -241,7 +270,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                 />
             )}
             <div
-                className="w-full border border-gray-300 rounded text-lg min-h-[42px] p-2 bg-white cursor-pointer flex items-center justify-between"
+                className="w-full border border-gray-300 rounded min-h-[42px] p-2 bg-white cursor-pointer flex items-center justify-between md:text-lg text-sm truncate"
                 onClick={() => setShowOptions(!showOptions)}
             >
                 <span className="font-medium text-primary">
@@ -258,11 +287,11 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
             </div>
 
             {showOptions && (
-                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded shadow max-h-[200px] overflow-y-auto">
+                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded shadow max-h-[200px] overflow-y-auto transition-all duration-300 text-sm md:text-lg">
                     {locationOptions.map((loc) => (
                         <div
                             key={loc.locationId}
-                            className={`px-3 py-2 cursor-pointer hover:bg-gray-100 ${selectedLocation?.locationId === loc.locationId ? "bg-gray-100 font-medium text-primary" : ""}`}
+                            className={`px-3 py-2 cursor-pointer hover:bg-gray-100 ${selectedLocation?.locationId === loc.locationId ? "bg-gray-100 font-medium" : ""}`}
                             onClick={() => {
                                 onSelect(loc);
                                 setShowOptions(false);
@@ -291,15 +320,17 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
             )}
 
             <h2 className="text-[40px] font-semibold mb-5">Car Booking</h2>
-            <div className="flex flex-row flex-wrap gap-6 w-full">
-                <div className="flex flex-col gap-8 w-full max-w-[420px]">
+            <div className="flex flex-col md:flex-row gap-6 w-full">
+                <div className="flex flex-col gap-8 w-full">
 
                     {/* Personal Info */}
                     <div className="flex flex-col gap-4">
                         <h1 className="text-2xl font-semibold">Personal Info</h1>
                         <div className="flex flex-col gap-2 border-2 rounded-lg p-4">
                             <span>{user?.firstName + " " + user?.lastName}</span>
-                            <span className="text-gray-500">{user?.email}</span>
+                            <span className="text-gray-500 truncate">
+                                {user?.email}
+                            </span>
                             <span className="text-gray-500">+38 111 111 11 11</span>
                         </div>
                     </div>
@@ -309,7 +340,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                         <h1 className="text-2xl font-semibold">Location</h1>
                         <div className="flex flex-row justify-between border-2 rounded-lg p-4">
                             <div className="flex flex-col gap-6 w-full">
-                                <div className="flex flex-col gap-2">
+                                <div className="flex flex-col gap-2 w-full">
                                     <span className="text-gray-500 text-sm">Pick-up Location</span>
                                     {isChanging ? (
                                         <Dropdown
@@ -319,7 +350,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                                             setShowOptions={setShowPickupOptions}
                                         />
                                     ) : (
-                                        <div className="text-lg min-h-[42px] flex items-center">
+                                        <div className="text-sm md:text-lg min-h-[42px] flex items-center">
                                             {pickupLocation?.locationName || "Not selected"}
                                         </div>
                                     )}
@@ -335,23 +366,25 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                                             setShowOptions={setShowDropoffOptions}
                                         />
                                     ) : (
-                                        <div className="text-lg min-h-[42px] flex items-center">
+                                        <div className="text-sm md:text-lg min-h-[42px] flex items-center">
                                             {dropoffLocation?.locationName || "Not selected"}
                                         </div>
                                     )}
                                 </div>
                             </div>
-
-                            <div className="flex items-start pt-1 pl-4">
-                                <button
-                                    className="text-primary text-lg font-medium"
-                                    onClick={() => {
-                                        if (isChanging) handleSave();
-                                        else setIsChanging(true);
-                                    }}
-                                >
-                                    {isChanging ? "Save" : "Change"}
-                                </button>
+                            <div className="relative">
+                                <div className="absolute right-1 top-0">
+                                    {/* Change button */}
+                                    <button
+                                        className="text-primary font-medium md:text-lg text-sm"
+                                        onClick={() => {
+                                            if (isChanging) handleSave();
+                                            else setIsChanging(true);
+                                        }}
+                                    >
+                                        {isChanging ? "Save" : "Change"}
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -363,34 +396,35 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                             <div className="flex flex-col gap-4 w-full">
                                 <div className="flex flex-col gap-2">
                                     <span className="text-gray-500 text-sm">Pick-up</span>
-                                    <div className="text-lg">{formatDateTime(pickupDate)}</div>
+                                    <div className="text-sm md:text-lg">{formatDateTime(pickupDate)}</div>
                                 </div>
 
                                 <div className="flex flex-col gap-2">
                                     <span className="text-gray-500 text-sm">Drop-off</span>
-                                    <div className="text-lg">{formatDateTime(dropoffDate)}</div>
+                                    <div className="text-sm md:text-lg">{formatDateTime(dropoffDate)}</div>
                                 </div>
                             </div>
-
-                            <div className="flex items-start pt-1 pl-4">
-                                <button
-                                    className="text-primary text-lg font-medium"
-                                    onClick={() => setIsEditingDates(true)}
-                                >
-                                    Change
-                                </button>
+                            <div className="relative">
+                                <div className="flex items-start pt-1 pl-4">
+                                    <button
+                                        className="text-primary font-medium md:text-lg text-sm"
+                                        onClick={() => setIsEditingDates(true)}
+                                    >
+                                        Change
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Right Card */}
-                <div className="flex flex-col gap-6">
-                    <div className="w-[320px] bg-gray-100 rounded-lg p-4 space-y-4">
+                <div className="flex flex-col gap-6 w-full">
+                    <div className="w-full xl:w-[320px] bg-gray-100 rounded-lg p-4 space-y-4">
                         <img
                             src={imageUrl}
                             alt={title}
-                            className="w-full h-[180px] object-cover rounded-lg"
+                            className="rounded-[6px] aspect-3/2"
                         />
                         <div className="space-y-1">
                             <h2 className="text-lg font-semibold">{title}</h2>
