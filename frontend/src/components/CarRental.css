@@ -1,67 +1,42 @@
+/* components/Selection/CarRental.css */
 .car-rental-container {
     display: flex;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px;
-    font-family: Arial, sans-serif;
-    border: 1px solid #e0e0e0;
-    border-radius: 8px;
-  }
-  
-  .car-gallery {
-    display: flex;
-    flex-direction: row;
-    /* Reverse the order to match the original image */
-    flex-direction: row-reverse;
-  }
-  
-  .thumbnails {
+    flex-direction: column;
+    gap: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.car-gallery {
     display: flex;
     flex-direction: column;
-    height: 400px;
-    /* Change margin-right to margin-left since we reversed the order */
-    margin-right: 15px;
-  }
+}
 
-  
-  .thumbnail {
-    width: 100px;
-    height: 89px;
-    margin-bottom: 10px;
-    cursor: pointer;
-    border: 2px solid transparent;
-    /* overflow: hidden; */
-    border-radius: 4px;
-    margin-right: 1%;
-  }
-  
-  .thumbnail img{
-    border-radius: 7px;
-  }
-  .thumbnail img.active {
-    border-color: #d32f2f;
-  }
-  
-  .thumbnail img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  
-  .main-image-container {
+.gallery-layout {
+    display: flex;
+    gap: 10px;
+}
+
+.thumbnails-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 80px;
+}
+
+.main-image-container {
     position: relative;
-    width: 100%;
-    height: 482px;
-  }
-  
-  .main-image {
-    width: 100%;
-    height: 100%;
-    object-fit: fill;
+    flex: 1;
     border-radius: 8px;
-  }
-  
-  .availability-tag {
+    overflow: hidden;
+}
+
+.main-image {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+}
+
+.availability-tag {
     position: absolute;
     top: 10px;
     left: 10px;
@@ -69,103 +44,125 @@
     padding: 5px 10px;
     border-radius: 4px;
     font-size: 14px;
-  }
-  
-  .car-details {
-    flex: 1;
-    padding: 10px;
-    margin: 10px;
-    background-color: #999;
-    height: 482px;
-    border-radius: 7px;
+}
 
-  }
-  
-  .car-header {
+.thumbnail {
+    width: 80px;
+    height: 60px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.thumbnail.active {
+    border-color: #007bff;
+}
+
+.thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.car-details {
+    padding: 16px;
+    background-color: #F0F0F0;
+    border-radius: 8px;
+}
+
+.car-header {
     margin-bottom: 20px;
-  }
-  
-  .car-header h2 {
-    margin: 0 0 5px 0;
-    font-size: 24px;
-  }
-  
-  .location {
-    color: #666;
+}
+
+.car-title-rating {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
     margin-bottom: 5px;
-  }
-  
-  .rating {
+}
+
+.car-header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.location {
+    color: #666;
+    font-size: 14px;
+}
+
+.rating {
     display: flex;
     align-items: center;
-  }
-  
-  .star {
+    gap: 4px;
+}
+
+.star {
     color: gold;
-    margin-left: 5px;
-  }
-  
-  .specifications {
+}
+
+.specifications {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 15px;
-    margin-bottom: 30px;
-  }
-  
-  .spec-item {
+    margin-bottom: 20px;
+}
+
+.spec-item {
     display: flex;
     align-items: center;
-  }
-  
-  .spec-icon {
-    margin-right: 10px;
+    gap: 8px;
+}
+
+.spec-icon {
     font-size: 18px;
-  }
-  
-  .booking-section {
+    color: #555;
+    display: flex;
+    align-items: center;
+}
+
+.spec-text {
+    font-size: 14px;
+}
+
+.booking-section {
     margin-top: 20px;
-  }
-  
-  .date-pickers {
+}
+
+.date-selection-container {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+.date-picker-fields {
     display: flex;
     gap: 10px;
-    margin-bottom: 20px;
-  }
-  
-  .date-picker {
+}
+
+.date-picker-field {
     flex: 1;
-  }
-  
-  .date-picker select {
-    width: 100%;
     padding: 10px;
-    border: 1px solid #ccc;
+    border: 1px solid #ddd;
     border-radius: 4px;
-    font-size: 16px;
-  }
-  
-  /* New styles for date picker fields */
-  .date-picker-field {
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    padding: 10px;
     cursor: pointer;
-    flex: 1;
-    transition: border-color 0.3s;
-    background-color: white;
-  }
-  
-  .date-picker-field:hover {
-    border-color: #999;
-  }
-  
-  .selected-date {
-    font-weight: 500;
-    font-size: 16px;
-  }
-  
-  /* Date picker modal */
-  .date-picker-modal {
+    background-color: #ffffff;
+}
+
+.selected-date {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+}
+
+.dropdown-icon {
+    font-size: 10px;
+    color: #666;
+}
+
+.date-picker-modal {
     position: fixed;
     top: 0;
     left: 0;
@@ -175,109 +172,99 @@
     display: flex;
     justify-content: center;
     align-items: center;
-  }
-  
-  .date-picker-overlay {
+}
+
+.date-picker-overlay {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
     background-color: rgba(0, 0, 0, 0.5);
-  }
-  
-  .date-picker-content {
+    z-index: 1001;
+}
+
+.date-picker-content {
     position: relative;
     background-color: white;
     border-radius: 8px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-    max-width: 90%;
-    width: 700px;
-    z-index: 1001;
-  }
-  
-  .book-button {
+    z-index: 1002;
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.book-button {
     width: 100%;
-    padding: 15px;
-    background-color: #d32f2f;
+    padding: 12px;
+    background-color: #dc2626;
     color: white;
     border: none;
     border-radius: 4px;
-    font-size: 16px;
-    font-weight: bold;
     cursor: pointer;
-    transition: background-color 0.3s;
-  }
-  
-  .book-button:hover {
-    background-color: #b71c1c;
-  }
-  
-  /* Responsive styles */
-  @media screen and (max-width: 1024px) {
+    font-size: 16px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.book-button:hover {
+    background-color: #b91c1c;
+}
+
+.book-button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* Styling for the DateRangePicker component */
+:global(.responsive-calendar) {
+    width: 100%;
+    max-width: 100%;
+}
+
+:global(.rdp-day_selected),
+:global(.rdp-day_selected:focus-visible),
+:global(.rdp-day_selected:hover) {
+    background-color: #dc2626 !important;
+    color: white !important;
+}
+
+:global(.rdp-button:hover:not([disabled])) {
+    background-color: #f3f4f6;
+}
+
+:global(.rdp-button:focus-visible:not([disabled])) {
+    background-color: #f3f4f6;
+    border: 1px solid #dc2626;
+}
+
+/* For larger screens */
+@media (min-width: 768px) {
     .car-rental-container {
-      flex-direction: column;
-      padding: 15px;
+        flex-direction: row;
+        gap: 24px;
     }
-    
-    .car-details {
-      padding: 10px;
-      margin-top: 20px;
-    }
-  }
-  
-  @media screen and (max-width: 768px) {
+
     .car-gallery {
-      flex-direction: column;
-    }
-    
-    .thumbnails {
-      flex-direction: column;
-      margin-left: 0;
-      /* overflow-x: auto; */
-      padding: 5px;
-    }
-    
-    .thumbnail {
-      width: 80px;
-      height: 60px;
-      margin-left: 10px;
-      margin-bottom: 0;
-      flex-shrink: 0;
-    }
-    
-    .main-image-container {
-      width: 100%;
+        width: 55%;
     }
 
+    .car-details {
+        width: 45%;
+    }
+}
 
-    
-    .specifications {
-      grid-template-columns: 1fr;
+/* For smaller screens, make the gallery layout vertical */
+@media (max-width: 640px) {
+    .gallery-layout {
+        flex-direction: column;
     }
-    
-    .date-pickers {
-      flex-direction: column;
-      gap: 10px;
+
+    .thumbnails-vertical {
+        flex-direction: row;
+        width: 100%;
+        overflow-x: auto;
     }
-  }
-  
-  @media screen and (max-width: 480px) {
-    .car-rental-container {
-      padding: 10px;
-      border: none;
-    }
-    
-    .car-header h2 {
-      font-size: 20px;
-    }
-    
-    .book-button {
-      padding: 12px;
-      font-size: 14px;
-    }
-    
-    .spec-item {
-      font-size: 14px;
-    }
-  }
+}
