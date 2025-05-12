@@ -1,5 +1,5 @@
-import {createContext,useContext,useState} from 'react';
-import {User} from '../types/Profile/user';
+import {createContext,useContext,useState} from "react";
+import {User} from "../types/Profile/user";
 
 type AuthContextType={
     user:User |null;
@@ -12,11 +12,11 @@ const AuthContext=createContext<AuthContextType>({
     user:null,
     setUser:()=>{},
     token:null,
-})
+});
 
 export const AuthProvider=({children}:{children:React.ReactNode})=>{
     const [user,setUser]=useState<User | null>(null);
-    const [token]=useState(localStorage.getItem('token'));
+    const [token]=useState(localStorage.getItem("token"));
 
     return(
         <AuthContext.Provider value={{user,setUser,token}}>
