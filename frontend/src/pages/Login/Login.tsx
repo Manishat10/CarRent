@@ -8,7 +8,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store";
 import Alert from "../../hooks/Alertfile";
 import { loginSuccess } from "../../store/User/userSlice.ts";
-import { Loader2 } from "lucide-react";
 
 const Login: React.FC = () => {
     const registeredSuccess = localStorage.getItem("registerSuccess");

@@ -6,39 +6,39 @@ import Pagination from "../Selection/Pagination";
 
 // Define interfaces for API response types
 interface ApiCarLocation {
-  $oid: string;
+    $oid: string;
 }
 
 interface ApiCar {
-  _id: { $oid: string } | string;
-  model: string;
-  category: string;
-  pricePerDay: number;
-  status: string;
-  gearBoxType: string;
-  fuelType: string;
-  images: string[];
-  imageUrl?: string;
-  engineCapacity: string;
-  fuelConsumption: string;
-  passengerCapacity: number;
-  climateControl: string;
-  carRating: number;
-  serviceRating: number;
-  location: ApiCarLocation | string;
+    _id: { $oid: string } | string;
+    model: string;
+    category: string;
+    pricePerDay: number;
+    status: string;
+    gearBoxType: string;
+    fuelType: string;
+    images: string[];
+    imageUrl?: string;
+    engineCapacity: string;
+    fuelConsumption: string;
+    passengerCapacity: number;
+    climateControl: string;
+    carRating: number;
+    serviceRating: number;
+    location: ApiCarLocation | string;
 }
 
 // Updated ApiResponse interface to match the actual API response structure
 interface ApiResponse {
-  // Use optional properties to handle different response structures
-  content?: ApiCar[];
-  cars?: ApiCar[];  // Some APIs might return data under 'cars' instead of 'content'
-  data?: ApiCar[];  // Some APIs might return data under 'data'
-  totalElements?: number;
-  totalPages?: number;
-  currentPage?: number;
-  size?: number;
-  // Add any other possible response fields
+    // Use optional properties to handle different response structures
+    content?: ApiCar[];
+    cars?: ApiCar[];  // Some APIs might return data under 'cars' instead of 'content'
+    data?: ApiCar[];  // Some APIs might return data under 'data'
+    totalElements?: number;
+    totalPages?: number;
+    currentPage?: number;
+    size?: number;
+    // Add any other possible response fields
 }
 
 // Fallback images to use if API images fail
