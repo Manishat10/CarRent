@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "../Button";
 import DateRangePicker from "../filteringOption/DateRangePicker";
 import Alert from "../../hooks/Alertfile";
-import { useAlert } from "../../hooks/useAlert";
+import { useAlert } from "../../hooks/useCustomAlert";
 import { useNavigate } from "react-router";
 import { ApiEndPointURL } from "../../main";
 import { jwtDecode } from "jwt-decode";

@@ -8,6 +8,7 @@ import FAQComponent from "../components/FAQs";
 import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
 import CarsPage from "../components/car/CarsPage";
 import HotelMap from "../components/Location";
+import { ApiEndPointURL } from "../main";
 
 const MainPage = () => {
     const [filteredCars, setFilteredCars] = useState<CarCardT[]>([]);
@@ -17,31 +18,31 @@ const MainPage = () => {
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const navigate = useNavigate();
 
-    useEffect(() => {
-        console.log("Filter Request", filterRequest);
-    });
-
-    async function fetchData() {
-        const reqData = {
-            "page": 1,
-            "size": 4
+    const fetchData = useCallback(async () => {
+        const getPageSize = () => {
+            if (window.innerWidth >= 1536) return 5; // 2xl
+            if (window.innerWidth >= 1280) return 4; // xl
+            if (window.innerWidth >= 1024) return 3; // lg
+            if (window.innerWidth >= 640) return 2;  // sm
+            return 4;
         };
-        const response = await fetch("https://demodata-5qcb.onrender.com/api/v1/cars/popular", {
-            method: "POST",
+
+        const response = await fetch(`${ApiEndPointURL}/cars/popular?size=${getPageSize()}`, {
+            method: "GET",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(reqData)
         });
         setIsLoading(true);
         const data = await response.json();
         setFilteredCars(data.content);
         setIsLoading(false);
-    }
+    }, []);
 
     useEffect(() => {
         fetchData();
-    }, []);
+    }, [fetchData]);
+
 
 
 
@@ -58,7 +59,7 @@ const MainPage = () => {
         const filtered = cars.filter(car => {
             // Match pickup location (case insensitive)
             if (filters.pickupLocationId && car.location &&
-                car.location.toLowerCase() !== filters.pickupLocationId.toLowerCase()) {
+                car.location._id.toLowerCase() !== filters.pickupLocationId.toLowerCase()) {
                 return false;
             }
 
@@ -122,10 +123,9 @@ const MainPage = () => {
                             imageUrl={car.imageUrl}
                             status={car.status}
                             name={car.model}
-                            location={car.location}
+                            location={car.location.locationName}
                             rating={car.carRating}
                             pricePerDay={car.pricePerDay}
-                            onViewDetails={() => console.log(`Viewing details for ${car.model}`)}
                         />
                     </div>
                 ))}
@@ -138,7 +138,7 @@ const MainPage = () => {
             </Button>
 
             {/*About us */}
-            <HotelMap/>
+            <HotelMap />
             < AboutUs />
             <FAQComponent />
         </>

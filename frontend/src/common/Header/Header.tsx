@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import Menu from "./utils/Menu";
 import img from "../../assets/Logo.png";
-import profileimg from "../../assets/photo.png";
+import pmg from "../../assets/photo.png";
 import { Link, useNavigate } from "react-router-dom";
 import { VscBell, VscThreeBars, VscClose } from "react-icons/vsc";
 import { useSelector, useDispatch } from "react-redux";
@@ -14,8 +14,7 @@ interface LanguageOption {
 }
 
 const Header: React.FC = () => {
-    const profileimg = localStorage.getItem("imageUrl") || pimg;
-    console.log("Profile Image URL:", profileimg);
+    const profileimg = localStorage.getItem("imageUrl") || pmg;
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);

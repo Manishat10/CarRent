@@ -8,7 +8,7 @@ import { RiSpeedUpLine } from "react-icons/ri";
 import { TbCarFan } from "react-icons/tb";
 import { PiEngine } from "react-icons/pi";
 import { format } from "date-fns";
-import DateRangePicker from "./filteringOption/DateRangePicker";
+import DateRangePicker from "../filteringOption/DateRangePicker";
 import { useNavigate } from "react-router-dom";
 
 // Import a local placeholder image to prevent API calls
