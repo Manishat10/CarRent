@@ -13,7 +13,7 @@ interface ApiCarLocation {
 }
 
 interface ApiCar {
-    _id: { $oid: string } | string;
+    _id: string;
     model: string;
     category: string;
     pricePerDay: number;
@@ -87,9 +87,9 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
             return {
                 carId: car._id,
                 model: car.model,
-                imageUrl: car.images?.[0] || car.imageUrl || "",
+                imageUrl: car.images[0],
                 status: car.status,
-                location: car.location.locationName,
+                location: car.location,
                 pricePerDay: car.pricePerDay,
                 carRating: car.carRating,
                 category: car.category,
@@ -110,7 +110,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                 throw new Error(`API request failed with status ${response.status}`);
             }
             const data = await response.json() as ApiResponse;
-            const carsArray = data.content || data.cars || data.data || [];
+            const carsArray = data.content;
             if (!Array.isArray(carsArray) || carsArray.length === 0) {
                 if (pageNum > 1) {
                     setCurrentPage(1);
@@ -206,7 +206,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                                         imageUrl={car.imageUrl}
                                         status={car.status}
                                         name={car.model}
-                                        location={car.location.locationName || "TO BE UPDATED"}
+                                        location={car.location.locationName}
                                         rating={car.carRating}
                                         pricePerDay={car.pricePerDay}
                                     />
