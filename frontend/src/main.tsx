@@ -20,3 +20,4 @@ createRoot(document.getElementById("root")!).render(
     </Provider>
 );
 export const ApiEndPoint = "https://demodata-5qcb.onrender.com";
+export const ApiEndPointURL = "https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev";

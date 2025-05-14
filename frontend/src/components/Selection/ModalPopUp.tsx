@@ -1,6 +1,6 @@
 // components/Selection/ModalPopUp.tsx
 import React, { useState, useEffect } from "react";
-import "./CarRentalModal.css";
+import "../CarRental.css";
 import CarRental, { BookingDates, CarInfo } from "../CarRental";
 
 interface CarRentalModalProps {
