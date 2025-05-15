@@ -39,7 +39,7 @@ const Location: React.FC = () => {
     return (
         <div>
             <div className="text-gray-600 text-[1.3rem] md:text-[1.5rem] px-4 md:px-0">OUR LOCATIONS</div>
-            <div className="flex flex-col md:flex-row h-[600px] md:h-[500px] mt-4">
+            <div className="flex flex-col border border-gray-300 rounded-2xl shadow md:flex-row h-[600px] md:h-[500px] mt-4">
                 {/* Map Section - Shows first on mobile */}
                 <div className="order-1 md:order-2 w-full md:w-2/3 h-[300px] md:h-full">
                     {isPending ? (
@@ -68,7 +68,7 @@ const Location: React.FC = () => {
                             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900"></div>
                         </div>
                     ) : locations.length === 0 ? (
-                        <p>No locations found</p>
+                        <p>Loading Locations...</p>
                     ) : (
                         locations.map((l, index) => (
                             <div
