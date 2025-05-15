@@ -89,7 +89,7 @@ export default function CarCard({
                 <Button variant="secondary-s" onClick={onBook}>
                     Book the car - ${pricePerDay}/day
                 </Button>
-                <Button variant="link" onClick={handleViewDetail} className="text-sm mx-auto block">
+                <Button variant="link" className="text-sm mx-auto block" onClick={handleViewDetail}>
                     See more details
                 </Button>
                 <CarRentalModal

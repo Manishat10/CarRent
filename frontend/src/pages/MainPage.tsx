@@ -9,6 +9,7 @@ import FilteringComponent, { FilterRequest } from "../components/filteringOption
 import CarsPage from "../components/car/CarsPage";
 import HotelMap from "../components/Location";
 import { ApiEndPointURL } from "../main";
+import CarCardSkeleton from "../components/skeletons/CarCardSkeleton";
 
 const MainPage = () => {
     const [filteredCars, setFilteredCars] = useState<CarCardT[]>([]);
@@ -18,15 +19,15 @@ const MainPage = () => {
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const navigate = useNavigate();
 
-    const fetchData = useCallback(async () => {
-        const getPageSize = () => {
-            if (window.innerWidth >= 1536) return 5; // 2xl
-            if (window.innerWidth >= 1280) return 4; // xl
-            if (window.innerWidth >= 1024) return 3; // lg
-            if (window.innerWidth >= 640) return 2;  // sm
-            return 4;
-        };
+    const getPageSize = () => {
+        if (window.innerWidth >= 1536) return 5; // 2xl
+        if (window.innerWidth >= 1280) return 4; // xl
+        if (window.innerWidth >= 1024) return 3; // lg
+        if (window.innerWidth >= 640) return 2;  // sm
+        return 4;
+    };
 
+    const fetchData = useCallback(async () => {
         const response = await fetch(`${ApiEndPointURL}/cars/popular?size=${getPageSize()}`, {
             method: "GET",
             headers: {
@@ -42,9 +43,6 @@ const MainPage = () => {
     useEffect(() => {
         fetchData();
     }, [fetchData]);
-
-
-
 
     // Client-side filtering function with more flexible matching
     const applyClientSideFilters = useCallback((cars: CarCardT[], filters: FilterRequest): CarCardT[] => {
@@ -107,28 +105,28 @@ const MainPage = () => {
 
     const MainContent = () => (
         <>
-
             <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
-            <div className="carCards grid grid-cols-1 gap-y-4 sm:grid-cols-2 sm:gap-x-3 md:grid-cols-4 md:gap-x-4">
-                {isLoading && <>
-                    <span>Loading...</span>
-                </>}
-                {filteredCars?.map((car) => (
-                    <div
-                        id={car.carId}
-                        key={car.carId}
-                        className="col-span-1 sm:col-span-1 md:col-span-1">
+            <div className="carCards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+                {isLoading ? (
+                    <>
+                        {Array.from({ length: getPageSize() }, (_, index) => (
+                            <CarCardSkeleton key={index} />
+                        ))}
+                    </>
+                ) : (
+                    filteredCars.slice(0, getPageSize())?.map((car) => (
                         <CarCard
+                            key={car.carId}
                             carID={car.carId}
                             imageUrl={car.imageUrl}
                             status={car.status}
                             name={car.model}
-                            location={car.location.locationName}
+                            location={car.location}
                             rating={car.carRating}
                             pricePerDay={car.pricePerDay}
                         />
-                    </div>
-                ))}
+                    ))
+                )}
             </div>
             <Button variant="link" className="font-semibold text-sm ml-auto" onClick={() => {
                 navigate("/cars");
@@ -137,19 +135,15 @@ const MainPage = () => {
                 View all cars
             </Button>
 
-            {/*About us */}
             <HotelMap />
-            < AboutUs />
+            <AboutUs />
             <FAQComponent />
         </>
     );
     const isMainPage = location.pathname === "/";
     return (<>
-        <div className="bg-[#FFFBF3] p-8 space-y-12">
-            {/* header */}
-            {/* <Header name={username} email={useremail}/> */}
+        <div className="bg-[#FFFBF3] space-y-12">
             <div className="p-8 sm:p-1 flex flex-col gap-4">
-
                 <FilteringComponent
                     setFilterRequest={handleFilterChange}
                     initialFilters={initialFilters}
