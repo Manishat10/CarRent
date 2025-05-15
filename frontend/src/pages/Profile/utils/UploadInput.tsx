@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import upload from "../../../assets/upload.png";
 import { FiFileText } from "react-icons/fi";
 import { RxCross2 } from "react-icons/rx";
+import { useAlert } from "../../../hooks/useCustomAlert";
 
 interface InputProps {
   labelText: string;
@@ -23,6 +24,7 @@ const UploadInput: React.FC<InputProps> = ({
     errors,
 }) => {
     const [file, setFile] = useState<File | null>(null);
+    const { showAlert, AlertComponent, hideAlert } = useAlert();
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = e.target.files?.[0] || null;
@@ -31,12 +33,37 @@ const UploadInput: React.FC<InputProps> = ({
     };
 
     const handleRemove = () => {
-        setFile(null);
-        onChange(null);
+        showAlert(
+            <div className="flex flex-col items-center gap-6 text-center p-6">
+                <h1 className="text-2xl font-bold">Delete document?</h1>
+                <p className="text-gray-700">
+          You are about to delete the document. Are you sure you want to
+          proceed?
+                </p>
+                <div className="flex justify-center gap-4 w-full mt-4">
+                    <button
+                        className="flex-1 py-2 border border-black rounded-lg text-black hover:bg-black hover:text-white transition"
+                        onClick={() => {
+                            setFile(null);
+                            onChange(null);
+                            hideAlert();
+                        }}
+                    >
+            Delete
+                    </button>
+                    <button
+                        className="flex-1 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+                        onClick={hideAlert}
+                    >
+            Cancel
+                    </button>
+                </div>
+            </div>
+        );
     };
 
     return (
-        <div className={`p-3 pb-3 w-1/2 ${className}`}>
+        <div className={`p-3 pb-3 md:w-1/2 w-full ${className}`}>
             <label
                 htmlFor={inputId}
                 className="block font-inter text-gray-600 text-xs mb-2"
@@ -60,6 +87,7 @@ const UploadInput: React.FC<InputProps> = ({
                         type="button"
                         className="text-gray-500 hover:text-black"
                     >
+                        <AlertComponent />
                         <RxCross2 className="text-xl" />
                     </button>
                 </div>
@@ -74,7 +102,7 @@ const UploadInput: React.FC<InputProps> = ({
                         required={required}
                     />
                     <img src={upload} alt="upload" className="w-6 mx-auto mb-2" />
-                    <p className="text-sm">Click to upload or drag and drop</p>
+                    <p className="md:text-sm text-xs">Click to upload or drag and drop</p>
                 </label>
             )}
 
