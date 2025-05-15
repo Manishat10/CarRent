@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import Input from "../../common/Input/Input.tsx";
 import { Button } from "../../components/Button.tsx";
@@ -9,6 +8,8 @@ import axios from "axios";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/index.ts";
 import Alert from "../../hooks/Alertfile";
+import { Loader2 } from "lucide-react";
+import { ApiEndPointURL } from "../../main.tsx";
 
 const Registration: React.FC = () => {
     const navigate = useNavigate();
@@ -32,10 +33,10 @@ const Registration: React.FC = () => {
     });
 
     const [alert, setAlert] = useState<{
-        type: "success" | "error";
-        message: string;
-        sub?: string;
-    } | null>(null);
+    type: "success" | "error";
+    message: string;
+    sub?: string;
+  } | null>(null);
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -56,19 +57,22 @@ const Registration: React.FC = () => {
             // Check error on each key press
             if (fieldName === "firstName") {
                 if (!value.trim()) newErrors.firstName = "Name is required";
-                else if (!/^[A-Za-z]+$/.test(value.trim())) newErrors.firstName = "Only Latin letters are allowed";
+                else if (!/^[A-Za-z]+$/.test(value.trim()))
+                    newErrors.firstName = "Only Latin letters are allowed";
                 else newErrors.firstName = "";
             }
 
             if (fieldName === "lastName") {
                 if (!value.trim()) newErrors.lastName = "Surname is required";
-                else if (!/^[A-Za-z]+$/.test(value.trim())) newErrors.lastName = "Only Latin letters are allowed";
+                else if (!/^[A-Za-z]+$/.test(value.trim()))
+                    newErrors.lastName = "Only Latin letters are allowed";
                 else newErrors.lastName = "";
             }
 
             if (fieldName === "email") {
                 if (!value.trim()) newErrors.email = "Email is required";
-                else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) newErrors.email = "Invalid email format";
+                else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+                    newErrors.email = "Invalid email format";
                 else newErrors.email = "";
             }
 
@@ -84,9 +88,9 @@ const Registration: React.FC = () => {
                     if (!/[@$!%*?&]/.test(value))
                         missing.push("one special character \n(@$!%*?&)");
                     newErrors.password =
-                        missing.length > 0
-                            ? `Password must contain ${missing.join(", ")}`
-                            : "";
+            missing.length > 0
+                ? `Password must contain ${missing.join(", ")}`
+                : "";
                 }
             }
 
@@ -199,7 +203,7 @@ const Registration: React.FC = () => {
 
             try {
                 const response = await axios.post(
-                    "https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-up",
+                    `${ApiEndPointURL}/auth/sign-up`,
                     newUser
                 );
                 await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -218,7 +222,7 @@ const Registration: React.FC = () => {
                         }
                     } else if (
                         axios.isAxiosError(error) &&
-                        error.response?.status === 400
+            error.response?.status === 400
                     ) {
                         const serverError = error.response?.data?.error;
 
@@ -285,13 +289,13 @@ const Registration: React.FC = () => {
                     />
                 )}
             </div>
-            <div className=" h-screen w-full flex flex-col items-center justify-center md:pl-8 md:pr-8 lg:pl-20 lg:pr-20 xl:pl-22 xl:pr-22 p-5 xl:pt-12 overflow-y-scroll no-scrollbar">
+            <div className=" h-screen w-full flex flex-col items-center justify-center md:pl-8 md:pr-8 lg:pl-20 lg:pr-20 xl:pl-22 xl:pr-22 p-5 xl:pt-12">
                 <div className="text-center registration-header text-3xl lg:text-5xl font-semibold">
                     <h1>Create an account</h1>
                 </div>
                 <div>
                     <p className="text-center text-[#666666] registration-belowh font-normal text-sm md:text-lg pb-2 lg:pb-1 xl:pb-4">
-                        Enter your details below to get started
+            Enter your details below to get started
                     </p>
                 </div>
 
@@ -417,7 +421,7 @@ const Registration: React.FC = () => {
                                 className="flex-1 w-full  bg-transparent text-black border border-black hover:bg-black hover:text-white"
                                 onClick={(e) => handleCancel(e)}
                             >
-                                Cancel
+                Cancel
                             </Button>
                             <Button
                                 variant={"primary-m"}
@@ -435,7 +439,7 @@ const Registration: React.FC = () => {
                         </div>
                         <div className="pb-4">
                             <p className="text-center">
-                                Already here?{" "}
+                Already here?{" "}
                                 <Link to="/login">
                                     <strong>Log in</strong>
                                 </Link>
