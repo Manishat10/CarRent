@@ -4,6 +4,7 @@ import CarCard from "./Card";
 import { FilterRequest } from "../filteringOption/FilteringComponent";
 import Pagination from "../Selection/Pagination";
 import { ApiEndPointURL } from "../../main";
+import CarCardSkeleton from "../skeletons/CarCardSkeleton";
 
 interface ApiCarLocation {
     _id: string;
@@ -170,9 +171,10 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
         <div className="bg-[#FFFBF3] space-y-12">
             <div className="flex flex-col gap-4">
                 {isLoading && (
-                    <div className="text-center py-8">
-                        <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent"></div>
-                        <p className="mt-2">Loading cars...</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+                        {Array.from({ length: pageSize }, (_, index) => (
+                            <CarCardSkeleton key={index} />
+                        ))}
                     </div>
                 )}
 
