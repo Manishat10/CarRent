@@ -10,15 +10,7 @@ exports.handler = async (event) => {
         const parsedCategory = categorySchema.parse(category);
         let data = [];
         await connectDB();
-        const matchStage = {
-            $match: {
-                status: "AVAILABLE",
-                ...(parsedCategory ? { category: parsedCategory } : {})
-            }
-        };
-
-        const finalPipeline = [
-            matchStage,
+        const basePipeline = [
             {
                 $lookup: {
                     from: "locations",
@@ -37,10 +29,11 @@ exports.handler = async (event) => {
                     pricePerDay: 1,
                     serviceRating: 1,
                     status: 1,
-                    location: {
-                        $arrayElemAt: ["$locationDetails", 0]
-                    },
+                    location: { $arrayElemAt: ["$locationDetails.locationName", 0] },
                 },
+            },
+            {
+                $limit: parseInt(size),
             },
             {
                 $sort: {
@@ -48,14 +41,19 @@ exports.handler = async (event) => {
                     serviceRating: -1,
                 }
             },
-            {
-                $limit: parseInt(size)
-            },
         ];
-        data = await Car.aggregate(finalPipeline);
+
+        if (parsedCategory) {
+            data = await Car.aggregate([
+                { $match: { category: parsedCategory } },
+                ...basePipeline
+            ]);
+        } else {
+            data = await Car.aggregate(basePipeline);
+        }
         return formatResponse(200, { content: data });
     } catch (err) {
-        console.error("Parsing or validation error:", err);
-        return formatResponse(500, { error: err.message })
+        console.error("Error Fetching Popular Cars = ", err);
+        return formatResponse(500, { error: "Internal Server Error" });
     }
 };

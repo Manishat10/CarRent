@@ -8,8 +8,10 @@ import org.epam.carrent.context.TestContextManager;
 import org.epam.carrent.context.TestContextUi;
 import org.epam.carrent.pages.HomePage;
 import org.epam.carrent.pages.LoginPage;
+import org.epam.carrent.pojo.ui.User;
 import org.epam.carrent.utils.ConfigReader;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.WebDriver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.testng.Assert;
@@ -29,7 +31,7 @@ public class LoginSteps {
     private final TestContextUi testContextUi;
 
     {
-        testContextUi = TestContextManager.getTestContextUi();
+        testContextUi = TestContextManager.getTestContext();
         loginPage = new LoginPage(testContextUi.getWebDriver());
     }
 

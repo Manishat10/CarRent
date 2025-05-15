@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router";
 import { Button } from "../Button";
 import { useEffect, useState } from "react";
+import CarRentalModal from "../Selection/ModalPopUp";
 
 type CarCardProps = {
     carID: string;
@@ -10,7 +11,6 @@ type CarCardProps = {
     location: string;
     rating: number;
     pricePerDay: number;
-    onViewDetails: () => void;
 };
 
 export default function CarCard({
@@ -21,10 +21,11 @@ export default function CarCard({
     location,
     rating,
     pricePerDay,
-    onViewDetails,
 }: CarCardProps) {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
     function onBook(e: React.MouseEvent<HTMLButtonElement>): void {
         e.preventDefault();
         navigate("/cars/booking", {
@@ -37,6 +38,7 @@ export default function CarCard({
             }
         });
     }
+
     useEffect(() => {
         setIsLoading(true);
         const img = new Image();
@@ -51,6 +53,14 @@ export default function CarCard({
             setIsLoading(false);
         };
     }, [imageUrl]);
+
+    function handleViewDetail() {
+        setIsModalOpen(true);
+    }
+
+    function handleCloseModal() {
+        setIsModalOpen(false);
+    }
 
     return (
         <div className="rounded-lg bg-gray-soft p-4 space-y-3 h-full flex flex-col justify-between" id={carID}>
@@ -79,9 +89,14 @@ export default function CarCard({
                 <Button variant="secondary-s" onClick={onBook}>
                     Book the car - ${pricePerDay}/day
                 </Button>
-                <Button variant="link" onClick={onViewDetails} className="text-sm mx-auto block">
+                <Button variant="link" className="text-sm mx-auto block" onClick={handleViewDetail}>
                     See more details
                 </Button>
+                <CarRentalModal
+                    isOpen={isModalOpen}
+                    onClose={handleCloseModal}
+                    carId={carID}
+                />
             </div>
         </div>
     );

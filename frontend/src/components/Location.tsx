@@ -1,13 +1,6 @@
-import React, { useState, useEffect, useTransition } from "react";
-import { ApiEndPointURL } from "../main";
-const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-interface LocationType {
-    locationId: string;
-    locationName: string;
-    locationAddress: string;
-    locationMap: string;
-}
 
+import React, { useState } from "react";
+import locations from "../assets/JSON/locations.json";
 const Location: React.FC = () => {
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [locations, setLocations] = useState<LocationType[]>([]);
@@ -98,7 +91,9 @@ const Location: React.FC = () => {
                 </div>
             </div>
         </div>
+
     );
 };
 
 export default Location;
+

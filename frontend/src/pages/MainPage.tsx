@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { CarApiResponse, CarCardT } from "../types/car/car";
+import { CarCardT } from "../types/car/car";
 import CarCard from "../components/car/Card";
 import { Button } from "../components/Button";
 import { useLocation, useNavigate } from "react-router";
@@ -7,7 +7,7 @@ import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
 import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
 import CarsPage from "../components/car/CarsPage";
-import Location from "../components/Location";
+import HotelMap from "../components/Location";
 import { ApiEndPointURL } from "../main";
 import CarCardSkeleton from "../components/skeletons/CarCardSkeleton";
 
@@ -19,10 +19,6 @@ const MainPage = () => {
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const navigate = useNavigate();
 
-    useEffect(() => {
-        console.log("Filter Request", filterRequest);
-    });
-
     const getPageSize = () => {
         if (window.innerWidth >= 1536) return 5; // 2xl
         if (window.innerWidth >= 1280) return 4; // xl
@@ -32,11 +28,7 @@ const MainPage = () => {
     };
 
     const fetchData = useCallback(async () => {
-        const reqData = {
-            "page": 1,
-            "size": getPageSize()
-        };
-        const response = await fetch(`${ApiEndPointURL}/cars/popular?size=${reqData.size}`, {
+        const response = await fetch(`${ApiEndPointURL}/cars/popular?size=${getPageSize()}`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"
@@ -44,10 +36,7 @@ const MainPage = () => {
         });
         setIsLoading(true);
         const data = await response.json();
-        setFilteredCars(data.content?.map((car: CarApiResponse): CarCardT => ({
-            ...car,
-            location: car?.location?.locationName,
-        })));
+        setFilteredCars(data.content);
         setIsLoading(false);
     }, []);
 
@@ -68,7 +57,7 @@ const MainPage = () => {
         const filtered = cars.filter(car => {
             // Match pickup location (case insensitive)
             if (filters.pickupLocationId && car.location &&
-                car.location.toLowerCase() !== filters.pickupLocationId.toLowerCase()) {
+                car.location._id.toLowerCase() !== filters.pickupLocationId.toLowerCase()) {
                 return false;
             }
 
@@ -115,65 +104,52 @@ const MainPage = () => {
     }, [filteredCars, applyClientSideFilters]);
 
     const MainContent = () => (
-        <div className="space-y-12">
-            <div className="space-y-6">
-                <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
-                <div className="carCards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
-                    {isLoading ? (
-                        <>
-                            {Array.from({ length: getPageSize() }, (_, index) => (
-                                <CarCardSkeleton key={index} />
-                            ))}
-                        </>
-                    ) : (
-                        filteredCars.slice(0, getPageSize())?.map((car) => (
-                            <CarCard
-                                key={car.carId}
-                                carID={car.carId}
-                                imageUrl={car.imageUrl}
-                                status={car.status}
-                                name={car.model}
-                                location={car.location}
-                                rating={car.carRating}
-                                pricePerDay={car.pricePerDay}
-                                onViewDetails={() => console.log(`Viewing details for ${car.model}`)}
-                            />
-                        ))
-                    )}
-                </div>
-                <div className="flex justify-end">
-                    <Button
-                        variant="link"
-                        type="button"
-                        className="font-semibold text-sm"
-                        onClick={() => {
-                            navigate("/cars");
-                            setFilterRequest(initialFilters);
-                        }}
-                    >
-                        View all cars
-                    </Button>
-                </div>
+        <>
+            <h1 className="text-[22px] font-normal text-gray-medium">(POPULAR CARS)</h1>
+            <div className="carCards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+                {isLoading ? (
+                    <>
+                        {Array.from({ length: getPageSize() }, (_, index) => (
+                            <CarCardSkeleton key={index} />
+                        ))}
+                    </>
+                ) : (
+                    filteredCars.slice(0, getPageSize())?.map((car) => (
+                        <CarCard
+                            key={car.carId}
+                            carID={car.carId}
+                            imageUrl={car.imageUrl}
+                            status={car.status}
+                            name={car.model}
+                            location={car.location}
+                            rating={car.carRating}
+                            pricePerDay={car.pricePerDay}
+                        />
+                    ))
+                )}
             </div>
+            <Button variant="link" className="font-semibold text-sm ml-auto" onClick={() => {
+                navigate("/cars");
+                setFilterRequest(initialFilters);
+            }}>
+                View all cars
+            </Button>
 
-            <div className="space-y-12">
-                <AboutUs />
-                <Location />
-                <FAQComponent />
-            </div>
-        </div>
+            <HotelMap />
+            <AboutUs />
+            <FAQComponent />
+        </>
     );
     const isMainPage = location.pathname === "/";
     return (<>
-        <div className="bg-[#FFFBF3] p-8">
-            <div className="space-y-12">
+        <div className="bg-[#FFFBF3] space-y-12">
+            <div className="p-8 sm:p-1 flex flex-col gap-4">
                 <FilteringComponent
                     setFilterRequest={handleFilterChange}
                     initialFilters={initialFilters}
                 />
                 {isMainPage ? <MainContent /> : <CarsPage filter={filterRequest} />}
-            </div>
-        </div>
+            </div></div>
     </>);
 };
 

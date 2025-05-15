@@ -5,8 +5,8 @@ import { MenuItem } from "../../../types/Header/menu";
 import { MenuProps } from "../../../types/Header/menu";
 
 const Menu: React.FC<MenuProps> = ({ role_type }) => {
-  const location = useLocation();
-  let menuItems: MenuItem[] = [];
+    const location = useLocation();
+    let menuItems: MenuItem[] = [];
 
   switch (role_type) {
     case "Admin":
@@ -39,11 +39,7 @@ const Menu: React.FC<MenuProps> = ({ role_type }) => {
     <div className="p-5 menu">
       <ul className="flex flex-col md:flex-row justify-center items-center gap-4 md:gap-6 text-sm md:text-base">
         {menuItems.map((item, index) => {
-          // const isActive = location.pathname === item.link;
-          const isActive =
-            item.link === "/"
-              ? location.pathname === item.link
-              : location.pathname.startsWith(item.link);
+          const isActive = location.pathname === item.link;
           return (
             <li key={index} className="w-full md:w-auto">
               <NavLink

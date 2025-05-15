@@ -10,9 +10,9 @@ const MainLayout = () => {
 
     return (
         <>
-            <main>
+            <main className="">
                 <Header />
-                <div className="min-md:pt-20 max-md:pt-20 sm:px-6 px-10">
+                <div className="pt-20 min-md:pt-26 max-md:pt-26 px-2 sm:px-6">
                     <Outlet />
                 </div>
                 <Footer role={role} />

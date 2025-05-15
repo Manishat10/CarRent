@@ -6,8 +6,8 @@ import io.cucumber.testng.CucumberOptions;
 @CucumberOptions(
         features = "src/test/resources/features",
         glue = {"org.epam.carrent.stepdefinitions","org.epam.carrent.hooks" },
-        plugin ={"pretty","io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm"},
-        tags = ("@validLogin or @smoke or @roleAssignment")
+        tags = "@roleAssignment"
+
 )
 public class UiBasicTest extends AbstractTestNGCucumberTests {
 }

@@ -1,208 +1,234 @@
 const { MongoClient, ObjectId } = require('mongodb');
 
-// MongoDB connection string
-const uri = process.env.MONGODB_URI;
-const dbName = process.env.DB_NAME;
-const carsCollection = 'cars';
-const locationsCollection = 'locations';
-const bookingsCollection = 'bookings'; // Assuming you have this collection
+// MongoDB connection details - should be in environment variables
+let cachedDb = null;
+const MONGODB_URI = process.env.MONGODB_URI;
+const DB_NAME = process.env.DB_NAME || 'userDB';
 
-exports.handler = async (event) => {
-    console.log('Event received:', JSON.stringify(event));
+async function connectToDatabase() {
+  if (cachedDb) {
+    return cachedDb;
+  }
+  
+  const client = await MongoClient.connect(MONGODB_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+  });
+  
+  const db = client.db(DB_NAME);
+  cachedDb = db;
+  return db;
+}
+
+/**
+ * Lambda handler for the cars_list function
+ * This handles GET requests to the /cars endpoint with filtering
+ */
+exports.handler = async (event, context) => {
+  // Set context.callbackWaitsForEmptyEventLoop to false to reuse the MongoDB connection
+  context.callbackWaitsForEmptyEventLoop = false;
+  
+  console.log('Received event:', JSON.stringify(event, null, 2));
+  
+  try {
+    // Connect to MongoDB
+    const db = await connectToDatabase();
     
-    // Extract query parameters
+    // Parse query parameters for filtering
     const queryParams = event.queryStringParameters || {};
-    
-    // Pagination parameters
-    const page = parseInt(queryParams.page) || 1;
-    const size = parseInt(queryParams.size) || 8;
-    const skip = (page - 1) * size;
     
     // Build filter object based on query parameters
     const filter = {};
     
-    // Location filter - consider both pickup and drop-off locations
-    // Since they are the same in your system, we'll use either one if provided
-    if (queryParams.pickupLocationId || queryParams.dropOffLocationId) {
-        const locationId = queryParams.pickupLocationId || queryParams.dropOffLocationId;
-        filter['location'] = new ObjectId(locationId);
+    // Filter by model (partial match, case insensitive)
+    if (queryParams.model) {
+      filter.model = { $regex: queryParams.model, $options: 'i' };
     }
     
-    // Car category filter
+    // Filter by category
     if (queryParams.category) {
-        filter.category = queryParams.category;
+      filter.category = queryParams.category.toUpperCase();
     }
     
-    // Gearbox type filter
-    if (queryParams.gearBoxType) {
-        filter.gearBoxType = queryParams.gearBoxType;
+    // Filter by status
+    if (queryParams.status) {
+      filter.status = queryParams.status.toUpperCase();
     }
     
-    // Fuel type filter
-    if (queryParams.fuelType) {
-        filter.fuelType = queryParams.fuelType;
-    }
-    
-    // Price range filter
+    // Filter by price range
     if (queryParams.minPrice || queryParams.maxPrice) {
-        filter.pricePerDay = {};
-        
-        if (queryParams.minPrice) {
-            filter.pricePerDay.$gte = parseInt(queryParams.minPrice);
-        }
-        
-        if (queryParams.maxPrice) {
-            filter.pricePerDay.$lte = parseInt(queryParams.maxPrice);
-        }
+      filter.pricePerDay = {};
+      if (queryParams.minPrice) {
+        filter.pricePerDay.$gte = parseInt(queryParams.minPrice);
+      }
+      if (queryParams.maxPrice) {
+        filter.pricePerDay.$lte = parseInt(queryParams.maxPrice);
+      }
     }
     
-    // Always filter for available cars
-    filter.status = 'AVAILABLE';
+    // Filter by gear box type
+    if (queryParams.gearBoxType) {
+      filter.gearBoxType = queryParams.gearBoxType.toUpperCase();
+    }
     
-    console.log('Filter criteria:', JSON.stringify(filter));
+    // Filter by fuel type
+    if (queryParams.fuelType) {
+      filter.fuelType = queryParams.fuelType.toUpperCase();
+    }
     
-    let client;
-    try {
-        // Connect to MongoDB
-        client = new MongoClient(uri);
-        await client.connect();
+    // Filter by location - improved handling
+    if (queryParams.locationId) {
+      try {
+        // Try to convert to ObjectId first
+        filter.location = new ObjectId(queryParams.locationId);
+        console.log(`Filtering by location ObjectId: ${filter.location}`);
+      } catch (e) {
+        // If that fails, try string comparison as fallback
+        console.warn(`Could not convert locationId to ObjectId: ${queryParams.locationId}`);
+        console.warn(`Falling back to string comparison`);
+        filter.location = queryParams.locationId;
+      }
+    }
+    
+    // Filter by minimum rating
+    if (queryParams.minRating) {
+      filter.carRating = { $gte: parseFloat(queryParams.minRating) };
+    }
+    
+    // Filter by date range (for availability)
+    if (queryParams.startDate && queryParams.endDate) {
+      const startDate = new Date(queryParams.startDate);
+      const endDate = new Date(queryParams.endDate);
+      
+      if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
+        // We need to find cars that are not booked during this period
+        // For now, we'll just filter out cars that are already BOOKED
+        if (!filter.status) {
+          filter.status = "AVAILABLE";
+        }
         
-        const database = client.db(dbName);
-        const carsCol = database.collection(carsCollection);
-        const locationsCol = database.collection(locationsCollection);
-        
-        // Handle date filtering if pickup and drop-off dates are provided
-        if (queryParams.pickupDateTime && queryParams.dropOffDateTime) {
-            const pickupDate = new Date(queryParams.pickupDateTime);
-            const dropOffDate = new Date(queryParams.dropOffDateTime);
-            
-            // First, get all cars that match our basic filters
-            const eligibleCars = await carsCol.find(filter).toArray();
-            const eligibleCarIds = eligibleCars.map(car => car._id);
-            
-            // Find bookings that overlap with the requested period
-            const bookingsCol = database.collection(bookingsCollection);
-            const overlappingBookings = await bookingsCol.find({
-                carId: { $in: eligibleCarIds },
-                $or: [
-                    // Booking starts during requested period
-                    {
-                        startDate: { $lte: dropOffDate },
-                        endDate: { $gte: pickupDate }
-                    },
-                    // Booking ends during requested period
-                    {
-                        startDate: { $lte: dropOffDate },
-                        endDate: { $gte: pickupDate }
-                    },
-                    // Booking encompasses requested period
-                    {
-                        startDate: { $lte: pickupDate },
-                        endDate: { $gte: dropOffDate }
-                    }
-                ]
-            }).toArray();
-            
-            // Get IDs of booked cars
-            const bookedCarIds = overlappingBookings.map(booking => booking.carId.toString());
-            
-            // Filter out booked cars
-            const availableCarIds = eligibleCarIds
-                .map(id => id.toString())
-                .filter(id => !bookedCarIds.includes(id))
-                .map(id => new ObjectId(id));
-            
-            // If no cars are available for the date range, return empty result
-            if (availableCarIds.length === 0) {
-                return {
-                    statusCode: 200,
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Access-Control-Allow-Origin': '*'
-                    },
-                    body: JSON.stringify({
-                        content: [],
-                        currentPage: page,
-                        totalElements: 0,
-                        totalPages: 0
-                    })
-                };
+        console.log(`Filtering for cars available between ${startDate} and ${endDate}`);
+      }
+    }
+    
+    console.log('Applying filter:', JSON.stringify(filter, (key, value) => {
+      // Handle ObjectId serialization for logging
+      if (value && value.constructor && value.constructor.name === 'ObjectId') {
+        return value.toString();
+      }
+      return value;
+    }));
+    
+    // Use aggregation to join cars with locations
+    const aggregationPipeline = [
+      {
+        $match: filter  // Apply filters before the lookup for better performance
+      },
+      {
+        $lookup: {
+          from: "locations",
+          localField: "location",
+          foreignField: "_id",
+          as: "locationDetails"
+        }
+      },
+      {
+        $unwind: {
+          path: "$locationDetails",
+          preserveNullAndEmptyArrays: true
+        }
+      },
+      {
+        $project: {
+          carId: { $toString: "$_id" },
+          model: 1,
+          category: 1,
+          pricePerDay: { $toString: "$pricePerDay" },
+          status: 1,
+          gearBoxType: 1,
+          fuelType: 1,
+          imageUrl: { $arrayElemAt: ["$images", 0] },
+          images: 1,
+          engineCapacity: 1,
+          fuelConsumption: 1,
+          passengerCapacity: 1,
+          climateControl: 1,
+          carRating: { $toString: "$carRating" },
+          serviceRating: { $toString: "$serviceRating" },
+          locationId: { $toString: "$location" },
+          location: {
+            $cond: {
+              if: { $ifNull: ["$locationDetails", false] },
+              then: {
+                id: { $toString: "$locationDetails._id" },
+                name: "$locationDetails.locationName",
+                address: "$locationDetails.locationAddress",
+                mapQuery: "$locationDetails.locationMapQuery"
+              },
+              else: ","
             }
-            
-            // Update our filter to only include available cars
-            filter._id = { $in: availableCarIds };
+          }
         }
-        
-        // Get total count for pagination
-        const totalElements = await carsCol.countDocuments(filter);
-        const totalPages = Math.ceil(totalElements / size);
-        
-        // Get cars with pagination
-        const cars = await carsCol.find(filter)
-            .skip(skip)
-            .limit(size)
-            .toArray();
-        
-        // Get location details for all cars
-        const locationIds = cars
-            .map(car => car.location)
-            .filter(id => id) // Filter out undefined/null
-            .map(id => new ObjectId(id));
-        
-        let locations = {};
-        if (locationIds.length > 0) {
-            const locationDocs = await locationsCol.find({ _id: { $in: locationIds } }).toArray();
-            locations = locationDocs.reduce((acc, loc) => {
-                acc[loc._id.toString()] = `${loc.country || ''}, ${loc.city || ''}`.trim();
-                return acc;
-            }, {});
-        }
-        
-        // Transform data to match expected response format
-        const content = cars.map(car => {
-            const locationId = car.location ? car.location.toString() : null;
-            return {
-                carId: car._id.toString(),
-                model: car.model,
-                pricePerDay: car.pricePerDay.toString(),
-                status: car.status,
-                imageUrl: car.images && car.images.length > 0 ? car.images[0] : null,
-                carRating: car.carRating ? car.carRating.toString() : "0",
-                serviceRating: car.serviceRating ? car.serviceRating.toString() : "0",
-                location: locationId && locations[locationId] ? locations[locationId] : "Unknown"
-            };
-        });
-        // Create response object
-        const response = {
-            content,
-            currentPage: page,
-            totalElements,
-            totalPages
-        };
-        return {
-            statusCode: 200,
-            headers: {
-                'Content-Type': 'application/json',
-                'Access-Control-Allow-Origin': '*'
-            },
-            body: JSON.stringify(response)
-        };
-    } catch (error) {
-        console.error('Error:', error);
-        return {
-            statusCode: 500,
-            headers: {
-                'Content-Type': 'application/json',
-                'Access-Control-Allow-Origin': '*'
-            },
-            
-            body: JSON.stringify({ 
-                message: 'Internal server error',
-                error: error.message 
-            })
-        };
-    } finally {
-        // Close the connection
-        if (client) await client.close();
+      }
+    ];
+    
+    // Add sorting if requested
+    if (queryParams.sortBy) {
+      const sortDirection = queryParams.sortOrder === 'desc' ? -1 : 1;
+      const sortField = queryParams.sortBy;
+      aggregationPipeline.push({ $sort: { [sortField]: sortDirection } });
+    } else {
+      // Default sorting by price if no sort specified
+      aggregationPipeline.push({ $sort: { pricePerDay: 1 } });
     }
+    
+    
+    // Execute the aggregation pipeline
+    const allCars = await db.collection('cars').aggregate(aggregationPipeline).toArray();
+    
+    console.log(`Retrieved ${allCars.length} cars with location details after filtering`);
+    
+    // Calculate pagination information
+    const page = parseInt(queryParams.page || 1);
+    const size = parseInt(queryParams.size || 10);
+    const totalElements = allCars.length;
+    const totalPages = Math.ceil(totalElements / size);
+    
+
+    // Apply pagination
+    const startIndex = (page - 1) * size;
+    const endIndex = startIndex + size;
+    const paginatedCars = allCars.slice(startIndex, endIndex);
+    
+    // Return successful response
+    return {
+      statusCode: 200,
+      headers: {
+        'Access-Control-Allow-Origin': '*', // Enable CORS
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        content: paginatedCars,
+        currentPage: page,
+        totalElements: totalElements,
+        totalPages: totalPages
+      })
+    };
+  } catch (error) {
+    console.error('Error fetching cars with locations:', error);
+    
+    // Return error response
+    return {
+      statusCode: 500,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        success: false,
+        message: 'Error fetching cars with location details',
+        error: error.message
+      })
+    };
+  }
 };

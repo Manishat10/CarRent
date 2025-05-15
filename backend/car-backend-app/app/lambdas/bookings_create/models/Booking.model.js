@@ -11,6 +11,11 @@ const bookingSchema = new mongoose.Schema({
         ref: "User",
         required: true
     },
+    supportAgent: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "SupportAgent",
+        default: null
+    },
     status: {
         type: String,
         required: true,

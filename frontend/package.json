@@ -4,7 +4,7 @@
     "version": "0.0.0",
     "type": "module",
     "scripts": {
-        "dev": "vite --host",
+        "dev": "vite",
         "build": "tsc -b && vite build",
         "lint": "eslint --fix",
         "preview": "vite preview",
@@ -14,7 +14,7 @@
     "dependencies": {
         "@emotion/react": "^11.14.0",
         "@emotion/styled": "^11.14.0",
-        "@mui/material": "^7.0.2",
+        "@mui/material": "^7.1.0",
         "@reduxjs/toolkit": "^2.7.0",
         "@tabler/icons": "^3.31.0",
         "@tailwindcss/vite": "^4.1.4",
@@ -25,6 +25,7 @@
         "date-fns": "^4.1.0",
         "framer-motion": "^12.7.4",
         "json-server": "^1.0.0-beta.3",
+        "jwt-decode": "^4.0.0",
         "lucide-react": "^0.503.0",
         "react": "^19.1.0",
         "react-day-picker": "^9.6.7",

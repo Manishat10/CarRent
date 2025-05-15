@@ -31,7 +31,7 @@ const Footer: React.FC<FooterProps> = ({ role }) => {
                         {links.map((link) => (
                             <a
                                 key={link}
-                                href="#"
+                                href={`${link.replace(/\s+/g, "").toLowerCase()}`}
                             >
                                 {link}
                             </a>
