@@ -11,8 +11,9 @@ type CarCardProps = {
     location: string;
     rating: number;
     pricePerDay: number;
+    onViewDetails: () => void;
 };
-
+ 
 export default function CarCard({
     carID,
     imageUrl,
@@ -21,11 +22,17 @@ export default function CarCard({
     location,
     rating,
     pricePerDay,
+    onViewDetails,
 }: CarCardProps) {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
-
+ 
+    // Add this to debug the carID
+    useEffect(() => {
+        console.log(`CarCard initialized with carID: ${carID}`);
+    }, [carID]);
+ 
     function onBook(e: React.MouseEvent<HTMLButtonElement>): void {
         e.preventDefault();
         navigate("/cars/booking", {
@@ -38,7 +45,7 @@ export default function CarCard({
             }
         });
     }
-
+ 
     useEffect(() => {
         setIsLoading(true);
         const img = new Image();
@@ -53,15 +60,19 @@ export default function CarCard({
             setIsLoading(false);
         };
     }, [imageUrl]);
-
+ 
     function handleViewDetail() {
+        console.log(`Opening modal for car ID: ${carID}`);
         setIsModalOpen(true);
+        if (onViewDetails) {
+            onViewDetails();
+        }
     }
-
+ 
     function handleCloseModal() {
         setIsModalOpen(false);
     }
-
+ 
     return (
         <div className="rounded-lg bg-gray-soft p-4 space-y-3 h-full flex flex-col justify-between" id={carID}>
             <div className="relative">
@@ -74,7 +85,7 @@ export default function CarCard({
                     {status.toLowerCase().slice(0, 1).toUpperCase() + status.toLowerCase().slice(1)}
                 </div>
             </div>
-
+ 
             <div className="space-y-1">
                 <div className="flex justify-between items-center">
                     <h3 className="font-normal text-lg line-clamp-1">{name}</h3>
@@ -89,19 +100,22 @@ export default function CarCard({
                 <Button variant="secondary-s" onClick={onBook}>
                     Book the car - ${pricePerDay}/day
                 </Button>
-                <Button variant="link" className="text-sm mx-auto block" onClick={handleViewDetail}>
+                <Button variant="link" onClick={handleViewDetail} className="text-sm mx-auto block">
                     See more details
                 </Button>
-                <CarRentalModal
-                    isOpen={isModalOpen}
-                    onClose={handleCloseModal}
-                    carId={carID}
-                />
+                {/* Only render the modal when it's open to avoid unnecessary API calls */}
+                {isModalOpen && (
+                    <CarRentalModal
+                        isOpen={isModalOpen}
+                        onClose={handleCloseModal}
+                        carId={carID}
+                    />
+                )}
             </div>
         </div>
     );
 }
-
+ 
 function LoaderImage() {
     return (
         <div className="w-full h-40 bg-gray-soft animate-pulse rounded-[6px]">

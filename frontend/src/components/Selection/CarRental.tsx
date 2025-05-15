@@ -8,45 +8,46 @@ import { RiSpeedUpLine } from "react-icons/ri";
 import { TbCarFan } from "react-icons/tb";
 import { PiEngine } from "react-icons/pi";
 import { format } from "date-fns";
-import DateRangePicker from "../filteringOption/DateRangePicker";
 import { useNavigate } from "react-router-dom";
+import DateRangePicker from "../filteringOption/DateRangePicker";
 
+ 
 // Import a local placeholder image to prevent API calls
 const PLACEHOLDER_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
-
+ 
 // Define TypeScript interfaces
 interface CarSpecifications {
-    transmission: string;
-    engine: string;
-    fuel: string;
-    seats: string;
-    consumption: string;
-    features: string[];
+  transmission: string;
+  engine: string;
+  fuel: string;
+  seats: string;
+  consumption: string;
+  features: string[];
 }
-
+ 
 export interface CarInfo {
-    name: string;
-    location: string;
-    rating: number;
-    available: boolean;
-    specifications: CarSpecifications;
-    price: number;
+  name: string;
+  location: string;
+  rating: number;
+  available: boolean;
+  specifications: CarSpecifications;
+  price: number;
 }
-
+ 
 export interface BookingDates {
-    startDate: Date | undefined;
-    endDate: Date | undefined;
-    pickupTime: string;
-    dropoffTime: string;
+  startDate: Date | undefined;
+  endDate: Date | undefined;
+  pickupTime: string;
+  dropoffTime: string;
 }
-
+ 
 interface CarRentalProps {
-    carInfo: CarInfo;
-    images: string[];
-    bookingDates: BookingDates;
-    onBookingDatesChange: (dates: BookingDates) => void;
+  carInfo: CarInfo;
+  images: string[];
+  bookingDates: BookingDates;
+  onBookingDatesChange: (dates: BookingDates) => void;
 }
-
+ 
 const CarRental: React.FC<CarRentalProps> = ({
     carInfo,
     images,
@@ -57,16 +58,16 @@ const CarRental: React.FC<CarRentalProps> = ({
     // State to track the currently selected image
     const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
     const [isDatePickerOpen, setIsDatePickerOpen] = useState<boolean>(false);
-
+ 
     // Create a state to track valid images
     const [validImages, setValidImages] = useState<boolean[]>(images.map(() => true));
-
+ 
     // Format dates for display
     const formatDateDisplay = (date: Date | undefined): string => {
         if (!date) return "";
         return format(date, "MMMM d");
     };
-
+ 
     // Handle date picker changes
     const handleDateChange = (
         startDate: Date | undefined,
@@ -82,28 +83,28 @@ const CarRental: React.FC<CarRentalProps> = ({
         };
         onBookingDatesChange(newDates);
     };
-
+ 
     // Calculate total days and price
     const calculateTotalDays = (): number => {
         if (!bookingDates.startDate || !bookingDates.endDate) return 1;
-
+ 
         const start = new Date(bookingDates.startDate);
         const end = new Date(bookingDates.endDate);
         const diffTime = Math.abs(end.getTime() - start.getTime());
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         return diffDays || 1; // Minimum 1 day
     };
-
+ 
     const totalDays = calculateTotalDays();
     const totalPrice = carInfo.price * totalDays;
-
+ 
     // Handle image error once and mark it as invalid
     const handleImageError = (index: number) => {
         const newValidImages = [...validImages];
         newValidImages[index] = false;
         setValidImages(newValidImages);
     };
-
+ 
     // Get image source with fallback to placeholder
     const getImageSrc = (index: number) => {
         if (index >= 0 && index < images.length && validImages[index]) {
@@ -111,7 +112,7 @@ const CarRental: React.FC<CarRentalProps> = ({
         }
         return PLACEHOLDER_IMAGE;
     };
-
+ 
     // Handle booking button click
     const handleBooking = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.preventDefault();
@@ -130,7 +131,7 @@ const CarRental: React.FC<CarRentalProps> = ({
             }
         });
     };
-
+ 
     return (
         <div className="car-rental-container">
             <div className="car-gallery">
@@ -161,7 +162,7 @@ const CarRental: React.FC<CarRentalProps> = ({
                     </div>
                 </div>
             </div>
-
+ 
             <div className="car-details">
                 <div className="car-header">
                     <div className="car-title-rating">
@@ -173,7 +174,7 @@ const CarRental: React.FC<CarRentalProps> = ({
                     </div>
                     <div className="location">{carInfo.location}</div>
                 </div>
-
+ 
                 <div className="specifications">
                     <div className="spec-item">
                         <span className="spec-icon"><TbManualGearbox /></span>
@@ -204,7 +205,7 @@ const CarRental: React.FC<CarRentalProps> = ({
                         ))
                     }
                 </div>
-
+ 
                 <div className="booking-section">
                     <div className="date-selection-container">
                         <div className="date-picker-fields">
@@ -231,7 +232,7 @@ const CarRental: React.FC<CarRentalProps> = ({
                                 </div>
                             </div>
                         </div>
-
+ 
                         {isDatePickerOpen && (
                             <div className="date-picker-modal">
                                 <div className="date-picker-overlay" onClick={() => setIsDatePickerOpen(false)}></div>
@@ -246,7 +247,7 @@ const CarRental: React.FC<CarRentalProps> = ({
                             </div>
                         )}
                     </div>
-
+ 
                     <button
                         className="book-button"
                         onClick={handleBooking}
@@ -259,5 +260,5 @@ const CarRental: React.FC<CarRentalProps> = ({
         </div>
     );
 };
-
+ 
 export default CarRental;
