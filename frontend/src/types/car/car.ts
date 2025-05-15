@@ -3,13 +3,15 @@ export type CarCardT = {
     model: string;
     imageUrl: string;
     carRating: number;
-    location: string;
+    location: {
+        _id: string;
+        locationName: string;
+        locationAddress: string;
+        locationMapQuery: string;
+    };
     status: string;
     pricePerDay: number;
     category?: string;
     gearBoxType?: string;
     fuelType?: string;
-
-
-
 }

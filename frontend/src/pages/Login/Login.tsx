@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from "react";
 import Input from "../../common/Input/Input";
 import { Button } from "../../components/Button";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { IoMdEye, IoMdEyeOff } from "react-icons/io";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store";
 import Alert from "../../hooks/Alertfile";
 import { loginSuccess } from "../../store/User/userSlice.ts";
+import { Loader2 } from "lucide-react";
 
 const Login: React.FC = () => {
     const registeredSuccess = localStorage.getItem("registerSuccess");
@@ -133,17 +134,14 @@ const Login: React.FC = () => {
                     "https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/auth/sign-in",
                     loginData
                 );
-                const { user } = response.data;
-                await new Promise((resolve) => setTimeout(resolve, 2000));
-
+                const { user } = await response.data;
+                console.log(user);
                 localStorage.setItem("token", user.idToken);
                 localStorage.setItem("userName", user.username);
                 localStorage.setItem("userId", user.userId);
                 localStorage.setItem("userEmail", formData.email);
                 localStorage.setItem("imageUrl", user.userImageUrl);
                 localStorage.setItem("role", user.role);
-                // added because it's not getting stored in redux
-                // Dispatch login success action to Redux store
                 dispatch(
                     loginSuccess({
                         isAuth: true,

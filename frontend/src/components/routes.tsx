@@ -11,7 +11,6 @@ import { useLayoutEffect } from "react";
 import AuthLayout from "../layouts/AuthLayout";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
 
-
 const AppRoutes = () => {
     const location = useLocation();
 

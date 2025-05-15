@@ -1,7 +1,7 @@
 // components/Selection/ModalPopUp.tsx
 import React, { useState, useEffect } from "react";
-import "../CarRental.css";
-import CarRental, { BookingDates, CarInfo } from "../CarRental";
+import "./CarRental.css";
+import CarRental, { BookingDates, CarInfo } from "./CarRental";
 
 interface CarRentalModalProps {
     isOpen: boolean;
