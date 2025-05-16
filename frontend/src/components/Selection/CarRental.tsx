@@ -10,6 +10,7 @@ import { PiEngine } from "react-icons/pi";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import DateRangePicker from "../filteringOption/DateRangePicker";
+import { Button } from "../Button";
 
 
 // Import a local placeholder image to prevent API calls
@@ -132,6 +133,13 @@ const CarRental: React.FC<CarRentalProps> = ({
         });
     };
 
+
+
+
+
+
+    
+
     return (
         <div className="car-rental-container">
             <div className="car-gallery">
@@ -248,13 +256,12 @@ const CarRental: React.FC<CarRentalProps> = ({
                         )}
                     </div>
 
-                    <button
-                        className="book-button"
-                        onClick={handleBooking}
-                    >
-                        Book the car - ${carInfo.price}/day
-                        {totalDays > 1 && ` (Total: $${totalPrice} for ${totalDays} days)`}
-                    </button>
+                    <div className="mt-auto space-y-2">
+                        <Button variant="primary-m" onClick={handleBooking}>
+                            Book the car - ${carInfo.price}/day
+                            {totalDays > 1 && ` (Total: $${totalPrice})`}
+                        </Button>
+                    </div>
                 </div>
             </div>
         </div>
