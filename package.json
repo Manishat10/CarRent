@@ -6,6 +6,5 @@
         "prepare": "husky"
     },
     "dependencies": {
-        "mongodb": "^6.16.0"
     }
 }
