@@ -138,7 +138,7 @@ const CarRental: React.FC<CarRentalProps> = ({
 
 
 
-    
+
 
     return (
         <div className="car-rental-container">

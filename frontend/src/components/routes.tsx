@@ -6,6 +6,7 @@ import MainPage from "../pages/MainPage";
 import Support from "../pages/dummy pages/Support";
 import Admin from "../pages/dummy pages/Admin";
 import Booking_Status from "../pages/my booking/Booking_Status";
+// import AdminPage from "../pages/AdminPage";
 import CarBookingsPage from "../pages/cars/bookings/page";
 import { useLayoutEffect } from "react";
 import AuthLayout from "../layouts/AuthLayout";
@@ -31,6 +32,8 @@ const AppRoutes = () => {
                     <Route path="/support" element={<Support />} />
                     <Route path="/admin" element={<Admin />} />
                     <Route path="/mybookings" element={<Booking_Status />} />
+                    {/* <Route path="/admin" element={<AdminPage />} /> */}
+                    <Route path="/mybooking" element={<Booking_Status />} />
                     <Route path="/cars/booking" element={<CarBookingsPage />} />
                     <Route path="/cars" element={<MainPage />} />
                     <Route path="/profile" element={<Profile />} />

@@ -3,10 +3,15 @@ import { CarCardT } from "../../types/car/car";
 import CarCard from "./Card";
 import { FilterRequest } from "../filteringOption/FilteringComponent";
 import Pagination from "../Selection/Pagination";
+import { ApiEndPointURL } from "../../main";
 
 // Define interfaces for API response types
 interface ApiCarLocation {
-  $oid: string;
+  id?: string;
+  name?: string;
+  address?: string;
+  mapQuery?: string;
+  $oid?: string;
 }
 
 interface ApiCar {
@@ -26,6 +31,7 @@ interface ApiCar {
   carRating: number;
   serviceRating: number;
   location: ApiCarLocation | string;
+  locationId?: string;
 }
 
 // Updated ApiResponse interface to match the actual API response structure
@@ -41,25 +47,7 @@ interface ApiResponse {
   // Add any other possible response fields
 }
 
-// Fallback images to use if API images fail
-const FALLBACK_IMAGES = [
-    "https://carsguide-res.cloudinary.com/image/upload/f_auto,fl_lossy,q_auto,t_cg_hero_low/v1/editorial/toyota-corolla-2020-index-1.png",
-    "https://www.carscoops.com/wp-content/uploads/2021/06/Honda-Civic-Type-R-1a-1.jpg",
-    "https://platform.cstatic-images.com/xlarge/in/v2/stock_photos/f19e3815-e982-460f-986f-2191d7a7f6e6/63b84d38-3c98-44aa-803e-dbb61a8f4c03.png",
-    "https://i.gaw.to/vehicles/photos/40/35/403524-2022-honda-civic.jpg"
-];
-
 // Location name to ID mapping (for filtering)
-const LOCATION_NAME_TO_ID: Record<string, string> = {
-    "New York": "6819e5ca72ee8eadbc8c04da",
-    "Los Angeles": "6819e5ca72ee8eadbc8c04d9"
-};
-
-// Location ID to name mapping (for display)
-const LOCATION_ID_TO_NAME: Record<string, string> = {
-    "6819e5ca72ee8eadbc8c04da": "New York",
-    "6819e5ca72ee8eadbc8c04d9": "Los Angeles"
-};
 
 const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     const [filteredCars, setFilteredCars] = useState<CarCardT[]>([]);
@@ -113,52 +101,29 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     // Function to map API response to frontend car model
     const mapApiResponseToCars = useCallback((apiCars: ApiCar[]): CarCardT[] => {
         return apiCars.map((car, index) => {
-            // Log the entire car object
-            console.log(`Raw car object at index ${index}:`, JSON.stringify(car, null, 2));
-
             // Extract car ID
             let carId: string;
 
             if (car._id) {
-                console.log(`Car _id type: ${typeof car._id}, value:`, car._id);
-
                 // If _id is a string, use it directly
                 if (typeof car._id === "string") {
                     carId = car._id;
-                    console.log(`Car ID extracted as string: ${carId}`);
                 }
                 // If _id is an object with $oid property (MongoDB format)
-                else if (typeof car._id === "object" && car._id !== null) {
-                    console.log("Car _id is an object:", car._id);
-
-                    if ("$oid" in car._id) {
-                        carId = car._id.$oid;
-                        console.log(`Car ID extracted from $oid: ${carId}`);
-                    } else {
-                        // Try to stringify and extract
-                        const idStr = JSON.stringify(car._id);
-                        console.log(`Stringified _id: ${idStr}`);
-                        carId = String(car._id);
-                        console.log(`Car ID converted to string: ${carId}`);
-                    }
+                else if (typeof car._id === "object" && car._id !== null && "$oid" in car._id) {
+                    carId = car._id.$oid;
                 }
                 // Fallback
                 else {
                     carId = String(car._id);
-                    console.log(`Car ID converted to string: ${carId}`);
                 }
             } else {
                 // If no _id is found, use a fallback
                 carId = `car-${index}`;
-                console.warn(`No _id found for car at index ${index}, using fallback ID: ${carId}`);
             }
 
-            // Use a fallback image based on the car's index
-            const fallbackImageIndex = index % FALLBACK_IMAGES.length;
-            const fallbackImage = FALLBACK_IMAGES[fallbackImageIndex];
-
-            // Try to get an image from the car object, but use fallbacks if needed
-            let imageUrl;
+            // Try to get an image from the car object
+            let imageUrl = "";
 
             // Check for direct imageUrl property first
             if (car.imageUrl && typeof car.imageUrl === "string" && car.imageUrl.trim() !== "") {
@@ -170,30 +135,27 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                 const firstImage = car.images[0];
                 if (firstImage && typeof firstImage === "string" && firstImage.trim() !== "") {
                     imageUrl = firstImage;
-                } else {
-                    // If car has images array but first image is invalid, use fallback
-                    imageUrl = fallbackImage;
                 }
-            } else {
-                // If car has no images array, use fallback
-                imageUrl = fallbackImage;
             }
 
-            // Extract location ID
-            let locationId: string;
-            if (typeof car.location === "string") {
-                locationId = car.location;
-            } else if (car.location && typeof car.location === "object" && car.location !== null && "$oid" in car.location) {
-                locationId = car.location.$oid;
-            } else {
-                locationId = String(car.location || "");
+            // Extract location name from the location object
+            let locationName = "Unknown Location";
+
+            if (car.location) {
+                if (typeof car.location === "object" && car.location !== null) {
+                    // Check if location has a name property (from the new API format)
+                    if (car.location.name) {
+                        locationName = car.location.name;
+                    }
+                    // Fallback to $oid if present
+                    else if (car.location.$oid) {
+                        locationName = `Location ${car.location.$oid}`;
+                    }
+                } else if (typeof car.location === "string") {
+                    // If location is a string, use it directly
+                    locationName = car.location;
+                }
             }
-
-            // Use the location mapping to get the location name
-            const locationName = LOCATION_ID_TO_NAME[locationId] || "Unknown Location";
-
-            // Log the extracted data for debugging
-            console.log(`Processed car data: ID=${carId}, Model=${car.model}, Location=${locationName}`);
 
             return {
                 carId: carId,
@@ -223,7 +185,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
             console.log(`Query string: ${queryString}`);
 
             // Use the correct API endpoint with query parameters
-            const apiUrl = `https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/cars?${queryString}`;
+            const apiUrl = `${ApiEndPointURL}/cars?${queryString}`;
 
             const response = await fetch(apiUrl);
 
@@ -284,15 +246,6 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
         const updatedFilters = { ...newFilters };
 
         // If the filter contains location names, convert them to IDs
-        if (updatedFilters.pickupLocationId && LOCATION_NAME_TO_ID[updatedFilters.pickupLocationId]) {
-            updatedFilters.pickupLocationId = LOCATION_NAME_TO_ID[updatedFilters.pickupLocationId];
-        }
-
-        if (updatedFilters.dropOffLocationId && LOCATION_NAME_TO_ID[updatedFilters.dropOffLocationId]) {
-            updatedFilters.dropOffLocationId = LOCATION_NAME_TO_ID[updatedFilters.dropOffLocationId];
-        }
-
-        console.log("Updated filters with correct location IDs:", updatedFilters);
 
         setFilterRequest(updatedFilters);
 
@@ -305,17 +258,6 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     useEffect(() => {
         // Make a copy of the filter to modify
         const initialFilter = { ...filter };
-
-        // If the filter contains location names, convert them to IDs
-        if (initialFilter.pickupLocationId && LOCATION_NAME_TO_ID[initialFilter.pickupLocationId]) {
-            initialFilter.pickupLocationId = LOCATION_NAME_TO_ID[initialFilter.pickupLocationId];
-        }
-
-        if (initialFilter.dropOffLocationId && LOCATION_NAME_TO_ID[initialFilter.dropOffLocationId]) {
-            initialFilter.dropOffLocationId = LOCATION_NAME_TO_ID[initialFilter.dropOffLocationId];
-        }
-
-        console.log("Initial filter with correct location IDs:", initialFilter);
 
         handleFilterChange(initialFilter);
     }, [filter, handleFilterChange]);
@@ -370,34 +312,20 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                 {!isLoading && !error && filteredCars.length > 0 && (
                     <>
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                            {filteredCars.map((car) => {
-                                // Debug log to see what ID is being passed
-                                console.log(`Rendering CarCard for ${car.model} with ID: ${car.carId}`);
-
-                                // Check if the ID is in the expected format
-                                const isValidId = typeof car.carId === "string" &&
-                                                /^[0-9a-f]{24}$/i.test(car.carId) &&
-                                                !car.carId.startsWith("car-");
-
-                                if (!isValidId) {
-                                    console.error(`Invalid car ID format detected: ${car.carId}`);
-                                }
-
-                                return (
-                                    <div key={car.carId}>
-                                        <CarCard
-                                            carID={car.carId}
-                                            imageUrl={car.imageUrl}
-                                            status={car.status}
-                                            name={car.model}
-                                            location={car.location}
-                                            rating={car.carRating}
-                                            pricePerDay={car.pricePerDay}
-                                            onViewDetails={() => console.log(`Viewing details for ${car.model} with ID ${car.carId}`)}
-                                        />
-                                    </div>
-                                );
-                            })}
+                            {filteredCars.map((car) => (
+                                <div key={car.carId}>
+                                    <CarCard
+                                        carID={car.carId}
+                                        imageUrl={car.imageUrl}
+                                        status={car.status}
+                                        name={car.model}
+                                        location={car.location}
+                                        rating={car.carRating}
+                                        pricePerDay={car.pricePerDay}
+                                        onViewDetails={() => console.log(`Viewing details for ${car.model} with ID ${car.carId}`)}
+                                    />
+                                </div>
+                            ))}
                         </div>
 
                         {/* Show results count and current page info */}
