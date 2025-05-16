@@ -1,6 +1,13 @@
+import React, { useState, useEffect, useTransition } from "react";
+import { ApiEndPointURL } from "../main";
+const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+interface LocationType {
+    locationId: string;
+    locationName: string;
+    locationAddress: string;
+    locationMap: string;
+}
 
-import React, { useState } from "react";
-import locations from "../assets/JSON/locations.json";
 const Location: React.FC = () => {
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [locations, setLocations] = useState<LocationType[]>([]);
@@ -32,7 +39,7 @@ const Location: React.FC = () => {
     return (
         <div>
             <div className="text-gray-600 text-[1.3rem] md:text-[1.5rem] px-4 md:px-0">OUR LOCATIONS</div>
-            <div className="flex flex-col border border-gray-300 rounded-2xl shadow md:flex-row h-[600px] md:h-[500px] mt-4">
+            <div className="flex flex-col md:flex-row h-[600px] md:h-[500px] mt-4">
                 {/* Map Section - Shows first on mobile */}
                 <div className="order-1 md:order-2 w-full md:w-2/3 h-[300px] md:h-full">
                     {isPending ? (
@@ -91,9 +98,7 @@ const Location: React.FC = () => {
                 </div>
             </div>
         </div>
-
     );
 };
 
 export default Location;
-
