@@ -63,7 +63,7 @@ const Header: React.FC = () => {
 
     return (
         <div className="fixed w-full bg-[#fef5e3] z-50 border-b border-b-gray-light top-0">
-            <nav className="flex justify-between bg-[#fef5e3]">
+            <nav className="flex justify-between bg-[#FFFBF3]">
                 <div className="flex items-center p-3">
                     <button
                         onClick={toggleMenu}

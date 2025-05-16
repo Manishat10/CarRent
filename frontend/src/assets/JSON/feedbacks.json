@@ -1,1 +1,62 @@
-[]
+[
+  {
+    "id": 1,
+    "carModel": "Mercedes-Benz A class 2019",
+    "image": "https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg",
+    "orderHistory": "#2437 (06.11.24)",
+    "rating": 2,
+    "comment": "Fantastic service from start to finish! The booking process was smooth.",
+    "user": "Sarah L., New York, USA",
+    "date": "05.10.2024"
+  },
+  {
+    "id": 2,
+    "carModel": "Porsche 911 2021",
+    "image": "https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg",
+    "orderHistory": "#2450 (08.11.24)",
+    "rating": 5,
+    "comment": "Amazing drive and great support team.",
+    "user": "James B., Miami, USA",
+    "date": "06.10.2024"
+  },
+  {
+    "id": 3,
+    "carModel": "Nissan Z 2024",
+    "image": "https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg",
+    "orderHistory": "#2501 (12.11.24)",
+    "rating": 4,
+    "comment": "Smooth handling, great pickup and return process.",
+    "user": "Emma W., Austin, USA",
+    "date": "07.10.2024"
+  },
+  {
+    "id": 4,
+    "carModel": "Nissan Z 2024a",
+    "image": "https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg",
+    "orderHistory": "#2501 (12.11.24)",
+    "rating": 3,
+    "comment": "Smooth handling, great pickup and return process.",
+    "user": "Emma W., Austin, USA",
+    "date": "07.10.2024"
+  },
+  {
+    "id": 5,
+    "carModel": "Nissan Z 2024b",
+    "image": "https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg",
+    "orderHistory": "#2501 (12.11.24)",
+    "rating": 4,
+    "comment": "Smooth handling, great pickup and return process.",
+    "user": "Emma W., Austin, USA",
+    "date": "07.10.2024"
+  },
+  {
+    "id": 6,
+    "carModel": "Nissan Z 2024c",
+    "image": "https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg",
+    "orderHistory": "#2501 (12.11.24)",
+    "rating": 3,
+    "comment": "Smooth handling, great pickup and return process.",
+    "user": "Emma W., Austin, USA",
+    "date": "07.10.2024"
+  }
+]

@@ -14,8 +14,8 @@ const Footer: React.FC<FooterProps> = ({ role }) => {
     const links = roleLinksMap[role] || [];
 
     return (
-        <div className="bg-beige p-8">
-            <footer className="w-full bg-[#FFFBF4] flex flex-col justify-between relative py-6 px-4 lg:px-0 border-t border-[#D9D9D9]">
+        <div className="p-8">
+            <footer className="w-full bg-[#FFFBF3] flex flex-col justify-between relative py-6 px-4 lg:px-0 border-t border-[#D9D9D9]">
 
                 {/* Inner Container */}
                 <div className="w-full mx-auto flex justify-between items-center flex-wrap gap-4 lg:h-[36px]">
