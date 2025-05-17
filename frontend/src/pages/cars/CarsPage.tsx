@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
 import { CarCardT } from "../../types/car/car";
-import CarCard from "./Card";
-import { FilterRequest } from "../filteringOption/FilteringComponent";
-import Pagination from "../Selection/Pagination";
+import CarCard from "../../components/car/Card";
+import { FilterRequest } from "../../components/filteringOption/FilteringComponent";
+import Pagination from "../../components/Selection/Pagination";
 import { ApiEndPointURL } from "../../main";
+import CarCardSkeleton from "../../components/skeletons/CarCardSkeleton";
 
 // Define interfaces for API response types
 interface ApiCarLocation {
@@ -47,7 +48,6 @@ interface ApiResponse {
   // Add any other possible response fields
 }
 
-// Location name to ID mapping (for filtering)
 
 const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     const [filteredCars, setFilteredCars] = useState<CarCardT[]>([]);
@@ -245,8 +245,6 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
         // Make a copy of the filters to modify
         const updatedFilters = { ...newFilters };
 
-        // If the filter contains location names, convert them to IDs
-
         setFilterRequest(updatedFilters);
 
         // Reset to page 1 when filters change
@@ -283,9 +281,10 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
         <div className="m-2 bg-[#FFFBF3] p-4 space-y-12">
             <div className="p-8 sm:p-1 flex flex-col gap-4">
                 {isLoading && (
-                    <div className="text-center py-8">
-                        <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent"></div>
-                        <p className="mt-2">Loading cars...</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        {Array.from({ length: pageSize }).map((_, index) => (
+                            <CarCardSkeleton key={`skeleton-${index}`} />
+                        ))}
                     </div>
                 )}
 
@@ -322,7 +321,6 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
                                         location={car.location}
                                         rating={car.carRating}
                                         pricePerDay={car.pricePerDay}
-                                        onViewDetails={() => console.log(`Viewing details for ${car.model} with ID ${car.carId}`)}
                                     />
                                 </div>
                             ))}

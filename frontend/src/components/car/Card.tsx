@@ -11,7 +11,7 @@ type CarCardProps = {
     location: string;
     rating: number;
     pricePerDay: number;
-    onViewDetails: () => void;
+    onViewDetails?: () => void;
 };
 
 export default function CarCard({
