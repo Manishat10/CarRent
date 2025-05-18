@@ -1,8 +1,10 @@
-import React, { useState, ChangeEvent } from "react";
+import React, { useState } from "react";
 import DualHandleSlider from "./DualHandleSlider";
 import DateRangePicker from "./DateRangePicker";
 import DropdownComponent from "./DropdownComponent";
 import { useNavigate } from "react-router";
+import { locationNameToId, locationIdToName, getLocationOptions } from "../../types/Location/locationMapping";
+
 
 type Filters = {
     pickupLocation: string;
@@ -29,6 +31,58 @@ export type FilterRequest = {
     size?: number;
 };
 
+// Category mapping: Frontend display value -> API value
+const categoryMapping: Record<string, string> = {
+    "Passenger car": "ECONOMY",
+    "SUV": "SUV",
+    "Luxury": "PREMIUM",
+    "Van": "MINIVAN",
+    "Crossover": "CROSSOVER",
+    "Compact": "COMPACT"
+};
+
+// Reverse category mapping: API value -> Frontend display value
+const reverseCategoryMapping: Record<string, string> = {
+    "ECONOMY": "Passenger car",
+    "SUV": "SUV",
+    "PREMIUM": "Luxury",
+    "MINIVAN": "Van",
+    "CROSSOVER": "Crossover",
+    "COMPACT": "Compact",
+    "MIDSIZE": "Midsize",
+    "STANDARD": "Standard",
+    "FULLSIZE": "Fullsize",
+    "CONVERTIBLE": "Convertible"
+};
+
+// Gearbox mapping
+const gearboxMapping: Record<string, string> = {
+    "Automatic": "AUTOMATIC",
+    "Manual": "MANUAL"
+};
+
+// Reverse gearbox mapping
+const reverseGearboxMapping: Record<string, string> = {
+    "AUTOMATIC": "Automatic",
+    "MANUAL": "Manual"
+};
+
+// Engine/fuel mapping
+const engineMapping: Record<string, string> = {
+    "Gasoline": "PETROL",
+    "Diesel": "DIESEL",
+    "Electric": "ELECTRIC",
+    "Hybrid": "HYBRID"
+};
+
+// Reverse engine/fuel mapping
+const reverseEngineMapping: Record<string, string> = {
+    "PETROL": "Gasoline",
+    "DIESEL": "Diesel",
+    "ELECTRIC": "Electric",
+    "HYBRID": "Hybrid"
+};
+
 interface FilteringComponentProps {
     setFilterRequest: (value: FilterRequest) => void;
     initialFilters?: FilterRequest;
@@ -46,13 +100,23 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
 
     // Initialize filters with initial values if provided
     const [filters, setFilters] = useState<Filters>({
-        pickupLocation: initialFilters.pickupLocationId || "",
-        dropoffLocation: initialFilters.dropOffLocationId || "",
+        pickupLocation: initialFilters.pickupLocationId ?
+            locationIdToName[initialFilters.pickupLocationId] || "" :
+            "",
+        dropoffLocation: initialFilters.dropOffLocationId ?
+            locationIdToName[initialFilters.dropOffLocationId] || "" :
+            "",
         pickupDate: initialFilters.pickupDateTime || today,
         dropoffDate: initialFilters.dropOffDateTime || twoDaysLater,
-        category: initialFilters.category || "Passenger car",
-        gearbox: initialFilters.gearBoxType || "Automatic",
-        engine: initialFilters.fuelType || "Gasoline",
+        category: initialFilters.category ?
+            reverseCategoryMapping[initialFilters.category] || "Passenger car" :
+            "Passenger car",
+        gearbox: initialFilters.gearBoxType ?
+            reverseGearboxMapping[initialFilters.gearBoxType] || "Automatic" :
+            "Automatic",
+        engine: initialFilters.fuelType ?
+            reverseEngineMapping[initialFilters.fuelType] || "Gasoline" :
+            "Gasoline",
         priceRange: [
             initialFilters.minPrice || 52,
             initialFilters.maxPrice || 400
@@ -62,7 +126,9 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
     // State to control the visibility of the date picker
     const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
 
-    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const handleDropdownChange = (
+        e: React.ChangeEvent<HTMLSelectElement> | { target: { name: string; value: string } }
+    ) => {
         const { name, value } = e.target;
         setFilters((prev) => ({ ...prev, [name]: value }));
     };
@@ -101,17 +167,16 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
         return date.toLocaleDateString("en-US", { month: "long", day: "numeric" });
     };
 
-    // Define dropdown options
-    const locationOptions = [
-        { value: "NYC", label: "New York" },
-        { value: "LAX", label: "Los Angeles" }
-    ];
+    // Get location options from our mapping file
+    const locationOptions = getLocationOptions();
 
     const categoryOptions = [
         { value: "Passenger car", label: "Passenger car" },
         { value: "SUV", label: "SUV" },
         { value: "Luxury", label: "Luxury" },
-        { value: "Van", label: "Van" }
+        { value: "Van", label: "Van" },
+        { value: "Crossover", label: "Crossover" },
+        { value: "Compact", label: "Compact" }
     ];
 
     const gearboxOptions = [
@@ -128,15 +193,31 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
 
     function handleSubmit() {
         const request: FilterRequest = {};
-        if (filters.pickupLocation) request.pickupLocationId = filters.pickupLocation;
-        if (filters.dropoffLocation) request.dropOffLocationId = filters.dropoffLocation;
+
+        // Map display names directly to database IDs
+        if (filters.pickupLocation) {
+            request.pickupLocationId = locationNameToId[filters.pickupLocation];
+        }
+
+        if (filters.dropoffLocation) {
+            request.dropOffLocationId = locationNameToId[filters.dropoffLocation];
+        }
+
         if (filters.pickupDate) request.pickupDateTime = filters.pickupDate;
         if (filters.dropoffDate) request.dropOffDateTime = filters.dropoffDate;
-        if (filters.category) request.category = filters.category;
-        if (filters.gearbox) request.gearBoxType = filters.gearbox;
-        if (filters.engine) request.fuelType = filters.engine;
+
+        // Map category, gearbox, and engine to API values
+        if (filters.category) request.category = categoryMapping[filters.category] || filters.category;
+        if (filters.gearbox) request.gearBoxType = gearboxMapping[filters.gearbox] || filters.gearbox;
+        if (filters.engine) request.fuelType = engineMapping[filters.engine] || filters.engine;
+
+        // Price range
         if (filters.priceRange[0]) request.minPrice = filters.priceRange[0];
         if (filters.priceRange[1]) request.maxPrice = filters.priceRange[1];
+
+        // Default page and size
+        request.page = 1;
+        request.size = 8;
 
         console.log("Submitting filter request:", request);
 
@@ -165,7 +246,7 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
                         name="pickupLocation"
                         id="pickupLocation"
                         value={filters.pickupLocation}
-                        onChange={handleChange}
+                        onChange={handleDropdownChange}
                         options={locationOptions}
                         label="Pick-up location"
                         placeholder="Choose location"
@@ -175,7 +256,7 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
                         name="dropoffLocation"
                         id="dropoffLocation"
                         value={filters.dropoffLocation}
-                        onChange={handleChange}
+                        onChange={handleDropdownChange}
                         options={locationOptions}
                         label="Drop-off location"
                         placeholder="Choose location"
@@ -214,7 +295,7 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
                         name="category"
                         id="category"
                         value={filters.category}
-                        onChange={handleChange}
+                        onChange={handleDropdownChange}
                         options={categoryOptions}
                         label="Car category"
                     />
@@ -223,7 +304,7 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
                         name="gearbox"
                         id="gearbox"
                         value={filters.gearbox}
-                        onChange={handleChange}
+                        onChange={handleDropdownChange}
                         options={gearboxOptions}
                         label="Gearbox"
                     />
@@ -232,7 +313,7 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
                         name="engine"
                         id="engine"
                         value={filters.engine}
-                        onChange={handleChange}
+                        onChange={handleDropdownChange}
                         options={engineOptions}
                         label="Type of engine"
                     />
@@ -267,7 +348,6 @@ const FilteringComponent: React.FC<FilteringComponentProps> = ({
                             endDate={filters.dropoffDate}
                             onChange={handleDateChange}
                             onClose={() => setIsDatePickerOpen(false)}
-
                         />
                     </div>
                 </div>

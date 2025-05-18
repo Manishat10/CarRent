@@ -7,10 +7,10 @@ import AboutUs from "../components/About";
 import FAQComponent from "../components/FAQs";
 import RecentFeedback from "../components/RecentFeedback";
 import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
-import CarsPage from "../components/car/CarsPage";
 import Location from "../components/Location";
 import { ApiEndPointURL } from "../main";
 import CarCardSkeleton from "../components/skeletons/CarCardSkeleton";
+import CarsPage from "./cars/CarsPage";
 
 const MainPage = () => {
     const [filteredCars, setFilteredCars] = useState<CarCardT[]>([]);

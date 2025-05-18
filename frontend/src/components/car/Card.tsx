@@ -26,6 +26,11 @@ export default function CarCard({
     const [isLoading, setIsLoading] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
+    // Add this to debug the carID
+    useEffect(() => {
+        console.log(`CarCard initialized with carID: ${carID}`);
+    }, [carID]);
+
     function onBook(e: React.MouseEvent<HTMLButtonElement>): void {
         e.preventDefault();
         navigate("/cars/booking", {
@@ -89,14 +94,17 @@ export default function CarCard({
                 <Button variant="secondary-s" onClick={onBook}>
                     Book the car - ${pricePerDay}/day
                 </Button>
-                <Button variant="link" className="text-sm mx-auto block" onClick={handleViewDetail}>
+                <Button variant="link" onClick={handleViewDetail} className="text-sm mx-auto block">
                     See more details
                 </Button>
-                <CarRentalModal
-                    isOpen={isModalOpen}
-                    onClose={handleCloseModal}
-                    carId={carID}
-                />
+                {/* Only render the modal when it's open to avoid unnecessary API calls */}
+                {isModalOpen && (
+                    <CarRentalModal
+                        isOpen={isModalOpen}
+                        onClose={handleCloseModal}
+                        carId={carID}
+                    />
+                )}
             </div>
         </div>
     );

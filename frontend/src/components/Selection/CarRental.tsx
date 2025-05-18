@@ -8,43 +8,45 @@ import { RiSpeedUpLine } from "react-icons/ri";
 import { TbCarFan } from "react-icons/tb";
 import { PiEngine } from "react-icons/pi";
 import { format } from "date-fns";
-import DateRangePicker from "../filteringOption/DateRangePicker";
 import { useNavigate } from "react-router-dom";
+import DateRangePicker from "../filteringOption/DateRangePicker";
+import { Button } from "../Button";
+
 
 // Import a local placeholder image to prevent API calls
 const PLACEHOLDER_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 // Define TypeScript interfaces
 interface CarSpecifications {
-    transmission: string;
-    engine: string;
-    fuel: string;
-    seats: string;
-    consumption: string;
-    features: string[];
+  transmission: string;
+  engine: string;
+  fuel: string;
+  seats: string;
+  consumption: string;
+  features: string[];
 }
 
 export interface CarInfo {
-    name: string;
-    location: string;
-    rating: number;
-    available: boolean;
-    specifications: CarSpecifications;
-    price: number;
+  name: string;
+  location: string;
+  rating: number;
+  available: boolean;
+  specifications: CarSpecifications;
+  price: number;
 }
 
 export interface BookingDates {
-    startDate: Date | undefined;
-    endDate: Date | undefined;
-    pickupTime: string;
-    dropoffTime: string;
+  startDate: Date | undefined;
+  endDate: Date | undefined;
+  pickupTime: string;
+  dropoffTime: string;
 }
 
 interface CarRentalProps {
-    carInfo: CarInfo;
-    images: string[];
-    bookingDates: BookingDates;
-    onBookingDatesChange: (dates: BookingDates) => void;
+  carInfo: CarInfo;
+  images: string[];
+  bookingDates: BookingDates;
+  onBookingDatesChange: (dates: BookingDates) => void;
 }
 
 const CarRental: React.FC<CarRentalProps> = ({
@@ -130,6 +132,13 @@ const CarRental: React.FC<CarRentalProps> = ({
             }
         });
     };
+
+
+
+
+
+
+
 
     return (
         <div className="car-rental-container">
@@ -247,13 +256,12 @@ const CarRental: React.FC<CarRentalProps> = ({
                         )}
                     </div>
 
-                    <button
-                        className="book-button"
-                        onClick={handleBooking}
-                    >
-                        Book the car - ${carInfo.price}/day
-                        {totalDays > 1 && ` (Total: $${totalPrice} for ${totalDays} days)`}
-                    </button>
+                    <div className="mt-auto space-y-2">
+                        <Button variant="primary-m" onClick={handleBooking}>
+                            Book the car - ${carInfo.price}/day
+                            {totalDays > 1 && ` (Total: $${totalPrice})`}
+                        </Button>
+                    </div>
                 </div>
             </div>
         </div>

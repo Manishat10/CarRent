@@ -1,12 +1,12 @@
 // components/Selection/ModalPopUp.tsx
 import React, { useState, useEffect } from "react";
-import "./CarRental.css";
+import "./CarRentalModal.css";
 import CarRental, { BookingDates, CarInfo } from "./CarRental";
 
 interface CarRentalModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    carId: string;
+  isOpen: boolean;
+  onClose: () => void;
+  carId: string;
 }
 
 const CarRentalModal: React.FC<CarRentalModalProps> = ({
@@ -87,7 +87,7 @@ const CarRentalModal: React.FC<CarRentalModalProps> = ({
                     locationId = String(carData.location);
                 }
 
-                const locationMapping: { [key: string]: string } = {
+                const locationMapping: {[key: string]: string} = {
                     "6819e5ca72ee8eadbc8c04da": "New York",
                     "6819e5ca72ee8eadbc8c04d9": "Los Angeles"
                 };
