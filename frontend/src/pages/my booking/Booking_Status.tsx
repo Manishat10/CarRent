@@ -1,49 +1,36 @@
 import React, { useEffect, useState } from "react";
+import { fetchBookings } from "./fetchBookings";
 import { Box, Tabs, Tab, useMediaQuery, useTheme } from "@mui/material";
 import My_booking_card from "./My_booking_card";
+import { RootState } from "../../store";
+import { useSelector } from "react-redux";
 
 interface RawBooking {
     _id: string;
+    orderId: string;
     user: string;
-    status: string;
-    pickUpDate: string;
-    dropOffDate: string;
-    madeBy: string;
-    createdAt: string;
-    updatedAt: string;
     car: {
-        _id: string;
         model: string;
-        category: string;
-        pricePerDay: number;
-        status: string;
-        gearBoxType: string;
-        fuelType: string;
         images: string[];
-        engineCapacity: string;
-        fuelConsumption: string;
-        passengerCapacity: number;
-        climateControl: string;
-        carRating: number;
-        serviceRating: number;
-        location: string;
-        updatedAt: string;
     };
+    status: string;
+    bookingDate: string;
     pickUpLocation: {
-        _id: string;
-        locationAddress: string;
-        locationMapQuery: string;
         locationName: string;
     };
     dropOffLocation: {
-        _id: string;
-        locationAddress: string;
-        locationMapQuery: string;
         locationName: string;
     };
+    pricePerDay: number;
 }
 
-function CustomTabPanel(props: { children?: React.ReactNode; index: number; value: number }) {
+interface TabPanelProps {
+    children?: React.ReactNode;
+    index: number;
+    value: number;
+}
+
+function CustomTabPanel(props: TabPanelProps) {
     const { children, value, index, ...other } = props;
 
     return (
@@ -78,41 +65,29 @@ export default function Booking_Status() {
         "service started",
         "service provided",
         "booking finished",
-        "cancelled",
+        "cancelled"
     ];
 
-    const userId = "681e3630379964afb05421a1"; // Replace with real user ID
+    // const userId = "633ff4a5f9001fd370d9b12d"
+    const userId = useSelector((state: RootState) => state.user.user?.userId);
 
     const getFilteredBookings = async (status: string) => {
         try {
-            const url =
-                status === "all booking"
-                    ? "https://c3zrvdwiec.execute-api.eu-north-1.amazonaws.com/dev/bookings"
-                    : `https://c3zrvdwiec.execute-api.eu-north-1.amazonaws.com/dev/bookings?status=${encodeURIComponent(
-                        status
-                    )}`;
+            const data = await fetchBookings("all booking");
+            console.log("All fetched bookings:", data);
 
-            const response = await fetch(url, {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-            });
-            const data: RawBooking[] = await response.json();
+            const filtered = data.filter((booking: RawBooking) => String(booking.user) === String(userId));
 
-            // Filter bookings by the user ID (if necessary)
-            const filtered = data.filter((booking) => booking.user === userId);
-
+            console.log("Filtered by userId:", filtered);
             if (status === "all booking") {
                 setBookings(filtered);
             } else {
-                const statusFiltered = filtered.filter(
-                    (b) => b.status.toLowerCase() === status.toLowerCase()
-                );
+                const statusFiltered = filtered.filter(b => b.status.toLowerCase() === status.toLowerCase());
+                console.log("Filtered by status:", statusFiltered);
                 setBookings(statusFiltered);
             }
         } catch (error) {
-            console.error("Error fetching bookings:", error);
+            console.error("Error fetching or filtering bookings:", error);
         }
     };
 
@@ -166,13 +141,14 @@ export default function Booking_Status() {
                                             <My_booking_card
                                                 booking={{
                                                     id: booking._id,
-                                                    carModel: booking.car.model,
-                                                    carImage: booking.car.images[0],
-                                                    status: booking.status,
-                                                    pickUpLocation: booking.pickUpLocation?.locationName,
-                                                    dropOffLocation: booking.dropOffLocation?.locationName,
-                                                    pricePerDay: booking.car.pricePerDay,
-                                                    date: booking.pickUpDate,
+                                                    carModel: booking.car?.model || "Unknown Car",
+                                                    carImage: booking.car?.images?.[0] || "/default.jpg", // Using the first image
+                                                    status: booking.status.toLowerCase(),
+                                                    pickUpLocation: booking.pickUpLocation?.locationName || "Unknown Pickup",
+                                                    dropOffLocation: booking.dropOffLocation?.locationName || "Unknown Dropoff",
+                                                    pricePerDay: booking.pricePerDay || 0,
+                                                    date: booking.bookingDate,
+                                                    feedback: (booking as any).feedback, // Optional
                                                 }}
                                             />
                                         </div>

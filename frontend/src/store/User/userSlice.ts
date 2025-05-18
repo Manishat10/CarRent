@@ -1,49 +1,52 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { ILoggedUser } from "../../types/user";
+
+// Define user structure based on Lambda response
+interface User {
+    idToken: string;
+    role: string;
+    userId: string;
+    userImageUrl: string;
+    username: string;
+}
 
 interface UserState {
-  user: ILoggedUser | null
-  role: string;
-  isAuth: boolean;
+    user: User | null;
+    isAuth: boolean;
 }
 
 const initialState: UserState = {
     user: null,
-    role: "Visitor", // Default role
     isAuth: false,
 };
 
 const userSlice = createSlice({
-    name: "username",
+    name: "user",
     initialState,
     reducers: {
         loginSuccess: (
             state,
             action: PayloadAction<{
-        user: {
-          id: string;
-          email: string;
-          firstName: string;
-          lastName: string;
-          role: string;
-        },
-        role: string;
-        isAuth: boolean;
-      }>
+                user: {
+                    idToken: string;
+                    role: string;
+                    userId: string;
+                    userImageUrl: string;
+                    username: string;
+                };
+                isAuth: boolean;
+            }>
         ) => {
             state.user = {
-                id: action.payload.user.id,
-                email: action.payload.user.email,
-                firstName: action.payload.user.firstName,
-                lastName: action.payload.user.lastName,
-                role: action.payload.user.role
+                idToken: action.payload.user.idToken,
+                role: action.payload.user.role,
+                userId: action.payload.user.userId,
+                userImageUrl: action.payload.user.userImageUrl,
+                username: action.payload.user.username,
             };
-            state.role = action.payload.role;
             state.isAuth = action.payload.isAuth;
         },
         logout: (state) => {
             state.user = null;
-            state.role = "Visitor";
             state.isAuth = false;
         },
     },
