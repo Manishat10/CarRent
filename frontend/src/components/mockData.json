@@ -3,7 +3,7 @@
     {
       "periodStart": "2025-05-01",
       "periodEnd": "2025-05-10",
-      "location": "New York",
+      "location": "Kyiv Hayatt Hotel",
       "carModel": "Toyota Camry",
       "carID": "CAR001",
       "daysOfRent": 45,
@@ -22,7 +22,7 @@
     {
       "periodStart": "2025-05-01",
       "periodEnd": "2025-05-10",
-      "location": "Los Angeles",
+      "location": "InterContinental Kyiv",
       "carModel": "Honda Accord",
       "carID": "CAR002",
       "daysOfRent": 50,
@@ -41,7 +41,7 @@
     {
       "periodStart": "2025-05-01",
       "periodEnd": "2025-05-10",
-      "location": "Chicago",
+      "location": "Radisson Blu Hotel, Kyiv",
       "carModel": "Nissan Altima",
       "carID": "CAR003",
       "daysOfRent": 38,
@@ -60,7 +60,7 @@
     {
       "periodStart": "2025-05-01",
       "periodEnd": "2025-05-10",
-      "location": "Houston",
+      "location": "Axelhof Boutique Hotel",
       "carModel": "BMW 3 Series",
       "carID": "CAR004",
       "daysOfRent": 60,
@@ -79,7 +79,7 @@
     {
       "periodStart": "2025-05-01",
       "periodEnd": "2025-05-10",
-      "location": "Seattle",
+      "location": "M1 Club Hotel",
       "carModel": "Tesla Model 3",
       "carID": "CAR005",
       "daysOfRent": 42,

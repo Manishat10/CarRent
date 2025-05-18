@@ -22,7 +22,7 @@ const ReportButton: React.FC<ButtonProps> = ({
 
     const variantStyles = {
         primary: "bg-red-600 text-white hover:bg-red-700 disabled:bg-gray-300",
-        secondary: "bg-transparent text-blue-600 border border-red-600 hover:bg-red-100 disabled:border-gray-300 disabled:text-gray-400",
+        secondary: "bg-transparent text-red-600 border border-red-600 hover:bg-red-100 disabled:border-gray-300 disabled:text-gray-400",
     };
 
     const sizeStyles = {
