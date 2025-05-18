@@ -55,7 +55,7 @@ const Header: React.FC = () => {
         setIsMenuOpen(false);
     };
 
-    const currentRole = useSelector((state: RootState) => state.user.role);
+    const currentRole = useSelector((state: RootState) => state.user.user?.role);
 
     // const username = useSelector((state: RootState) => state.user.user?.firstName);
     const userN = localStorage.getItem("userName");
@@ -79,7 +79,7 @@ const Header: React.FC = () => {
 
                 {/* Desktop Menu */}
                 <div className="hidden md:flex justify-center">
-                    <Menu role_type={currentRole} />
+                    <Menu role_type={currentRole as string} />
                 </div>
 
                 {/* Desktop User Info */}
@@ -263,7 +263,7 @@ const Header: React.FC = () => {
 
                     {/* Mobile Menu */}
                     <div onClick={closeMenu} className="flex items-start">
-                        <Menu role_type={currentRole} />
+                        <Menu role_type={currentRole as string} />
                     </div>
                 </div>
             </div>

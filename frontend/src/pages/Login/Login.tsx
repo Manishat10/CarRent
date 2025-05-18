@@ -161,7 +161,7 @@ const Login: React.FC = () => {
 
     useEffect(() => {
         if (userDetails.isAuth) {
-            const role = userDetails.role;
+            const role = userDetails.user?.role;
             if (role === "Admin") navigate("/admin");
             else if (role === "Support") navigate("/support");
             else navigate("/");
