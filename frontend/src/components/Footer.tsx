@@ -6,7 +6,7 @@ interface FooterProps {
 const Footer: React.FC<FooterProps> = ({ role }) => {
     const roleLinksMap: Record<string, string[]> = {
         Visitor: ["Home", "Cars"],
-        Client: ["Cars", "Feedback", "My Bookings"],
+        Client: ["Home", "Cars", "My Bookings"],
         Admin: ["Dashboard"],
         Support: ["Booking", "Cars", "Clients"]
     };
