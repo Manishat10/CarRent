@@ -1,31 +1,36 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+// // src/pages/Login.tsx or similar
+// import { useDispatch } from "react-redux";
+// import { loginSuccess } from "../store/User/userSlice"; // Adjust path
+// import axios from "axios";
 
-interface UserState {
-    isLoggedIn: boolean;
-    id: string;
-    name: string;
-    email: string;
-    role: string;
-}
 
-const initialState: UserState = {
-    isLoggedIn: false,
-    id: "",
-    name: "",
-    email: "",
-    role: "",
-};
 
-const loginSlice = createSlice({
-    name: "login",
-    initialState,
-    reducers: {
-        setLogin: (_state, action: PayloadAction<UserState>) => {
-            return { ...action.payload, isLoggedIn: true };
-        },
-        logout: () => initialState,
-    },
-});
+// const handleLogin = async (email: string, password: string) => {
+//     const dispatch = useDispatch();
+//     try {
+//         const res = await axios.post("https://your-api.com/auth/sign-in", {
+//             email,
+//             password,
+//         });
 
-export const { setLogin, logout } = loginSlice.actions;
-export default loginSlice.reducer;
+
+//         dispatch(
+//             loginSuccess({
+//                 user: {
+//                     idToken: res.data.user.idToken,
+//                     role: res.data.user.role,
+//                     userId: res.data.user.userId,
+//                     userImageUrl: res.data.user.userImageUrl,
+//                     username: res.data.user.username,
+//                 },
+//                 isAuth: true,
+//             })
+//         );
+
+
+//         // Redirect or show success UI
+//     } catch (err) {
+//         console.error("Login failed", err);
+//         // Show error message to user
+//     }
+// };

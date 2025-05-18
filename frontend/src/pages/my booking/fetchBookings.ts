@@ -1,6 +1,6 @@
 export const fetchBookings = async (status: string) => {
     try {
-        const url = `https://c3zrvdwiec.execute-api.eu-north-1.amazonaws.com/dev/bookings?status=${encodeURIComponent(status)}`;
+        const url = "https://c3zrvdwiec.execute-api.eu-north-1.amazonaws.com/dev/bookings?";
 
         const response = await fetch(url, {
             method: "GET",
