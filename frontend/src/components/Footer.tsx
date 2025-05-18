@@ -1,9 +1,8 @@
 import React from "react";
-
-interface FooterProps {
-    role: string;
-}
-const Footer: React.FC<FooterProps> = ({ role }) => {
+import { useSelector } from "react-redux";
+import { RootState } from "../store";
+const Footer: React.FC = () => {
+    const role = useSelector((state: RootState) => state.user.user?.role) as string;
     const roleLinksMap: Record<string, string[]> = {
         Visitor: ["Home", "Cars"],
         Client: ["Home", "Cars", "My Bookings"],
