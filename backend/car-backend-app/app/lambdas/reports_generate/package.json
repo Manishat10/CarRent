@@ -6,5 +6,7 @@
   "scripts": {},
   "author": "",
   "license": "ISC",
-  "dependencies": {}
+  "dependencies": {
+    "mongodb":"^6.16.0"
+  }
 }

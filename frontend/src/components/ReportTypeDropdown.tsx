@@ -1,94 +1,47 @@
-// import React, { useState } from "react";
-
-// type ReportType = "Staff Performance" | "Sales Report";
-
-// type Props = {
-//   onSelect: (reportType: ReportType) => void;
-// };
-
-// const ReportTypeDropdown: React.FC<Props> = ({ onSelect }) => {
-//   const [isOpen, setIsOpen] = useState(false);
-//   const [selected, setSelected] = useState<ReportType | null>(null);
-
-//   const handleSelect = (type: ReportType) => {
-//     setSelected(type);
-//     onSelect(type);
-//     setIsOpen(false);
-//   };
-
-//   return (
-//     <div className="w-64 relative">
-//       <label className="block mb-1 text-sm font-medium text-gray-700">Report Type</label>
-//       <div
-//         className="bg-white border border-gray-300 rounded-md px-4 py-2 cursor-pointer hover:border-gray-400"
-//         onClick={() => setIsOpen(!isOpen)}
-//       >
-//         {selected || "Select report type"}
-//       </div>
-//       {isOpen && (
-//         <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-md">
-//           <div
-//             className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-//             onClick={() => handleSelect("Staff Performance")}
-//           >
-//             Staff Performance
-//           </div>
-//           <div
-//             className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-//             onClick={() => handleSelect("Sales Report")}
-//           >
-//             Sales Report
-//           </div>
-//         </div>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default ReportTypeDropdown;
-
 import React, { useState } from "react";
 import { Menu } from "@headlessui/react";
-
 type ReportType = "Staff Performance" | "Sales Report";
 
 type Props = {
-  onSelect: (reportType: ReportType) => void;
+    onSelect: (reportType: ReportType | "") => void;
 };
 
 const reportTypes: ReportType[] = ["Staff Performance", "Sales Report"];
 
 const ReportTypeDropdown: React.FC<Props> = ({ onSelect }) => {
-    const [selected, setSelected] = useState<ReportType | null>(null);
+    const [selected, setSelected] = useState<string>("Report Type");
 
     const handleSelect = (type: ReportType) => {
         setSelected(type);
-        onSelect(type);
+        onSelect(type); // pass valid selection
     };
 
     return (
-        <div className="w-64">
-            {/* <label className="block mb-1 text-sm font-medium text-gray-700">Report Type</label> */}
-            <Menu as="div" className="relative">
-                <Menu.Button className="w-full bg-white border border-gray-300 rounded-md px-4 py-2 text-left text-sm text-gray-700 shadow-sm hover:border-gray-400">
-                    {selected || "Report Type"}
+        <div className="relative w-full sm:w-64">
+            <Menu as="div" className="relative w-full">
+                <Menu.Button className="h-12 w-full px-4 py-2 border border-gray-300 rounded-md text-sm bg-[#FFFBF3] hover:border-gray-400 shadow-md flex items-center justify-between">
+                    <span className="text-gray-700 font-medium">{selected}</span>
+                    <svg className="w-4 h-4 text-gray-500 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
                 </Menu.Button>
 
-                <Menu.Items className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded-md shadow-lg focus:outline-none">
-                    {reportTypes.map((type) => (
-                        <Menu.Item key={type}>
-                            {({ active }) => (
-                                <button
-                                    onClick={() => handleSelect(type)}
-                                    className={`${
-                                        active ? "bg-gray-100" : ""
-                                    } block w-full text-left px-4 py-2 text-sm cursor-pointer`}
-                                >
-                                    {type}
-                                </button>
-                            )}
-                        </Menu.Item>
-                    ))}
+                <Menu.Items className="absolute z-10 mt-2 w-full bg-[#FFFBF3] border border-gray-300 rounded-md shadow-lg">
+                    <div className="py-1">
+                        {reportTypes.map((type) => (
+                            <Menu.Item key={type}>
+                                {({ active }) => (
+                                    <button
+                                        onClick={() => handleSelect(type)}
+                                        className={`${active ? "bg-black text-white" : "text-gray-700"
+                                        } block w-full text-left px-4 py-2 text-sm`}
+                                    >
+                                        {type}
+                                    </button>
+                                )}
+                            </Menu.Item>
+                        ))}
+                    </div>
                 </Menu.Items>
             </Menu>
         </div>
