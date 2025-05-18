@@ -11,7 +11,6 @@ type CarCardProps = {
     location: string;
     rating: number;
     pricePerDay: number;
-    onViewDetails?: () => void;
 };
 
 export default function CarCard({
@@ -22,7 +21,6 @@ export default function CarCard({
     location,
     rating,
     pricePerDay,
-    onViewDetails,
 }: CarCardProps) {
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
@@ -62,11 +60,7 @@ export default function CarCard({
     }, [imageUrl]);
 
     function handleViewDetail() {
-        console.log(`Opening modal for car ID: ${carID}`);
         setIsModalOpen(true);
-        if (onViewDetails) {
-            onViewDetails();
-        }
     }
 
     function handleCloseModal() {
