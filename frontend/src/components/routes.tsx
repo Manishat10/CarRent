@@ -12,6 +12,7 @@ import AuthLayout from "../layouts/AuthLayout";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
 
 import Profile from "../pages/Profile/Profile";
+import BookingModification from "../pages/my booking/bookingModification";
 
 const AppRoutes = () => {
     const location = useLocation();
@@ -35,6 +36,7 @@ const AppRoutes = () => {
                     <Route path="/cars/booking" element={<CarBookingsPage />} />
                     <Route path="/cars" element={<MainPage />} />
                     <Route path="/profile" element={<Profile />} />
+                    <Route path="/edit" element={<BookingModification />} />
                 </Route>
                 <Route path="*" element={<ErrorPage />} />
             </Routes>
