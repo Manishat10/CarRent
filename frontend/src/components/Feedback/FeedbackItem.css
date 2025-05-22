@@ -1,0 +1,67 @@
+/* components/Feedback/FeedbackItem.css */
+.feedback-item {
+  display: flex;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.feedback-user {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: #555;
+  font-size: 1rem;
+}
+
+.user-name {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.feedback-content {
+  flex: 1;
+}
+
+.feedback-rating-date {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.stars-container {
+  display: flex;
+  gap: 2px;
+}
+
+.star {
+  color: #ddd;
+  font-size: 1rem;
+}
+
+.star.filled {
+  color: #ffb800;
+}
+
+.feedback-date {
+  font-size: 0.8rem;
+  color: #777;
+}
+
+.feedback-comment {
+  margin: 0;
+  line-height: 1.4;
+  font-size: 0.95rem;
+}

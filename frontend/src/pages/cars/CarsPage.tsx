@@ -278,8 +278,8 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
     };
 
     return (
-        <div className="m-2 bg-[#FFFBF3] p-4 space-y-12">
-            <div className="p-8 sm:p-1 flex flex-col gap-4">
+        <div className="bg-[#FFFBF3] pt-4 space-y-12">
+            <div className="flex flex-col gap-4">
                 {isLoading && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                         {Array.from({ length: pageSize }).map((_, index) => (
