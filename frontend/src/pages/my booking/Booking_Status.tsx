@@ -9,9 +9,15 @@ interface RawBooking {
     _id: string;
     orderId: string;
     user: string;
+
+    pickUpDate
+    : string;
+    dropOffDate: string;
     car: {
         model: string;
         images: string[];
+
+        pricePerDay: number;
     };
     status: string;
     bookingDate: string;
@@ -69,7 +75,8 @@ export default function Booking_Status() {
     ];
 
     // const userId = "633ff4a5f9001fd370d9b12d"
-    const userId = useSelector((state: RootState) => state.user.user?.userId);
+    const userId = useSelector((state: RootState) => state.user.user?.userId) || "unknown";
+
 
     const getFilteredBookings = async (status: string) => {
         try {
@@ -77,6 +84,7 @@ export default function Booking_Status() {
             console.log("All fetched bookings:", data);
 
             const filtered = data.filter((booking: RawBooking) => String(booking.user) === String(userId));
+
 
             console.log("Filtered by userId:", filtered);
             if (status === "all booking") {
@@ -141,12 +149,16 @@ export default function Booking_Status() {
                                             <My_booking_card
                                                 booking={{
                                                     id: booking._id,
+                                                    userId: userId,
+                                                    pickUpDate: booking.pickUpDate,
+                                                    dropOffDate: booking.dropOffDate,
+                                                    orderId: booking.orderId,
                                                     carModel: booking.car?.model || "Unknown Car",
                                                     carImage: booking.car?.images?.[0] || "/default.jpg", // Using the first image
                                                     status: booking.status.toLowerCase(),
                                                     pickUpLocation: booking.pickUpLocation?.locationName || "Unknown Pickup",
                                                     dropOffLocation: booking.dropOffLocation?.locationName || "Unknown Dropoff",
-                                                    pricePerDay: booking.pricePerDay || 0,
+                                                    pricePerDay: booking.car?.pricePerDay || 0,
                                                     date: booking.bookingDate,
                                                     feedback: (booking as any).feedback, // Optional
                                                 }}

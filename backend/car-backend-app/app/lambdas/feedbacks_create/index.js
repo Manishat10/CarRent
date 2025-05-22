@@ -25,6 +25,7 @@ exports.handler = async (event) => {
         "Access-Control-Allow-Methods": "OPTIONS,POST",
     };
 
+    // Handle CORS Preflight
     if (event.httpMethod === "OPTIONS") {
         return {
             statusCode: 200,
@@ -33,34 +34,77 @@ exports.handler = async (event) => {
         };
     }
 
+    // Handle POST Request
     if (event.httpMethod === "POST") {
         try {
             const { db } = await connectToDatabase();
-            const bookingsCollection = db.collection("feedbacks");
+            const feedbacksCollection = db.collection("feedbacks");
 
-            const feedbackData = JSON.parse(event.body || "{}");
-            const { bookingId, feedback } = feedbackData;
+            // Parse and validate the request body
+            const requestBody = JSON.parse(event.body || "{}");
+            const { content } = requestBody;
 
-            // Validate inputs
-            if (!bookingId || !feedback || typeof feedback.rating !== "number" || typeof feedback.comment !== "string") {
+            // Ensure content array exists and contains valid feedback objects
+            if (!Array.isArray(content) || content.length === 0) {
                 return {
                     statusCode: 400,
                     headers,
-                    body: JSON.stringify({ message: "Invalid bookingId or feedback data" }),
+                    body: JSON.stringify({ message: "Content array is invalid or empty" }),
                 };
             }
 
-            // Insert new feedback document
-            await bookingsCollection.insertOne({
-                orderId: bookingId,
-                feedback,
-                createdAt: new Date()
+            // Validate each feedback object
+            const feedbackDocuments = content.map((feedback) => {
+                const {
+                    userid,
+                    carImageUrl,
+                    carModel,
+                    date,
+                    feedbackId,
+                    feedbackText,
+                    orderid,
+                    rating,
+                } = feedback;
+
+                // Validate individual fields in the feedback object
+                if (
+                    !userid ||
+                    !carImageUrl ||
+                    !carModel ||
+                    !date || // Use the date as-is without applying formatting
+                    !feedbackId ||
+                    !feedbackText ||
+                    !orderid ||
+                    typeof rating !== "string" // Ensure rating is a string as per the payload
+                ) {
+                    throw new Error("Invalid feedback structure for one of the items in content array");
+                }
+
+                // Construct and return a feedback document for MongoDB
+                return {
+                    userid,
+                    carImageUrl,
+                    carModel,
+                    date, // Save the date as-is from the request payload
+                    feedbackId,
+                    feedbackText,
+                    orderid,
+                    rating: parseFloat(rating), // Convert rating to number for saving in MongoDB
+                    createdAt: new Date(), // Timestamp for when the feedback is created
+                };
             });
 
+            // Insert all feedback documents into MongoDB
+            await feedbacksCollection.insertMany(feedbackDocuments);
+
+            // Success response
             return {
                 statusCode: 201,
                 headers,
-                body: JSON.stringify({ message: "Feedback created successfully!" }),
+                body: JSON.stringify({
+                    message: "Feedback created successfully!",
+                    data: feedbackDocuments,
+                }),
             };
         } catch (error) {
             console.error("Error while creating feedback:", error);
@@ -72,6 +116,7 @@ exports.handler = async (event) => {
         }
     }
 
+    // Method not allowed
     return {
         statusCode: 405,
         headers,
