@@ -1,5 +1,5 @@
 // components/Selection/CarRental.tsx
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./CarRental.css";
 import { TbManualGearbox } from "react-icons/tb";
 import { LuFuel } from "react-icons/lu";
@@ -11,7 +11,8 @@ import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 import DateRangePicker from "../filteringOption/DateRangePicker";
 import { Button } from "../Button";
-
+import { FeedbackItem } from "../../types/Feedback/feedback";
+import FeedbackSection from "../Feedback/FeedbackSection";
 
 // Import a local placeholder image to prevent API calls
 const PLACEHOLDER_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
@@ -47,13 +48,18 @@ interface CarRentalProps {
   images: string[];
   bookingDates: BookingDates;
   onBookingDatesChange: (dates: BookingDates) => void;
+  carId: string;
+  feedback?: FeedbackItem[];
+
 }
 
 const CarRental: React.FC<CarRentalProps> = ({
     carInfo,
     images,
     bookingDates,
-    onBookingDatesChange
+    onBookingDatesChange,
+    carId,
+    feedback=[]
 }) => {
     const navigate = useNavigate();
     // State to track the currently selected image
@@ -62,7 +68,6 @@ const CarRental: React.FC<CarRentalProps> = ({
 
     // Create a state to track valid images
     const [validImages, setValidImages] = useState<boolean[]>(images.map(() => true));
-
     // Format dates for display
     const formatDateDisplay = (date: Date | undefined): string => {
         if (!date) return "";
@@ -119,7 +124,7 @@ const CarRental: React.FC<CarRentalProps> = ({
         e.preventDefault();
         navigate("/cars/booking", {
             state: {
-                carID: carInfo.name, // This should be the actual car ID
+                carID: carId, // This should be the actual car ID
                 imageUrl: images.length > 0 ? getImageSrc(0) : PLACEHOLDER_IMAGE,
                 location: carInfo.location,
                 name: carInfo.name,
@@ -141,130 +146,134 @@ const CarRental: React.FC<CarRentalProps> = ({
 
 
     return (
-        <div className="car-rental-container">
-            <div className="car-gallery">
-                <div className="gallery-layout">
-                    <div className="thumbnails-vertical">
-                        {images.map((_, index) => (
-                            <div
-                                key={index}
-                                className={`thumbnail ${selectedImageIndex === index ? "active" : ""}`}
-                                onClick={() => setSelectedImageIndex(index)}
-                            >
-                                <img
-                                    src={getImageSrc(index)}
-                                    alt={`${carInfo.name} view ${index + 1}`}
-                                    onError={() => handleImageError(index)}
-                                />
-                            </div>
-                        ))}
-                    </div>
-                    <div className="main-image-container">
-                        {carInfo.available && <div className="availability-tag">Available</div>}
-                        <img
-                            src={getImageSrc(selectedImageIndex)}
-                            alt={carInfo.name}
-                            className="main-image"
-                            onError={() => handleImageError(selectedImageIndex)}
-                        />
-                    </div>
-                </div>
-            </div>
-
-            <div className="car-details">
-                <div className="car-header">
-                    <div className="car-title-rating">
-                        <h2>{carInfo.name}</h2>
-                        <div className="rating">
-                            <span>{carInfo.rating.toFixed(1)}</span>
-                            <span className="star">★</span>
+        <>
+            <div className="car-rental-container">
+                <div className="car-gallery">
+                    <div className="gallery-layout">
+                        <div className="thumbnails-vertical">
+                            {images.map((_, index) => (
+                                <div
+                                    key={index}
+                                    className={`thumbnail ${selectedImageIndex === index ? "active" : ""}`}
+                                    onClick={() => setSelectedImageIndex(index)}
+                                >
+                                    <img
+                                        src={getImageSrc(index)}
+                                        alt={`${carInfo.name} view ${index + 1}`}
+                                        onError={() => handleImageError(index)}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                        <div className="main-image-container">
+                            {carInfo.available && <div className="availability-tag">Available</div>}
+                            <img
+                                src={getImageSrc(selectedImageIndex)}
+                                alt={carInfo.name}
+                                className="main-image"
+                                onError={() => handleImageError(selectedImageIndex)}
+                            />
                         </div>
                     </div>
-                    <div className="location">{carInfo.location}</div>
                 </div>
 
-                <div className="specifications">
-                    <div className="spec-item">
-                        <span className="spec-icon"><TbManualGearbox /></span>
-                        <span className="spec-text">{carInfo.specifications.transmission}</span>
+                <div className="car-details">
+                    <div className="car-header">
+                        <div className="car-title-rating">
+                            <h2>{carInfo.name}</h2>
+                            <div className="rating">
+                                <span>{carInfo.rating.toFixed(1)}</span>
+                                <span className="star">★</span>
+                            </div>
+                        </div>
+                        <div className="location">{carInfo.location}</div>
                     </div>
-                    <div className="spec-item">
-                        <span className="spec-icon"><PiEngine /></span>
-                        <span className="spec-text">{carInfo.specifications.engine}</span>
-                    </div>
-                    <div className="spec-item">
-                        <span className="spec-icon"><LuFuel /></span>
-                        <span className="spec-text">{carInfo.specifications.fuel}</span>
-                    </div>
-                    <div className="spec-item">
-                        <span className="spec-icon"><FaPerson /></span>
-                        <span className="spec-text">{carInfo.specifications.seats}</span>
-                    </div>
-                    <div className="spec-item">
-                        <span className="spec-icon"><RiSpeedUpLine /></span>
-                        <span className="spec-text">{carInfo.specifications.consumption}</span>
-                    </div>
-                    {carInfo.specifications.features && carInfo.specifications.features.length > 0 &&
+
+                    <div className="specifications">
+                        <div className="spec-item">
+                            <span className="spec-icon"><TbManualGearbox /></span>
+                            <span className="spec-text">{carInfo.specifications.transmission}</span>
+                        </div>
+                        <div className="spec-item">
+                            <span className="spec-icon"><PiEngine /></span>
+                            <span className="spec-text">{carInfo.specifications.engine}</span>
+                        </div>
+                        <div className="spec-item">
+                            <span className="spec-icon"><LuFuel /></span>
+                            <span className="spec-text">{carInfo.specifications.fuel}</span>
+                        </div>
+                        <div className="spec-item">
+                            <span className="spec-icon"><FaPerson /></span>
+                            <span className="spec-text">{carInfo.specifications.seats}</span>
+                        </div>
+                        <div className="spec-item">
+                            <span className="spec-icon"><RiSpeedUpLine /></span>
+                            <span className="spec-text">{carInfo.specifications.consumption}</span>
+                        </div>
+                        {carInfo.specifications.features && carInfo.specifications.features.length > 0 &&
                         carInfo.specifications.features.map((feature, index) => (
                             <div className="spec-item" key={index}>
                                 <span className="spec-icon"><TbCarFan /></span>
                                 <span className="spec-text">{feature}</span>
                             </div>
                         ))
-                    }
-                </div>
+                        }
+                    </div>
 
-                <div className="booking-section">
-                    <div className="date-selection-container">
-                        <div className="date-picker-fields">
-                            <div
-                                className="date-picker-field"
-                                onClick={() => setIsDatePickerOpen(true)}
-                            >
-                                <div className="selected-date">
-                                    {bookingDates.startDate ?
-                                        formatDateDisplay(bookingDates.startDate) :
-                                        "October 29"}
-                                    <span className="dropdown-icon">▼</span>
+                    <div className="booking-section">
+                        <div className="date-selection-container">
+                            <div className="date-picker-fields">
+                                <div
+                                    className="date-picker-field"
+                                    onClick={() => setIsDatePickerOpen(true)}
+                                >
+                                    <div className="selected-date">
+                                        {bookingDates.startDate ?
+                                            formatDateDisplay(bookingDates.startDate) :
+                                            "October 29"}
+                                        <span className="dropdown-icon">▼</span>
+                                    </div>
+                                </div>
+                                <div
+                                    className="date-picker-field"
+                                    onClick={() => setIsDatePickerOpen(true)}
+                                >
+                                    <div className="selected-date">
+                                        {bookingDates.endDate ?
+                                            formatDateDisplay(bookingDates.endDate) :
+                                            "October 31"}
+                                        <span className="dropdown-icon">▼</span>
+                                    </div>
                                 </div>
                             </div>
-                            <div
-                                className="date-picker-field"
-                                onClick={() => setIsDatePickerOpen(true)}
-                            >
-                                <div className="selected-date">
-                                    {bookingDates.endDate ?
-                                        formatDateDisplay(bookingDates.endDate) :
-                                        "October 31"}
-                                    <span className="dropdown-icon">▼</span>
+
+                            {isDatePickerOpen && (
+                                <div className="date-picker-modal">
+                                    <div className="date-picker-overlay" onClick={() => setIsDatePickerOpen(false)}></div>
+                                    <div className="date-picker-content">
+                                        <DateRangePicker
+                                            startDate={bookingDates.startDate}
+                                            endDate={bookingDates.endDate}
+                                            onChange={handleDateChange}
+                                            onClose={() => setIsDatePickerOpen(false)}
+                                        />
+                                    </div>
                                 </div>
-                            </div>
+                            )}
                         </div>
 
-                        {isDatePickerOpen && (
-                            <div className="date-picker-modal">
-                                <div className="date-picker-overlay" onClick={() => setIsDatePickerOpen(false)}></div>
-                                <div className="date-picker-content">
-                                    <DateRangePicker
-                                        startDate={bookingDates.startDate}
-                                        endDate={bookingDates.endDate}
-                                        onChange={handleDateChange}
-                                        onClose={() => setIsDatePickerOpen(false)}
-                                    />
-                                </div>
-                            </div>
-                        )}
+                        <div className="mt-auto space-y-2">
+                            <Button variant="primary-m" onClick={handleBooking}>
+                            Book the car - ${carInfo.price}/day
+                                {totalDays > 1 && ` (Total: $${totalPrice})`}
+                            </Button>
+                        </div>
                     </div>
 
-                    <div className="mt-auto space-y-2">
-                        <Button variant="primary-m" onClick={handleBooking}>
-                            Book the car - ${carInfo.price}/day
-                            {totalDays > 1 && ` (Total: $${totalPrice})`}
-                        </Button>
-                    </div>
                 </div>
             </div>
-        </div>
+            <FeedbackSection feedbackItems={feedback} />
+        </>
     );
 };
 

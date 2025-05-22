@@ -4,6 +4,7 @@ import { DayPicker } from "react-day-picker";
 import { isAfter, isBefore, startOfDay, isEqual, format } from "date-fns";
 import { enGB } from "date-fns/locale";
 import type { Locale } from "date-fns";
+// import "./DateRangePicker.css";
 
 interface DateRangePickerProps {
     startDate: Date | undefined;
@@ -273,9 +274,9 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
     return (
         <div
             ref={calendarRef}
-            className="rounded-lg p-4 max-w-full overflow-auto max-h-[90vh]"
+            className="rounded-lg pl-6 pr-0 max-w-full overflow-auto max-h-[60vh]"
         >
-            {/* Close button and header */}
+            {/* Close button and header
             <div className="flex justify-between items-center mb-4">
                 <h2 className="text-lg font-semibold">Select Dates</h2>
                 <button
@@ -287,11 +288,11 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
-            </div>
+            </div> */}
 
             {/* Selected date range display */}
             {(pickupDate || dropoffDate) && (
-                <div className="mb-4 p-3 bg-gray-50 rounded-lg">
+                <div className="mb-1 p-1 bg-gray-50 rounded-lg">
                     <p className="text-sm">
                         <strong>Pickup:</strong> {formatDate(pickupDate)} {pickupDate && pickupTime}
                         {pickupDate && dropoffDate && <span> → </span>}
@@ -305,7 +306,7 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
             )}
 
             {/* Calendar */}
-            <div className="calendar-container mb-4">
+            <div className="calendar-container h-90">
                 <DayPicker
                     mode="single"
                     selected={pickupDate}
@@ -321,12 +322,12 @@ const DateRangePicker: React.FC<DateRangePickerProps> = ({
                     weekStartsOn={1}
                     defaultMonth={today}
                     showOutsideDays={true}
-                    className="responsive-calendar"
+                    // className="responsive-calendar"
                 />
             </div>
 
             {/* Time selection */}
-            <div className="flex flex-col md:flex-row justify-between mt-6 space-y-4 md:space-y-0 md:space-x-4">
+            <div className="flex flex-col md:flex-row justify-between space-y-4 md:space-y-0 md:space-x-4">
                 <div className="flex flex-col flex-1">
                     <label className="font-medium mb-1 text-gray-700">Pick-up time</label>
                     <input

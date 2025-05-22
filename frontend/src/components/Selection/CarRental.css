@@ -52,6 +52,7 @@
     border: 2px solid transparent;
     border-radius: 4px;
     overflow: hidden;
+    background-color: #F0F0F0;
   }
    
   .thumbnail.active {

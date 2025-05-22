@@ -149,10 +149,12 @@ const CarRentalModal: React.FC<CarRentalModalProps> = ({
                         images={images}
                         bookingDates={bookingDates}
                         onBookingDatesChange={handleBookingDatesChange}
+                        carId={carId}
                     />
                 ) : (
                     <div className="error-message">No car information available</div>
                 )}
+
             </div>
         </div>
     );
