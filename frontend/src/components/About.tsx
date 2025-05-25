@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useTransition } from "react";
-import { ApiEndPointURL } from "../main";
+import { backedURL } from "../main";
 interface AboutItem {
     title: string;
     numericValue: string;
@@ -12,13 +12,10 @@ const AboutUs: React.FC = () => {
 
     useEffect(() => {
         startTransition(() => {
-            console.log("Fetching about data...");
-            fetch(`${ApiEndPointURL}/home/about-us`)
+            fetch(`${backedURL}/home/about-us`)
                 .then((res) => res.json())
                 .then((data) => {
-                    console.log("API Response:", data);
                     if (data.content) {
-                        console.log("Setting about data:", data.content);
                         setAboutData(data.content);
                     } else {
                         console.log("Data structure not as expected:", data);
@@ -28,9 +25,8 @@ const AboutUs: React.FC = () => {
                     console.error("Failed to fetch about data:", err);
                 });
         });
-    }, []);
-
-    console.log("Current aboutData state:", aboutData);
+        console.log(aboutData);
+    }, [aboutData]);
 
     return (
         <div className="w-full flex flex-col md:flex-row md:items-start md:h-auto gap-8 mt-8 md:mt-16">

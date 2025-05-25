@@ -1,26 +1,16 @@
-export const fetchBookings = async (status: string) => {
-    try {
-        const url = "https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/bookings";
+import { backedURL } from "../../main";
 
+export const fetchBookings = async (userID: string, token: string) => {
+    try {
+        const url = `${backedURL}/bookings/${userID}`;
         const response = await fetch(url, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
             }
         });
-
-        if (!response.ok) {
-            throw new Error(`Failed to fetch bookings: ${response.statusText}`);
-        }
-
-        const data = await response.json();  // Directly parse as JSON array
-        console.log("Bookings fetched:", data);
-
-        // Optional: validate the shape of the data if needed
-        if (!Array.isArray(data)) {
-            throw new Error("Invalid response format: Expected an array");
-        }
-
+        const data = await response.json();
         return data;
     } catch (error) {
         console.error("Error fetching bookings:", error);

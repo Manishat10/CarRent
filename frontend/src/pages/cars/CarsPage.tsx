@@ -3,7 +3,7 @@ import { CarCardT } from "../../types/car/car";
 import CarCard from "../../components/car/Card";
 import { FilterRequest } from "../../components/filteringOption/FilteringComponent";
 import Pagination from "../../components/Selection/Pagination";
-import { ApiEndPointURL } from "../../main";
+import { backedURL } from "../../main";
 import CarCardSkeleton from "../../components/skeletons/CarCardSkeleton";
 
 // Define interfaces for API response types
@@ -181,11 +181,8 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
             // Build query string with the specific page number
             const queryString = buildQueryString(filters, pageNum);
 
-            console.log(`Fetching cars for page ${pageNum} with filters:`, filters);
-            console.log(`Query string: ${queryString}`);
-
             // Use the correct API endpoint with query parameters
-            const apiUrl = `${ApiEndPointURL}/cars?${queryString}`;
+            const apiUrl = `${backedURL}/cars?${queryString}`;
 
             const response = await fetch(apiUrl);
 
@@ -194,14 +191,12 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
             }
 
             const data = await response.json() as ApiResponse;
-            console.log("API response:", data);
 
             // Extract cars array from the response, checking multiple possible fields
             const carsArray = data.content || data.cars || data.data || [];
 
             // Check if we have valid cars data
             if (!Array.isArray(carsArray) || carsArray.length === 0) {
-                console.warn(`API returned empty cars array for page ${pageNum}`);
                 if (pageNum > 1) {
                     // If we're on a page beyond the first and get no results,
                     // go back to page 1 as a fallback
@@ -230,7 +225,6 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
             setCurrentPage(data.currentPage || pageNum);
 
         } catch (error) {
-            console.error(`Error fetching cars for page ${pageNum}:`, error);
             setError(error instanceof Error ? error.message : "An unknown error occurred");
 
         } finally {
@@ -240,7 +234,6 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
 
     // Handle filter changes
     const handleFilterChange = useCallback((newFilters: FilterRequest): void => {
-        console.log("Filter change received:", newFilters);
 
         // Make a copy of the filters to modify
         const updatedFilters = { ...newFilters };
@@ -262,7 +255,6 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
 
     // Handle page change
     const handlePageChange = (pageNum: number): void => {
-        console.log(`Page change requested: ${currentPage} -> ${pageNum}`);
 
         // Don't do anything if we're already on this page
         if (pageNum === currentPage) return;

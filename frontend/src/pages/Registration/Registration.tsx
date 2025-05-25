@@ -9,7 +9,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store/index.ts";
 import Alert from "../../hooks/Alertfile";
 import { Loader2 } from "lucide-react";
-import { ApiEndPointURL } from "../../main.tsx";
+import { backedURL } from "../../main.tsx";
 
 const Registration: React.FC = () => {
     const navigate = useNavigate();
@@ -33,10 +33,10 @@ const Registration: React.FC = () => {
     });
 
     const [alert, setAlert] = useState<{
-    type: "success" | "error";
-    message: string;
-    sub?: string;
-  } | null>(null);
+        type: "success" | "error";
+        message: string;
+        sub?: string;
+    } | null>(null);
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -88,9 +88,9 @@ const Registration: React.FC = () => {
                     if (!/[@$!%*?&]/.test(value))
                         missing.push("one special character \n(@$!%*?&)");
                     newErrors.password =
-            missing.length > 0
-                ? `Password must contain ${missing.join(", ")}`
-                : "";
+                        missing.length > 0
+                            ? `Password must contain ${missing.join(", ")}`
+                            : "";
                 }
             }
 
@@ -203,7 +203,7 @@ const Registration: React.FC = () => {
 
             try {
                 const response = await axios.post(
-                    `${ApiEndPointURL}/auth/sign-up`,
+                    `${backedURL}/auth/sign-up`,
                     newUser
                 );
                 await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -222,7 +222,7 @@ const Registration: React.FC = () => {
                         }
                     } else if (
                         axios.isAxiosError(error) &&
-            error.response?.status === 400
+                        error.response?.status === 400
                     ) {
                         const serverError = error.response?.data?.error;
 
@@ -271,8 +271,8 @@ const Registration: React.FC = () => {
     };
     useEffect(() => {
         if (userDetails.isAuth) {
-            if (userDetails.role === "Admin") navigate("/admin");
-            else if (userDetails.role === "Support") navigate("/support");
+            if (userDetails.user?.role === "Admin") navigate("/admin");
+            else if (userDetails.user?.role === "Support") navigate("/support");
             else navigate("/");
         }
     }, [userDetails, navigate]);
@@ -295,7 +295,7 @@ const Registration: React.FC = () => {
                 </div>
                 <div>
                     <p className="text-center text-[#666666] registration-belowh font-normal text-sm md:text-lg pb-2 lg:pb-1 xl:pb-4">
-            Enter your details below to get started
+                        Enter your details below to get started
                     </p>
                 </div>
 
@@ -421,7 +421,7 @@ const Registration: React.FC = () => {
                                 className="flex-1 w-full  bg-transparent text-black border border-black hover:bg-black hover:text-white"
                                 onClick={(e) => handleCancel(e)}
                             >
-                Cancel
+                                Cancel
                             </Button>
                             <Button
                                 variant={"primary-m"}
@@ -439,7 +439,7 @@ const Registration: React.FC = () => {
                         </div>
                         <div className="pb-4">
                             <p className="text-center">
-                Already here?{" "}
+                                Already here?{" "}
                                 <Link to="/login">
                                     <strong>Log in</strong>
                                 </Link>

@@ -8,7 +8,7 @@ import FAQComponent from "../components/FAQs";
 import RecentFeedback from "../components/RecentFeedback";
 import FilteringComponent, { FilterRequest } from "../components/filteringOption/FilteringComponent";
 import Location from "../components/Location";
-import { ApiEndPointURL } from "../main";
+import { backedURL } from "../main";
 import CarCardSkeleton from "../components/skeletons/CarCardSkeleton";
 import CarsPage from "./cars/CarsPage";
 
@@ -29,7 +29,7 @@ const MainPage = () => {
     };
 
     const fetchData = useCallback(async () => {
-        const response = await fetch(`${ApiEndPointURL}/cars/popular?size=${getPageSize()}`, {
+        const response = await fetch(`${backedURL}/cars/popular?size=${getPageSize()}`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"
@@ -47,8 +47,6 @@ const MainPage = () => {
 
     // Client-side filtering function with more flexible matching
     const applyClientSideFilters = useCallback((cars: CarCardT[], filters: FilterRequest): CarCardT[] => {
-        console.log("Applying client-side filters:", filters);
-        console.log("Cars before filtering:", cars.length);
 
         // If no filters or empty filter object, return all cars
         if (!filters || Object.keys(filters).length === 0) {
@@ -58,7 +56,7 @@ const MainPage = () => {
         const filtered = cars.filter(car => {
             // Match pickup location (case insensitive)
             if (filters.pickupLocationId && car.location &&
-                car.location._id.toLowerCase() !== filters.pickupLocationId.toLowerCase()) {
+                !car.location.toLowerCase().includes(filters.pickupLocationId.toLowerCase())) {
                 return false;
             }
 
@@ -92,7 +90,6 @@ const MainPage = () => {
             return true;
         });
 
-        console.log("Cars after filtering:", filtered.length);
         return filtered;
     }, []);
 

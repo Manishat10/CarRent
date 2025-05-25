@@ -5,21 +5,21 @@ import profileImg from "../../../assets/user.png";
 import { Button } from "../../../components/Button";
 import axios from "axios";
 import Alert from "../../../hooks/Alertfile";
-import { ApiEndPointURL } from "../../../main";
+import { backedURL } from "../../../main";
 
 interface Props {
-  user: User;
+    user: User;
 }
 
 interface FormDataProps {
-  firstName: string;
-  lastName: string;
-  phone: string;
-  country: string;
-  city: string;
-  postalCode: string;
-  street: string;
-  userImageUrl?: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    country: string;
+    city: string;
+    postalCode: string;
+    street: string;
+    userImageUrl?: string;
 }
 
 const ProfileInformation: React.FC<Props> = ({ user }) => {
@@ -74,10 +74,10 @@ const ProfileInformation: React.FC<Props> = ({ user }) => {
         }
     };
     const [alert, setAlert] = useState<{
-    type: "success" | "error";
-    message: string;
-    sub?: string;
-  } | null>(null);
+        type: "success" | "error";
+        message: string;
+        sub?: string;
+    } | null>(null);
 
     const handleInputChange = (field: keyof FormDataProps) => (value: string) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
@@ -148,7 +148,7 @@ const ProfileInformation: React.FC<Props> = ({ user }) => {
 
         try {
             const response = await axios.put(
-                `${ApiEndPointURL}/users/${id}/personal-info`,
+                `${backedURL}/users/${id}/personal-info`,
                 formData,
                 {
                     headers: {
@@ -204,7 +204,7 @@ const ProfileInformation: React.FC<Props> = ({ user }) => {
                 )}
             </div>
             <div className=" text-xl md:text-3xl pb-5 font-semibold">
-        Personal Info
+                Personal Info
             </div>
             <form onKeyDown={handleKeyDown} className="" onSubmit={handleSubmit}>
                 <div className="relative grid grid-cols-8 border rounded-md p-4 h-[8em] shadow-sm">
@@ -226,7 +226,7 @@ const ProfileInformation: React.FC<Props> = ({ user }) => {
                             className="hidden"
                             onChange={handleImageChange}
                         />
-            Change
+                        Change
                     </label>
                 </div>
 
@@ -331,7 +331,7 @@ const ProfileInformation: React.FC<Props> = ({ user }) => {
                                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                                     ></path>
                                 </svg>
-                Saving...
+                                Saving...
                             </div>
                         ) : (
                             "Save Changes"
