@@ -25,7 +25,7 @@ const AboutUs: React.FC = () => {
                     console.error("Failed to fetch about data:", err);
                 });
         });
-    }, [aboutData]);
+    }, []);
 
     return (
         <div className="w-full flex flex-col md:flex-row md:items-start md:h-auto gap-8 mt-8 md:mt-16">
