@@ -10,9 +10,8 @@ import CarBookingsPage from "../pages/cars/bookings/page";
 import { useLayoutEffect } from "react";
 import AuthLayout from "../layouts/AuthLayout";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
-
 import Profile from "../pages/Profile/Profile";
-import BookingModification from "../pages/my booking/bookingModification";
+import BookingModification from "../pages/my booking/BookingModification";
 
 const AppRoutes = () => {
     const location = useLocation();

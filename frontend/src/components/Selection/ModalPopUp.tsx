@@ -2,11 +2,12 @@
 import React, { useState, useEffect } from "react";
 import "./CarRentalModal.css";
 import CarRental, { BookingDates, CarInfo } from "./CarRental";
+import { backedURL } from "../../main";
 
 interface CarRentalModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  carId: string;
+    isOpen: boolean;
+    onClose: () => void;
+    carId: string;
 }
 
 const CarRentalModal: React.FC<CarRentalModalProps> = ({
@@ -37,7 +38,6 @@ const CarRentalModal: React.FC<CarRentalModalProps> = ({
         setError(null);
 
         try {
-            console.log(`Attempting to fetch car data for ID: ${id}`);
 
             // Check if the ID has the "car-" prefix (invalid format)
             if (id.startsWith("car-")) {
@@ -59,20 +59,15 @@ const CarRentalModal: React.FC<CarRentalModalProps> = ({
             }
 
             // Proceed with the API call
-            console.log(`Fetching car data for ID: ${id}`);
-            const apiUrl = `https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/cars/${id}`;
-            console.log(`API URL: ${apiUrl}`);
+            const apiUrl = `${backedURL}/cars/${id}`;
 
             const response = await fetch(apiUrl);
 
             if (!response.ok) {
-                const errorText = await response.text();
-                console.error(`API error (${response.status}): ${errorText}`);
                 throw new Error(`Failed to fetch car data: ${response.status}`);
             }
 
             const carData = await response.json();
-            console.log("Received car data:", carData);
 
             // Get location name from ID
             let locationName = "Unknown Location";
@@ -87,7 +82,7 @@ const CarRentalModal: React.FC<CarRentalModalProps> = ({
                     locationId = String(carData.location);
                 }
 
-                const locationMapping: {[key: string]: string} = {
+                const locationMapping: { [key: string]: string } = {
                     "6819e5ca72ee8eadbc8c04da": "New York",
                     "6819e5ca72ee8eadbc8c04d9": "Los Angeles"
                 };

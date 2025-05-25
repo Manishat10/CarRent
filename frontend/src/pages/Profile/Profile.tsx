@@ -1,3 +1,4 @@
+/* eslint-disable indent */
 import { useEffect, useState } from "react";
 import PersonalInfoMenu from "./utils/PersonalInfoMenu";
 import ProfileInformation from "./ProfileMenuInformation/ProfileInformation";
@@ -6,7 +7,7 @@ import DocumentsInformation from "./ProfileMenuInformation/DocumentsInformation"
 import { User } from "../../types/Profile/user";
 import axios from "axios";
 import Alert from "../../hooks/Alertfile";
-import { ApiEndPointURL } from "../../main";
+import { backedURL } from "../../main";
 
 const MyProfile: React.FC = () => {
     const [activeTab, setActiveTab] = useState("personalInfo");
@@ -15,10 +16,10 @@ const MyProfile: React.FC = () => {
     const [loading, setLoading] = useState<boolean>(false);
 
     const [alert, setAlert] = useState<{
-    type: "success" | "error";
-    message: string;
-    sub?: string;
-  } | null>(null);
+        type: "success" | "error";
+        message: string;
+        sub?: string;
+    } | null>(null);
 
     useEffect(() => {
         const fetchUserInfo = async () => {
@@ -36,7 +37,7 @@ const MyProfile: React.FC = () => {
             setLoading(true);
             try {
                 const response = await axios.get(
-                    `${ApiEndPointURL}/users/${id}/personal-info`,
+                    `${backedURL}/users/${id}/personal-info`,
                     {
                         headers: {
                             Authorization: `Bearer ${token}`,
@@ -75,20 +76,20 @@ const MyProfile: React.FC = () => {
         }
 
         switch (activeTab) {
-        case "personalInfo":
-            return <ProfileInformation user={user ?? ({} as User)} />; // Always pass a user object
-        case "changePassword":
-            return <PasswordInformation />;
-        case "documents":
-            return <DocumentsInformation />;
-        case "reviews":
-            return (
-                <div className="text-gray-500 text-xl">
-            Reviews component coming soon...
-                </div>
-            );
-        default:
-            return null;
+            case "personalInfo":
+                return <ProfileInformation user={user ?? ({} as User)} />; // Always pass a user object
+            case "changePassword":
+                return <PasswordInformation />;
+            case "documents":
+                return <DocumentsInformation />;
+            case "reviews":
+                return (
+                    <div className="text-gray-500 text-xl">
+                        Reviews component coming soon...
+                    </div>
+                );
+            default:
+                return null;
         }
     };
 

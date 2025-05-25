@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { Menu } from "@headlessui/react";
+import { backedURL } from "../main";
 
 interface Location {
-  locationName: string;
+    locationName: string;
 }
 
 const LocationDropdown: React.FC<{ onChange: (val: string) => void }> = ({ onChange }) => {
@@ -12,7 +13,7 @@ const LocationDropdown: React.FC<{ onChange: (val: string) => void }> = ({ onCha
     useEffect(() => {
         const fetchLocations = async () => {
             try {
-                const response = await fetch("https://bnrjm4j5x5.execute-api.eu-north-1.amazonaws.com/dev/home/locations");
+                const response = await fetch(`${backedURL}/home/locations`);
                 const data = await response.json();
                 console.log("Fetched locations:", data);
 
@@ -51,9 +52,7 @@ const LocationDropdown: React.FC<{ onChange: (val: string) => void }> = ({ onCha
                                                 setSelected(location);
                                                 onChange(location);
                                             }}
-                                            className={`${
-                                                active ? "bg-black text-white" : "text-gray-700"
-                                            } block w-full text-left px-4 py-2 text-sm`}
+                                            className={`${active ? "bg-black text-white" : "text-gray-700"} block w-full text-left px-4 py-2 text-sm`}
                                         >
                                             {location}
                                         </button>

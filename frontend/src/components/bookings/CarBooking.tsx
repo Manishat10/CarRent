@@ -1,11 +1,13 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react";
 import { Button } from "../Button";
 import DateRangePicker from "../filteringOption/DateRangePicker";
 import Alert from "../../hooks/Alertfile";
 import { useAlert } from "../../hooks/useCustomAlert";
 import { useNavigate } from "react-router";
-import { ApiEndPointURL } from "../../main";
+import { backedURL } from "../../main";
 import { jwtDecode } from "jwt-decode";
+import { useSelector } from "react-redux";
 
 type ExtendedJwtPayload = {
     id: string;
@@ -27,18 +29,18 @@ type CarReservationCardProps = {
 
 type ILocation = {
     locationAddress: string;
-    locationId: string;
+    _id: string;
     locationImageUrl: string;
     locationName: string;
 };
 
 type ReservationDetails = {
-    carId: string,
-    clientId: string,
+    carID: string,
+    clientID: string,
     pickUpDate: string,
     dropOffDate: string,
-    pickUpLocationId: string,
-    dropOffLocationId: string,
+    pickUpLocationID: string,
+    dropOffLocationID: string,
 };
 
 const CarBooking: React.FC<CarReservationCardProps> = ({
@@ -65,6 +67,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
     const [showDropoffOptions, setShowDropoffOptions] = useState(false);
     const [locationOptions, setLocationOptions] = useState<ILocation[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const userData = useSelector((state: any) => state.user.user);
     const [user, setUser] = useState<{
         id: string;
         email: string;
@@ -81,7 +84,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
     useEffect(() => {
         async function getLocations() {
             const response = await fetch(
-                `${ApiEndPointURL}/home/locations`,
+                `${backedURL}/home/locations`,
                 { method: "GET" }
             );
             const data = await response.json();
@@ -102,7 +105,6 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
             role: decodedToken.role,
         };
         setUser(userData);
-
     }, [navigate]);
 
     const handleSave = () => {
@@ -186,19 +188,18 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
             const minutes = String(date.getMinutes()).padStart(2, "0");
             return `${year}-${month}-${day} ${hours}:${minutes}`;
         };
-
         const reservationDetails: ReservationDetails = {
-            carId: carID,
-            clientId: "682118716d1fa151de0f49e6",
+            carID: carID,
+            clientID: userData.userId,
             pickUpDate: formatDate(pickupDate),
             dropOffDate: formatDate(dropoffDate),
-            pickUpLocationId: pickupLocation.locationId,
-            dropOffLocationId: dropoffLocation.locationId,
+            pickUpLocationID: pickupLocation._id,
+            dropOffLocationID: dropoffLocation._id,
         };
 
         async function confirm() {
             setIsSubmitting(true);
-            const response = await fetch(`${ApiEndPointURL}/bookings`, {
+            const response = await fetch(`${backedURL}/bookings`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -208,7 +209,7 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
             });
             const data = await response.json();
             setIsSubmitting(false);
-            if (response.status === 200) {
+            if (response.status === 201) {
                 setAlert({
                     "message": data.message,
                     "type": "success",
@@ -289,8 +290,8 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                 <div className="absolute z-10 mt-1 w-full bg-white border border-gray-300 rounded shadow max-h-[200px] overflow-y-auto transition-all duration-300 text-sm md:text-lg">
                     {locationOptions.map((loc) => (
                         <div
-                            key={loc.locationId}
-                            className={`px-3 py-2 cursor-pointer hover:bg-gray-100 ${selectedLocation?.locationId === loc.locationId ? "bg-gray-100 font-medium" : ""}`}
+                            key={loc._id}
+                            className={`px-3 py-2 cursor-pointer hover:bg-gray-100 ${selectedLocation?._id === loc._id ? "bg-gray-100 font-medium" : ""}`}
                             onClick={() => {
                                 onSelect(loc);
                                 setShowOptions(false);

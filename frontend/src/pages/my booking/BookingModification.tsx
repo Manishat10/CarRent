@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "../../components/Button";
 import DateRangePicker from "../../components/filteringOption/DateRangePicker";
 import { useAlert } from "../../hooks/useCustomAlert";
-import { ApiEndPointURL } from "../../main";
+import { backedURL } from "../../main";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store";
 
@@ -13,6 +13,7 @@ type ILocation = {
 };
 
 type BookingState = {
+    bookingID: string;
     carID: string;
     carImageUrl: string;
     title: string;
@@ -39,6 +40,11 @@ const BookingModification: React.FC = () => {
     const [locationOptions, setLocationOptions] = useState<ILocation[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    const token = localStorage.getItem("token");
+    if (!token) {
+        navigate("/login");
+    }
+
     const { showAlert, AlertComponent, hideAlert } = useAlert();
 
     useEffect(() => {
@@ -49,7 +55,7 @@ const BookingModification: React.FC = () => {
 
         const fetchLocations = async () => {
             try {
-                const response = await fetch(`${ApiEndPointURL}/home/locations`);
+                const response = await fetch(`${backedURL}/home/locations`);
                 const data = await response.json();
                 setLocationOptions(data.content || []);
 
@@ -80,15 +86,56 @@ const BookingModification: React.FC = () => {
             return;
         }
 
-        const updatedDetails = {
-            carID: state.carID,
-            pickUpDate: pickupDate.toISOString(),
-            dropOffDate: dropOffDate.toISOString(),
-            pickUpLocationId: pickupLocation.locationId,
-            dropOffLocationId: dropoffLocation.locationId,
-        };
-        navigate("/mybookings");
+        setIsSubmitting(true);
 
+        try {
+            const response = await fetch(
+                `${backedURL}/bookings/${state.bookingID}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                        carID: state.carID,
+                        pickUpDate: pickupDate.toISOString(),
+                        dropOffDate: dropOffDate.toISOString(),
+                        pickUpLocationId: pickupLocation.locationId,
+                        dropOffLocationId: dropoffLocation.locationId,
+                    }),
+                }
+            );
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || "Failed to modify booking");
+            }
+
+            showAlert(
+                <div>
+                    <p>Booking updated successfully!</p>
+                    <Button
+                        onClick={() => {
+                            hideAlert();
+                            navigate("/mybookings");
+                        }}
+                    >
+                        Ok
+                    </Button>
+                </div>
+            );
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        } catch (error: any) {
+            showAlert(
+                <div>
+                    <p>{error.message || "Failed to update booking."}</p>
+                    <Button onClick={hideAlert}>Ok</Button>
+                </div>
+            );
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (

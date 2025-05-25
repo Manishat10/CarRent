@@ -191,10 +191,10 @@ export default function MyBookingCard({ booking }: BookingCardProps) {
             <img src={carImage} alt={carModel} className="w-full pb-2 h-40 sm:w-full rounded" />
 
             {/* Booking Content */}
-            <div className="p-21flex flex-col justify-between ">
+            <div className="flex flex-col justify-between">
                 <div>
                     <h2 className="text-m font-semibold mb-2">{carModel}</h2>
-                    <p className="text-sm text-gray-400 mb-1 ">OrderID: {id}</p>
+                    <p className="text-sm text-gray-400 mb-1">OrderID: {id}</p>
 
                 </div>
 

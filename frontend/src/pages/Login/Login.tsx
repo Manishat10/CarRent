@@ -9,7 +9,7 @@ import { RootState } from "../../store";
 import Alert from "../../hooks/Alertfile";
 import { loginSuccess } from "../../store/User/userSlice";
 import { Loader2 } from "lucide-react";
-import { ApiEndPointURL } from "../../main";
+import { backedURL } from "../../main";
 
 const Login: React.FC = () => {
     const dispatch = useDispatch();
@@ -105,7 +105,7 @@ const Login: React.FC = () => {
 
         if (validateForm()) {
             try {
-                const response = await axios.post(`${ApiEndPointURL}/auth/sign-in`, formData);
+                const response = await axios.post(`${backedURL}/auth/sign-in`, formData);
                 const { user } = response.data;
 
                 localStorage.setItem("token", user.idToken);

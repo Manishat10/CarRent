@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useTransition } from "react";
 import { Plus, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ApiEndPointURL } from "../main";
+import { backedURL } from "../main";
 interface FAQItem {
     question: string;
     answer: string;
@@ -14,7 +14,7 @@ const FAQs: React.FC = () => {
 
     useEffect(() => {
         startTransition(() => {
-            fetch(`${ApiEndPointURL}/home/faq`)
+            fetch(`${backedURL}/home/faq`)
                 .then((res) => res.json())
                 .then((data) => {
                     if (data.content) {
