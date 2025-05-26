@@ -38,65 +38,13 @@ const CarRentalModal: React.FC<CarRentalModalProps> = ({
         setError(null);
 
         try {
-
-            // Check if the ID has the "car-" prefix (invalid format)
-            if (id.startsWith("car-")) {
-                console.error(`Received invalid car ID format: ${id}`);
-
-                // TEMPORARY WORKAROUND: Use a hardcoded valid ID for testing
-                const validIds = [
-                    "6819ced6601d738b008388ee", // Toyota Corolla
-                    "6819ced6601d738b008388ef", // Honda Civic
-                    "6819ced6601d738b008388f0"  // Nissan Altima
-                ];
-
-                // Extract index from car-X format
-                const index = parseInt(id.replace("car-", "")) - 1;
-                const validId = validIds[index >= 0 && index < validIds.length ? index : 0];
-
-                console.log(`Using valid ID ${validId} as a workaround`);
-                id = validId;
-            }
-
-            // Proceed with the API call
             const apiUrl = `${backedURL}/cars/${id}`;
-
             const response = await fetch(apiUrl);
-
-            if (!response.ok) {
-                throw new Error(`Failed to fetch car data: ${response.status}`);
-            }
-
             const carData = await response.json();
-
-            // Get location name from ID
-            let locationName = "Unknown Location";
-            if (carData.location) {
-                let locationId: string;
-
-                if (typeof carData.location === "string") {
-                    locationId = carData.location;
-                } else if (carData.location && typeof carData.location === "object" && carData.location !== null && "$oid" in carData.location) {
-                    locationId = carData.location.$oid;
-                } else {
-                    locationId = String(carData.location);
-                }
-
-                const locationMapping: { [key: string]: string } = {
-                    "6819e5ca72ee8eadbc8c04da": "New York",
-                    "6819e5ca72ee8eadbc8c04d9": "Los Angeles"
-                };
-
-                locationName = locationMapping[locationId] || "Unknown Location";
-            }
-
-            // Extract features or create an empty array
             const features = carData.additionalFeatures || [];
-
-            // Transform the API data to match our CarInfo interface
             const updatedCarInfo: CarInfo = {
                 name: carData.model || "Unknown Model",
-                location: locationName,
+                location: carData.location,
                 rating: carData.carRating || 0,
                 available: carData.status === "AVAILABLE",
                 specifications: {
@@ -109,10 +57,8 @@ const CarRentalModal: React.FC<CarRentalModalProps> = ({
                 },
                 price: carData.pricePerDay || 0
             };
-
-            console.log("Transformed car info:", updatedCarInfo);
             setCarInfo(updatedCarInfo);
-            setImages(carData.images || []);
+            setImages(carData.images);
 
             setLoading(false);
         } catch (error) {
@@ -131,7 +77,7 @@ const CarRentalModal: React.FC<CarRentalModalProps> = ({
     if (!isOpen) return null;
 
     return (
-        <div className="modal-overlay">
+        <div className="modal-overlay w-screen h-screen fixed top-0 left-0 flex items-center justify-center bg-black bg-opacity-50">
             <div className="modal-content">
                 <button className="close-button" onClick={onClose}>×</button>
                 {loading ? (

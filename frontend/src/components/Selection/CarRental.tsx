@@ -1,5 +1,5 @@
 // components/Selection/CarRental.tsx
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import "./CarRental.css";
 import { TbManualGearbox } from "react-icons/tb";
 import { LuFuel } from "react-icons/lu";
@@ -14,42 +14,39 @@ import { Button } from "../Button";
 import { FeedbackItem } from "../../types/Feedback/feedback";
 import FeedbackSection from "../Feedback/FeedbackSection";
 
-// Import a local placeholder image to prevent API calls
-const PLACEHOLDER_IMAGE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
-
 // Define TypeScript interfaces
 interface CarSpecifications {
-  transmission: string;
-  engine: string;
-  fuel: string;
-  seats: string;
-  consumption: string;
-  features: string[];
+    transmission: string;
+    engine: string;
+    fuel: string;
+    seats: string;
+    consumption: string;
+    features: string[];
 }
 
 export interface CarInfo {
-  name: string;
-  location: string;
-  rating: number;
-  available: boolean;
-  specifications: CarSpecifications;
-  price: number;
+    name: string;
+    location: string;
+    rating: number;
+    available: boolean;
+    specifications: CarSpecifications;
+    price: number;
 }
 
 export interface BookingDates {
-  startDate: Date | undefined;
-  endDate: Date | undefined;
-  pickupTime: string;
-  dropoffTime: string;
+    startDate: Date | undefined;
+    endDate: Date | undefined;
+    pickupTime: string;
+    dropoffTime: string;
 }
 
 interface CarRentalProps {
-  carInfo: CarInfo;
-  images: string[];
-  bookingDates: BookingDates;
-  onBookingDatesChange: (dates: BookingDates) => void;
-  carId: string;
-  feedback?: FeedbackItem[];
+    carInfo: CarInfo;
+    images: string[];
+    bookingDates: BookingDates;
+    onBookingDatesChange: (dates: BookingDates) => void;
+    carId: string;
+    feedback?: FeedbackItem[];
 
 }
 
@@ -59,16 +56,13 @@ const CarRental: React.FC<CarRentalProps> = ({
     bookingDates,
     onBookingDatesChange,
     carId,
-    feedback=[]
+    feedback = []
 }) => {
     const navigate = useNavigate();
     // State to track the currently selected image
     const [selectedImageIndex, setSelectedImageIndex] = useState<number>(0);
     const [isDatePickerOpen, setIsDatePickerOpen] = useState<boolean>(false);
 
-    // Create a state to track valid images
-    const [validImages, setValidImages] = useState<boolean[]>(images.map(() => true));
-    // Format dates for display
     const formatDateDisplay = (date: Date | undefined): string => {
         if (!date) return "";
         return format(date, "MMMM d");
@@ -104,19 +98,12 @@ const CarRental: React.FC<CarRentalProps> = ({
     const totalDays = calculateTotalDays();
     const totalPrice = carInfo.price * totalDays;
 
-    // Handle image error once and mark it as invalid
-    const handleImageError = (index: number) => {
-        const newValidImages = [...validImages];
-        newValidImages[index] = false;
-        setValidImages(newValidImages);
-    };
-
     // Get image source with fallback to placeholder
     const getImageSrc = (index: number) => {
-        if (index >= 0 && index < images.length && validImages[index]) {
-            return images[index];
+        if (index < 0 || index >= images.length) {
+            return "https://via.placeholder.com/300"; // Fallback image
         }
-        return PLACEHOLDER_IMAGE;
+        return images[index];
     };
 
     // Handle booking button click
@@ -124,8 +111,8 @@ const CarRental: React.FC<CarRentalProps> = ({
         e.preventDefault();
         navigate("/cars/booking", {
             state: {
-                carID: carId, // This should be the actual car ID
-                imageUrl: images.length > 0 ? getImageSrc(0) : PLACEHOLDER_IMAGE,
+                carID: carId,
+                imageUrl: getImageSrc(selectedImageIndex),
                 location: carInfo.location,
                 name: carInfo.name,
                 pricePerDay: carInfo.price,
@@ -160,7 +147,7 @@ const CarRental: React.FC<CarRentalProps> = ({
                                     <img
                                         src={getImageSrc(index)}
                                         alt={`${carInfo.name} view ${index + 1}`}
-                                        onError={() => handleImageError(index)}
+                                        className="thumbnail-image"
                                     />
                                 </div>
                             ))}
@@ -170,8 +157,7 @@ const CarRental: React.FC<CarRentalProps> = ({
                             <img
                                 src={getImageSrc(selectedImageIndex)}
                                 alt={carInfo.name}
-                                className="main-image"
-                                onError={() => handleImageError(selectedImageIndex)}
+                                className="main-image object-contain"
                             />
                         </div>
                     </div>
@@ -211,12 +197,12 @@ const CarRental: React.FC<CarRentalProps> = ({
                             <span className="spec-text">{carInfo.specifications.consumption}</span>
                         </div>
                         {carInfo.specifications.features && carInfo.specifications.features.length > 0 &&
-                        carInfo.specifications.features.map((feature, index) => (
-                            <div className="spec-item" key={index}>
-                                <span className="spec-icon"><TbCarFan /></span>
-                                <span className="spec-text">{feature}</span>
-                            </div>
-                        ))
+                            carInfo.specifications.features.map((feature, index) => (
+                                <div className="spec-item" key={index}>
+                                    <span className="spec-icon"><TbCarFan /></span>
+                                    <span className="spec-text">{feature}</span>
+                                </div>
+                            ))
                         }
                     </div>
 
@@ -264,7 +250,7 @@ const CarRental: React.FC<CarRentalProps> = ({
 
                         <div className="mt-auto space-y-2">
                             <Button variant="primary-m" onClick={handleBooking}>
-                            Book the car - ${carInfo.price}/day
+                                Book the car - ${carInfo.price}/day
                                 {totalDays > 1 && ` (Total: $${totalPrice})`}
                             </Button>
                         </div>

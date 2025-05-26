@@ -12,6 +12,7 @@ import {
     Alert,
 } from "@mui/material";
 import { useNavigate } from "react-router";
+import { backedURL } from "../../main";
 interface BookingCardProps {
     booking: {
         id: string;
@@ -34,11 +35,11 @@ interface BookingCardProps {
 }
 
 const statusColors: Record<string, string> = {
-    reserved: "bg-white text-green-600",
-    "service started": " bg-white  text-blue-600",
-    "booking finished": "bg-white  text-yellow-600",
-    "service provided": "bg-white text-black ",
-    cancelled: "bg-white text-orange-600",
+    "reserved": "bg-white text-green-600",
+    "service started": "bg-white text-blue-600",
+    "booking finished": "bg-white text-yellow-600",
+    "service provided": "bg-white text-black",
+    "cancelled": "bg-white text-orange-600",
 };
 
 const getStatusColor = (status: string): string => {
@@ -47,9 +48,7 @@ const getStatusColor = (status: string): string => {
 };
 
 export default function MyBookingCard({ booking }: BookingCardProps) {
-    const { id, carModel, carImage, status, feedback, date, orderId } = booking;
-    console.log("Booking details:", booking);
-
+    const { id, carModel, carImage, status, feedback, userId } = booking;
 
     const [feedbackModalOpen, setFeedbackModalOpen] = useState(false);
     const [viewFeedbackModalOpen, setViewFeedbackModalOpen] = useState(false);
@@ -123,36 +122,45 @@ export default function MyBookingCard({ booking }: BookingCardProps) {
     const handleViewFeedbackOpen = () => setViewFeedbackModalOpen(true);
     const handleViewFeedbackClose = () => setViewFeedbackModalOpen(false);
     const navigate = useNavigate();
-    const handleEditBooking = () => {
-        console.log(`Editing booking ${id}`);
-        setSnackbarMessage(`Edit functionality triggered for booking ID ${id}`);
+    const handleEditBooking = async () => {
+        const response = await fetch(`${backedURL}/bookings/booking/${id}`, {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + localStorage.getItem("token")
+            }
+        });
+        if (response.status !== 200) {
+            return;
+        }
+        const data = await response.json();
         navigate("/edit", {
-            state: { // Sending booking info as state
-                carID: booking.id,
-                carImageUrl: carImage,
-                title: booking.carModel,
-                pickUpDate: booking.pickUpDate,
-                dropOffDate: booking.dropOffDate, // Pick-up date in ISO format
-                location: `${booking.pickUpLocation} to ${booking.dropOffLocation}`,
-                totalPrice: booking.pricePerDay,
-                deposit: booking.pricePerDay * 0.2, // Example logic for deposit
-                pickupDate: booking.date,
-
+            state: {
+                bookingID: data.booking._id,
+                carID: data.carDetails._id,
+                carImageUrl: data.carDetails.images[0],
+                carLocation: data.carDetails.location,
+                title: data.carDetails.model,
+                pickUpDate: data.booking.pickUpDate,
+                dropOffDate: data.booking.dropOffDate,
+                pickUpLocationID: data.booking.pickUpLocation,
+                dropOffLocationID: data.booking.dropOffLocation,
+                carPrice: parseInt(data.carDetails.pricePerDay),
+                clientID: data.booking.user
             },
         });
-        setSnackbarOpen(true);
-        console.log("Edit booking triggered");
-        console.log("Booking details:", booking);
     };
 
     const handleCancelBooking = async () => {
-        const apiUrl = "https://c3zrvdwiec.execute-api.eu-north-1.amazonaws.com/dev/bookings";
-        const requestData = { bookingId: id };
+        const apiUrl = `${backedURL}/bookings/${id}`;
+        const requestData = { userID: userId };
 
         try {
             const response = await fetch(apiUrl, {
                 method: "DELETE",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + localStorage.getItem("token")
+                },
                 body: JSON.stringify(requestData),
             });
 
@@ -160,7 +168,6 @@ export default function MyBookingCard({ booking }: BookingCardProps) {
 
             if (response.ok) {
                 setSnackbarMessage(`Booking with ID ${id} has been cancelled.`);
-                console.log(data.message);
             } else {
                 setSnackbarMessage(`Error: ${data.error}`);
                 console.error(data.error);
@@ -191,26 +198,24 @@ export default function MyBookingCard({ booking }: BookingCardProps) {
             <img src={carImage} alt={carModel} className="w-full pb-2 h-40 sm:w-full rounded" />
 
             {/* Booking Content */}
-            <div className="flex flex-col justify-between">
-                <div>
-                    <h2 className="text-m font-semibold mb-2">{carModel}</h2>
-                    <p className="text-sm text-gray-400 mb-1">OrderID: {id}</p>
-
+            <div className="flex flex-col justify-between gap-y-4">
+                <div className="flex flex-col gap-y-2">
+                    <h2 className="text-m font-semibold">{carModel}</h2>
+                    <p className="text-sm text-gray-400">OrderID: {id}</p>
                 </div>
-
                 <div className="flex flex-col gap-2 mt-auto">
                     {showCancelEdit && (
                         <>
                             <div className="flex gap-2">
                                 <button
                                     onClick={handleCancelBooking}
-                                    className="flex-1 bg-gray-200 hover:bg-gray-200 border text-sm px-3 py-2 rounded-4xl"
+                                    className="flex-1 bg-gray-200 hover:bg-gray-300 border text-sm px-3 py-2 rounded-4xl cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     onClick={handleEditBooking}
-                                    className="flex-1 bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-2 rounded-4xl"
+                                    className="flex-1 bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-2 rounded-4xl cursor-pointer"
                                 >
                                     Edit
                                 </button>
@@ -227,7 +232,7 @@ export default function MyBookingCard({ booking }: BookingCardProps) {
                     {showLeaveFeedback && (
                         <button
                             onClick={handleLeaveFeedbackOpen}
-                            className="flex-1 bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-2 rounded-4xl"
+                            className="flex-1 bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-2 rounded-4xl cursor-pointer"
                         >
                             Leave Feedback
                         </button>
@@ -236,7 +241,7 @@ export default function MyBookingCard({ booking }: BookingCardProps) {
                     {showViewFeedback && (
                         <button
                             onClick={handleViewFeedbackOpen}
-                            className="flex-1 bg-gray-100 hover:bg-gray-200 border font-bold text-black text-sm px-3 py-2 rounded-4xl"
+                            className="flex-1 bg-gray-100 hover:bg-gray-200 border font-bold text-black text-sm px-3 py-2 rounded-4xl "
                         >
                             View Feedback
                         </button>

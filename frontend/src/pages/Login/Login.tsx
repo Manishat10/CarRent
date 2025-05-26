@@ -107,12 +107,12 @@ const Login: React.FC = () => {
             try {
                 const response = await axios.post(`${backedURL}/auth/sign-in`, formData);
                 const { user } = response.data;
-
+                console.log(user);
                 localStorage.setItem("token", user.idToken);
                 localStorage.setItem("userName", user.username);
                 localStorage.setItem("userId", user.userId);
                 localStorage.setItem("userEmail", formData.email);
-                localStorage.setItem("imageUrl", user.userImageUrl);
+                localStorage.setItem("imageUrl", user.userImageUrl === "Image not found" ? "https://www.pngmart.com/files/23/Profile-PNG-Photo.png" : user.userImageUrl);
                 localStorage.setItem("role", user.role);
 
                 dispatch(
@@ -122,23 +122,11 @@ const Login: React.FC = () => {
                             idToken: user.idToken,
                             role: user.role,
                             userId: user.userId,
-                            userImageUrl: user.userImageUrl,
+                            userImageUrl: user.userImageUrl === "Image not found" ? "https://www.pngmart.com/files/23/Profile-PNG-Photo.png" : user.userImageUrl,
                             username: user.username,
                         },
                     })
                 );
-
-                // 🔍 Log Redux state after dispatch
-                console.log("Redux Store (user):", {
-                    isAuth: true,
-                    user: {
-                        idToken: user.idToken,
-                        role: user.role,
-                        userId: user.userId,
-                        userImageUrl: user.userImageUrl,
-                        username: user.username,
-                    },
-                });
 
                 // Redirect based on role
                 if (user.role === "Admin") navigate("/admin");

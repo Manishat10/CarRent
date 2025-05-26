@@ -21,7 +21,7 @@ const CarBookingsPage = () => {
     return (
         <>
             <CarBooking
-                deposit={900}
+                deposit={state?.pricePerDay * 0.2}
                 carID={state?.carID}
                 imageUrl={state?.imageUrl}
                 location={state?.location}
