@@ -1,10 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { fetchBookings } from "./fetchBookings";
 import { Box, Tabs, Tab, useMediaQuery, useTheme } from "@mui/material";
 import My_booking_card from "./My_booking_card";
 import { RootState } from "../../store";
 import { useSelector } from "react-redux";
+import { CustomTabPanel } from "./customTabPanel";
+import { useNavigate } from "react-router";
 
 interface RawBooking {
     _id: string;
@@ -13,28 +15,6 @@ interface RawBooking {
     carImageUrl: string;
     carModel: string;
     orderDetails: string;
-}
-
-interface TabPanelProps {
-    children?: React.ReactNode;
-    index: number;
-    value: number;
-}
-
-function CustomTabPanel(props: TabPanelProps) {
-    const { children, value, index, ...other } = props;
-
-    return (
-        <div
-            role="tabpanel"
-            hidden={value !== index}
-            id={`simple-tabpanel-${index}`}
-            aria-labelledby={`simple-tab-${index}`}
-            {...other}
-        >
-            {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
-        </div>
-    );
 }
 
 function a11yProps(index: number) {
@@ -47,8 +27,17 @@ function a11yProps(index: number) {
 export default function Booking_Status() {
     const [value, setValue] = useState(0);
     const [bookings, setBookings] = useState<RawBooking[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+    const isAuth = useSelector((state: RootState) => state.user.isAuth);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!isAuth) {
+            navigate("/login");
+        }
+    }, [isAuth, navigate]);
 
     const statusMap = [
         "all booking",
@@ -60,25 +49,26 @@ export default function Booking_Status() {
     ];
     const userId = useSelector((state: RootState) => state.user.user?.userId) || "unknown";
 
-    const getFilteredBookings = React.useCallback(async (status: string) => {
+    const getFilteredBookings = useCallback(async (status: string) => {
         try {
             const token = localStorage.getItem("token");
             if (!token) {
-                alert("You are not logged in. Please log in to view your bookings.");
+                navigate("/login");
                 return;
             }
+            setIsLoading(true);
             const data = (await fetchBookings(userId, token)).content as RawBooking[];
-            console.log(data);
             if (status === "all booking") {
                 setBookings(data);
             } else {
                 const statusFiltered = data.filter(b => b.bookingStatus.toLowerCase() === status.toLowerCase());
                 setBookings(statusFiltered);
             }
+            setIsLoading(false);
         } catch (error) {
             console.error("Error fetching or filtering bookings:", error);
         }
-    }, [userId]);
+    }, [userId, navigate]);
 
     const handleChange = async (_event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);
@@ -122,33 +112,37 @@ export default function Booking_Status() {
 
                     {statusMap.map((_status, index) => (
                         <CustomTabPanel value={value} index={index} key={index}>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                                {bookings.length > 0 ? (
-                                    bookings.map((booking, idx) => (
-                                        <div key={idx} className="flex-row flex">
-                                            <My_booking_card
-                                                booking={{
-                                                    id: booking.bookingID.slice(0, 5),
-                                                    userId: userId,
-                                                    pickUpDate: "2023-10-01", // Placeholder, replace with actual data
-                                                    dropOffDate: "2023-10-05", // Placeholder, replace with actual data
-                                                    orderId: booking.bookingID,
-                                                    carModel: booking.carModel,
-                                                    carImage: booking.carImageUrl,
-                                                    status: booking.bookingStatus.toLowerCase(),
-                                                    pickUpLocation: "Unknown Pickup",
-                                                    dropOffLocation: "Unknown Dropoff",
-                                                    pricePerDay: 0,
-                                                    date: "2023-10-01", // Placeholder, replace with actual data
-                                                    feedback: (booking as any).feedback, // Optional
-                                                }}
-                                            />
-                                        </div>
-                                    ))
-                                ) : (
-                                    <p>No bookings available for this status.</p>
-                                )}
-                            </div>
+                            {
+                                isLoading ?
+                                    <span>Loading...</span>
+                                    :
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                                        {bookings.length > 0 ? (
+                                            bookings.map((booking, idx) => (
+                                                <My_booking_card
+                                                    booking={{
+                                                        id: booking.bookingID,
+                                                        userId: userId,
+                                                        pickUpDate: "2023-10-01", // Placeholder, replace with actual data
+                                                        dropOffDate: "2023-10-05", // Placeholder, replace with actual data
+                                                        orderId: booking.bookingID,
+                                                        carModel: booking.carModel,
+                                                        carImage: booking.carImageUrl,
+                                                        status: booking.bookingStatus.toLowerCase(),
+                                                        pickUpLocation: "Unknown Pickup",
+                                                        dropOffLocation: "Unknown Dropoff",
+                                                        pricePerDay: 0,
+                                                        date: "2023-10-01", // Placeholder, replace with actual data
+                                                        feedback: (booking as any).feedback, // Optional
+                                                    }}
+                                                    key={idx}
+                                                />
+                                            ))
+                                        ) : (
+                                            <p>No bookings available for this status.</p>
+                                        )}
+                                    </div>
+                            }
                         </CustomTabPanel>
                     ))}
                 </Box>

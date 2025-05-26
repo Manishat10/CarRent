@@ -68,23 +68,20 @@ const Location: React.FC = () => {
                     ) : (
                         locations.map((l, index) => (
                             <div
-                                key={l.locationId}
+                                key={index}
                                 onClick={() => setSelectedIndex(index)}
-                                className={`cursor-pointer p-4 rounded-md transition ${
-                                    selectedIndex === index
-                                        ? "bg-black text-white"
-                                        : "hover:bg-gray-200"
-                                }`}
+                                className={`cursor-pointer p-4 rounded-md transition ${selectedIndex === index
+                                    ? "bg-black text-white"
+                                    : "hover:bg-gray-200"}`}
                             >
                                 <h3 className="font-semibold">
                                     {l.locationName}
                                 </h3>
                                 <p
-                                    className={`text-sm text-gray-600 transition ${
-                                        selectedIndex === index
-                                            ? "text-white"
-                                            : "hover:bg-gray-200"
-                                    }`}
+                                    className={`text-sm text-gray-600 transition ${selectedIndex === index
+                                        ? "text-white"
+                                        : "hover:bg-gray-200"
+                                        }`}
                                 >
                                     {l.locationAddress}
                                 </p>

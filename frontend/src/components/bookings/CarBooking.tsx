@@ -439,9 +439,9 @@ const CarBooking: React.FC<CarReservationCardProps> = ({
                         <div className="flex justify-between items-center border-t border-gray-300 pt-4 text-sm">
                             <div>
                                 <p className="text-gray-700 font-medium">Total</p>
-                                <p className="text-gray-400">Deposit: ${deposit}</p>
+                                <p className="text-gray-400">Deposit: ${Math.floor(totalPrice * ((dropoffDate.getTime() - pickupDate.getTime()) / (1000 * 60 * 60 * 24)) * 0.2)}</p>
                             </div>
-                            <p className="text-lg font-semibold">${totalPrice}</p>
+                            <p className="text-lg font-semibold">${Math.floor(totalPrice * ((dropoffDate.getTime() - pickupDate.getTime()) / (1000 * 60 * 60 * 24)))}</p>
                         </div>
                         <Button variant="primary-m" onClick={handleConfirm}
                             disabled={!pickupLocation || !dropoffLocation || !pickupDate || !dropoffDate || isChanging}

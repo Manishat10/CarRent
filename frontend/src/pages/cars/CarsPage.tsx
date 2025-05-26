@@ -159,15 +159,15 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
 
             return {
                 carId: carId,
-                model: car.model || "Car Model",
+                model: car.model,
                 imageUrl: imageUrl,
-                status: car.status || "Available",
+                status: car.status,
                 location: locationName,
-                pricePerDay: car.pricePerDay || 0,
-                carRating: car.carRating || 0,
-                category: car.category || "",
-                gearBoxType: car.gearBoxType || "",
-                fuelType: car.fuelType || ""
+                pricePerDay: car.pricePerDay,
+                carRating: car.carRating,
+                category: car.category,
+                gearBoxType: car.gearBoxType,
+                fuelType: car.fuelType
             };
         });
     }, []);
@@ -273,7 +273,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
         <div className="bg-[#FFFBF3] pt-4 space-y-12">
             <div className="flex flex-col gap-4">
                 {isLoading && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-4">
                         {Array.from({ length: pageSize }).map((_, index) => (
                             <CarCardSkeleton key={`skeleton-${index}`} />
                         ))}
@@ -302,7 +302,7 @@ const CarsPage = ({ filter }: { filter: FilterRequest }) => {
 
                 {!isLoading && !error && filteredCars.length > 0 && (
                     <>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6 gap-4">
                             {filteredCars.map((car) => (
                                 <div key={car.carId}>
                                     <CarCard

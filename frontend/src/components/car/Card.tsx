@@ -26,11 +26,6 @@ export default function CarCard({
     const [isLoading, setIsLoading] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
 
-    // Add this to debug the carID
-    useEffect(() => {
-        console.log(`CarCard initialized with carID: ${carID}`);
-    }, [carID]);
-
     function onBook(e: React.MouseEvent<HTMLButtonElement>): void {
         e.preventDefault();
         navigate("/cars/booking", {

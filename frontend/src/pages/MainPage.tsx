@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CarCardT } from "../types/car/car";
 import CarCard from "../components/car/Card";
 import { Button } from "../components/Button";
@@ -20,16 +20,16 @@ const MainPage = () => {
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const navigate = useNavigate();
 
-    const getPageSize = () => {
+    const getPageSize = useMemo(() => {
         if (window.innerWidth >= 1536) return 5; // 2xl
         if (window.innerWidth >= 1280) return 4; // xl
         if (window.innerWidth >= 1024) return 3; // lg
         if (window.innerWidth >= 640) return 2;  // sm
         return 4;
-    };
+    }, []);
 
     const fetchData = useCallback(async () => {
-        const response = await fetch(`${backedURL}/cars/popular?size=${getPageSize()}`, {
+        const response = await fetch(`${backedURL}/cars/popular?size=${getPageSize}`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"
@@ -39,7 +39,7 @@ const MainPage = () => {
         const data = await response.json();
         setFilteredCars(data.content);
         setIsLoading(false);
-    }, []);
+    }, [getPageSize]);
 
     useEffect(() => {
         fetchData();
@@ -107,12 +107,12 @@ const MainPage = () => {
             <div className="carCards grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
                 {isLoading ? (
                     <>
-                        {Array.from({ length: getPageSize() }, (_, index) => (
+                        {Array.from({ length: getPageSize }, (_, index) => (
                             <CarCardSkeleton key={index} />
                         ))}
                     </>
                 ) : (
-                    filteredCars.slice(0, getPageSize())?.map((car) => (
+                    filteredCars.slice(0, getPageSize)?.map((car) => (
                         <CarCard
                             key={car.carId}
                             carID={car.carId}

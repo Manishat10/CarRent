@@ -65,7 +65,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                         name="experience-rating"
                         value={rating}
                         precision={1}
-                        onChange={(event, newValue) => setRating(newValue)}
+                        onChange={(_event, newValue) => setRating(newValue)}
                     />
                 </Box>
 
