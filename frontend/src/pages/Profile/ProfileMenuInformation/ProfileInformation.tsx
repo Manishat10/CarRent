@@ -45,8 +45,10 @@ const ProfileInformation: React.FC<Props> = ({ user }) => {
 
     useEffect(() => {
         const localImg = localStorage.getItem("imageUrl");
-        if (user) {
-            setImageUrl(localImg || profileImg);
+        if (user && Object.keys(user).length > 0) {
+            // @ts-expect-error: userImageUrl may come from backend even if not in User type
+            const imgUrl = user.userImageUrl || user.imageUrl || localImg || profileImg;
+            setImageUrl(imgUrl);
             setFormData({
                 firstName: user.firstName || "",
                 lastName: user.lastName || "",
@@ -55,7 +57,19 @@ const ProfileInformation: React.FC<Props> = ({ user }) => {
                 city: user.city || "",
                 postalCode: user.postalCode || "",
                 street: user.street || "",
-                userImageUrl: user.imageUrl || localImg || profileImg,
+                userImageUrl: imgUrl,
+            });
+        } else {
+            setImageUrl(localImg || profileImg);
+            setFormData({
+                firstName: "",
+                lastName: "",
+                phone: "",
+                country: "",
+                city: "",
+                postalCode: "",
+                street: "",
+                userImageUrl: localImg || profileImg,
             });
         }
     }, [user]);
@@ -157,22 +171,30 @@ const ProfileInformation: React.FC<Props> = ({ user }) => {
                     },
                 }
             );
-
             const data = response.data;
-            if (!data.user) throw new Error("User data is missing");
-            console.log(data.user);
+            if (!data || Object.keys(data).length === 0) {
+                throw new Error("User data is missing");
+            }
             setFormData({
-                firstName: data.user.firstName,
-                lastName: data.user.lastName,
-                phone: data.user.phone,
-                country: data.user.country,
-                city: data.user.city,
-                postalCode: data.user.postalCode,
-                street: data.user.street,
-                userImageUrl: data.user.imageUrl || profileImg,
+                firstName: data.firstName,
+                lastName: data.lastName,
+                phone: data.phone,
+                country: data.country,
+                city: data.city,
+                postalCode: data.postalCode,
+                street: data.street,
+                userImageUrl: data.imageUrl || profileImg,
             });
 
-            setImageUrl(data.user.imageUrl || profileImg);
+            setImageUrl(data.imageUrl || profileImg);
+            // Update localStorage with new profile info
+            const name = [data.firstName, data.lastName].filter(Boolean).join(" ");
+            if (name) {
+                localStorage.setItem("userName", name);
+                window.dispatchEvent(new Event("profile-updated"));
+            }
+            if (data.email) localStorage.setItem("userEmail", data.email);
+            if (data.imageUrl) localStorage.setItem("imageUrl", data.imageUrl);
             setAlert({
                 message: "Congratulations!",
                 sub: "Your user details updated successfully",
