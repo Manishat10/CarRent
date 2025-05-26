@@ -46,10 +46,10 @@ const MyProfile: React.FC = () => {
                     }
                 );
                 const data = response.data;
-                if (!data.user) {
+                if (!data || Object.keys(data).length === 0) {
                     throw new Error("User data is missing");
                 }
-                setUser(data.user);
+                setUser(data);
             } catch (err) {
                 console.error("Failed to get personal info:", err); // for debugging
                 // setError((err as Error).message);
@@ -82,12 +82,6 @@ const MyProfile: React.FC = () => {
                 return <PasswordInformation />;
             case "documents":
                 return <DocumentsInformation />;
-            case "reviews":
-                return (
-                    <div className="text-gray-500 text-xl">
-                        Reviews component coming soon...
-                    </div>
-                );
             default:
                 return null;
         }

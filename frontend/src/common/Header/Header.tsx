@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Menu from "./utils/Menu";
 import img from "../../assets/Logo.png";
 import pmg from "../../assets/photo.png";
@@ -14,10 +14,24 @@ interface LanguageOption {
 }
 
 const Header: React.FC = () => {
-    const profileimg = localStorage.getItem("imageUrl") || pmg;
+    const [userName, setUserName] = useState(localStorage.getItem("userName") || "Unknown User");
+    const [profileimg, setProfileImg] = useState(localStorage.getItem("imageUrl") || pmg);
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+    useEffect(() => {
+        const handleStorage = () => {
+            setUserName(localStorage.getItem("userName") || "Unknown User");
+            setProfileImg(localStorage.getItem("imageUrl") || pmg);
+        };
+        window.addEventListener("storage", handleStorage);
+        window.addEventListener("profile-updated", handleStorage);
+        return () => {
+            window.removeEventListener("storage", handleStorage);
+            window.removeEventListener("profile-updated", handleStorage);
+        };
+    }, []);
 
     const toggleDropdown = () => {
         setIsDropdownOpen(!isDropdownOpen);
@@ -56,10 +70,6 @@ const Header: React.FC = () => {
     };
 
     const currentRole = useSelector((state: RootState) => state.user.user?.role);
-
-    // const username = useSelector((state: RootState) => state.user.user?.firstName);
-    const userN = localStorage.getItem("userName");
-    const username = userN ? userN.split(" ")[0] : "";
 
     return (
         <div className="fixed w-full bg-[#fef5e3] z-50 border-b border-b-gray-light top-0">
@@ -101,7 +111,7 @@ const Header: React.FC = () => {
                                 <Link to="/login">Login</Link>
                             ) : (
                                 <>
-                                    Hello, {username} ({currentRole})
+                                    Hello, {userName.split(" ")[0]} ({currentRole})
                                 </>
                             )}
                         </p>
@@ -204,7 +214,7 @@ const Header: React.FC = () => {
                             ) : (
                                 <div className="relative">
                                     <div onClick={toggleDropdown} className="cursor-pointer">
-                                        <p className="font-medium">Hello, {username}</p>
+                                        <p className="font-medium">Hello, {userName.split(" ")[0]}</p>
                                         <p className="text-sm text-gray-600">({currentRole})</p>
                                     </div>
 

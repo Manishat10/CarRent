@@ -8,7 +8,6 @@ const PersonalInfoMenu = ({
     setActiveTab,
 }: PersonalInfoMenuProps) => {
     const tabs = [
-        { id: "reviews", label: "Reviews" },
         { id: "personalInfo", label: "Personal Info" },
         { id: "documents", label: "Documents" },
         { id: "changePassword", label: "Change Password" },
