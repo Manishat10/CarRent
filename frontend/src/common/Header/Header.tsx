@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Menu from "./utils/Menu";
 import img from "../../assets/Logo.png";
-import profileimg from "../../assets/photo.png";
+import pmg from "../../assets/photo.png";
 import { Link, useNavigate } from "react-router-dom";
 import { VscBell, VscThreeBars, VscClose } from "react-icons/vsc";
 import { useSelector, useDispatch } from "react-redux";
@@ -14,9 +14,24 @@ interface LanguageOption {
 }
 
 const Header: React.FC = () => {
+    const [userName, setUserName] = useState(localStorage.getItem("userName") || "Unknown User");
+    const [profileimg, setProfileImg] = useState(localStorage.getItem("imageUrl") || pmg);
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+    useEffect(() => {
+        const handleStorage = () => {
+            setUserName(localStorage.getItem("userName") || "Unknown User");
+            setProfileImg(localStorage.getItem("imageUrl") || pmg);
+        };
+        window.addEventListener("storage", handleStorage);
+        window.addEventListener("profile-updated", handleStorage);
+        return () => {
+            window.removeEventListener("storage", handleStorage);
+            window.removeEventListener("profile-updated", handleStorage);
+        };
+    }, []);
 
     const toggleDropdown = () => {
         setIsDropdownOpen(!isDropdownOpen);
@@ -54,13 +69,11 @@ const Header: React.FC = () => {
         setIsMenuOpen(false);
     };
 
-    const currentRole = useSelector((state: RootState) => state.user.role);
-
-    const username = useSelector((state: RootState) => state.user.user?.firstName);
+    const currentRole = useSelector((state: RootState) => state.user.user?.role);
 
     return (
-        <div className="fixed w-full bg-[#fef5e3] z-50 border-b border-b-gray-light">
-            <nav className="flex justify-between bg-[#fef5e3]">
+        <div className="fixed w-full bg-[#fef5e3] z-50 border-b border-b-gray-light top-0">
+            <nav className="flex justify-between bg-[#FFFBF3]">
                 <div className="flex items-center p-3">
                     <button
                         onClick={toggleMenu}
@@ -69,12 +82,14 @@ const Header: React.FC = () => {
                     >
                         {isMenuOpen ? <VscClose /> : <VscThreeBars />}
                     </button>
-                    <img src={img} alt="Logo" className="w-32 sm:w-28 xs:w-24 p-2" />
+                    <Link to="/">
+                        <img src={img} alt="Logo" className="w-32 sm:w-28 xs:w-24 p-2" />
+                    </Link>
                 </div>
 
                 {/* Desktop Menu */}
                 <div className="hidden md:flex justify-center">
-                    <Menu role_type={currentRole} />
+                    <Menu role_type={currentRole as string} />
                 </div>
 
                 {/* Desktop User Info */}
@@ -85,7 +100,7 @@ const Header: React.FC = () => {
                             <img
                                 src={profileimg}
                                 alt="Profile"
-                                className="w-10 h-10 bg-gray-100 rounded-full"
+                                className="w-10 h-10 rounded-full"
                             />
                         </div>
                     )}
@@ -96,13 +111,16 @@ const Header: React.FC = () => {
                                 <Link to="/login">Login</Link>
                             ) : (
                                 <>
-                                    Hello, {username} ({currentRole})
+                                    Hello, {userName.split(" ")[0]} ({currentRole})
                                 </>
                             )}
                         </p>
 
                         {isDropdownOpen && currentRole && currentRole !== "Visitor" && (
-                            <div className="absolute right-0 mt-2 p-3 bg-white rounded-md shadow flex sm:w-1/6 w-1/8 flex-col space-y-2 min-w-[150px] z-50" onMouseLeave={() => setIsDropdownOpen(false)}>
+                            <div
+                                className="absolute right-0 mt-2 p-3 bg-[#FFFBF3] rounded-md shadow flex sm:w-1/6 w-1/8 flex-col space-y-2 min-w-[150px] z-50"
+                                onMouseLeave={() => setIsDropdownOpen(false)}
+                            >
                                 <button
                                     className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
                                     onClick={handleMyProfile}
@@ -141,7 +159,8 @@ const Header: React.FC = () => {
 
             {/* Mobile Menu Sidebar */}
             <div
-                className={`fixed inset-y-0 left-0 transform ${isMenuOpen ? "translate-x-0" : "-translate-x-full"} 
+                className={`fixed inset-y-0 left-0 transform ${isMenuOpen ? "translate-x-0" : "-translate-x-full"
+                } 
                        md:hidden transition-transform duration-300 ease-in-out z-50 w-64 bg-[#fef5e3] shadow-lg overflow-y-auto`}
             >
                 <div className="p-4">
@@ -195,12 +214,15 @@ const Header: React.FC = () => {
                             ) : (
                                 <div className="relative">
                                     <div onClick={toggleDropdown} className="cursor-pointer">
-                                        <p className="font-medium">Hello, {username}</p>
+                                        <p className="font-medium">Hello, {userName.split(" ")[0]}</p>
                                         <p className="text-sm text-gray-600">({currentRole})</p>
                                     </div>
 
                                     {isDropdownOpen && (
-                                        <div className="absolute left-0 mt-2 p-3 bg-white rounded-md shadow flex flex-col space-y-2 w-full min-w-[150px] z-50 " onMouseLeave={() => setIsDropdownOpen(false)}>
+                                        <div
+                                            className="absolute left-0 mt-2 p-3 bg-[#FFFBF3]rounded-md shadow flex flex-col space-y-2 w-full min-w-[150px] z-50 "
+                                            onMouseLeave={() => setIsDropdownOpen(false)}
+                                        >
                                             <button
                                                 className="text-left pt-2 px-4 pb-2 bg-transparent hover:bg-black focus:bg-black text-gray-500 hover:text-white active:text-white hover:rounded-md active:rounded-md hover:font-bold active:font-bold transition-colors duration-200"
                                                 onClick={() => {
@@ -251,7 +273,7 @@ const Header: React.FC = () => {
 
                     {/* Mobile Menu */}
                     <div onClick={closeMenu} className="flex items-start">
-                        <Menu role_type={currentRole} />
+                        <Menu role_type={currentRole as string} />
                     </div>
                 </div>
             </div>

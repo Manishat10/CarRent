@@ -1,24 +1,24 @@
 import React, { ReactNode } from "react";
 
 interface InputProps {
-    labelText: string;
-    placeholderText?: string;
-    onChange: (value: string) => void;
-    type?: string;
-    value: string | number;
-    inputId: string;
-    className?: string;
-    onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
-    onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
-    name?: string;
-    min?: number;
-    minLength?: number;
-    pattern?: string;
-    required?: boolean;
-    supportiveText?: string | ReactNode;
-    icon?: ReactNode;
-    errors?: string;
-    boxStyle?: string;
+  labelText: string;
+  placeholderText?: string;
+  onChange: (value: string) => void;
+  type?: string;
+  value: string | number;
+  inputId: string;
+  className?: string;
+  onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  name?: string;
+  min?: number;
+  minLength?: number;
+  pattern?: string;
+  required?: boolean;
+  supportiveText?: string | ReactNode;
+  icon?: ReactNode;
+  errors?: string;
+  boxStyle?: string;
 }
 
 

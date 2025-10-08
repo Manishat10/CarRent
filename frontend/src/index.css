@@ -8,6 +8,8 @@ input::-ms-clear {
 }
 
 body {
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: none;
     font-family: "Inter", sans-serif;
     background-color: #FFFBF3;
     padding: 0;

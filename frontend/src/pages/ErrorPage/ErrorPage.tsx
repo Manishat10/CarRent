@@ -1,9 +1,7 @@
 // src/pages/ErrorPage.tsx
-import { useNavigate } from "react-router-dom";
 import { Button } from "../../components/Button";
 
 export default function ErrorPage() {
-    const navigate = useNavigate();
     const errorPath = window.location.pathname;
 
     const validRoutes = [
@@ -33,19 +31,18 @@ export default function ErrorPage() {
                     <Button
                         variant="primary-s"
                         className=""
-                        onClick={() => navigate(-1)} // Go back to the previous page
+                        onClick={() => window.history.back()} // Go back to the previous page
                     >
-            Go Back
+                        Go Back
                     </Button>
                     <Button
                         variant="primary-s"
                         className="bg-transparent text-black border border-black hover:bg-black hover:text-white"
                         onClick={() => window.location.reload()}
                     >
-            Refresh
+                        Refresh
                     </Button>
                 </div>
-
             </div>
         </div>
     );

@@ -4,13 +4,14 @@ import Registration from "../pages/Registration/Registration";
 import MainLayout from "../layouts/main";
 import MainPage from "../pages/MainPage";
 import Support from "../pages/dummy pages/Support";
-import Admin from "../pages/dummy pages/Admin";
-import Booking_Status from "../pages/Booking_Status";
+import AdminPage from "../pages/AdminPage";
+import Booking_Status from "../pages/my booking/Booking_Status";
 import CarBookingsPage from "../pages/cars/bookings/page";
 import { useLayoutEffect } from "react";
 import AuthLayout from "../layouts/AuthLayout";
 import ErrorPage from "../pages/ErrorPage/ErrorPage";
-
+import Profile from "../pages/Profile/Profile";
+import BookingModification from "../pages/my booking/BookingModification";
 
 const AppRoutes = () => {
     const location = useLocation();
@@ -29,10 +30,12 @@ const AppRoutes = () => {
                 <Route element={<MainLayout />} errorElement={<ErrorPage />}>
                     <Route path="/" element={<MainPage />} />
                     <Route path="/support" element={<Support />} />
-                    <Route path="/admin" element={<Admin />} />
-                    <Route path="/mybooking" element={<Booking_Status />} />
+                    <Route path="/mybookings" element={<Booking_Status />} />
+                    <Route path="/admin" element={<AdminPage />} />
                     <Route path="/cars/booking" element={<CarBookingsPage />} />
                     <Route path="/cars" element={<MainPage />} />
+                    <Route path="/profile" element={<Profile />} />
+                    <Route path="/edit" element={<BookingModification />} />
                 </Route>
                 <Route path="*" element={<ErrorPage />} />
             </Routes>

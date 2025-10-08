@@ -29,14 +29,14 @@ const Alert: React.FC<AlertProps> = ({
     return (
         <div
             className={classNames(
-                "inset-0 fixed flex items-start justify-between p-4 border rounded-md shadow-md w-full max-w-xl mx-auto mt-4 transition-al h-fit",
+                "inset-0 fixed flex items-start justify-between p-4 border rounded-md shadow-md w-full max-w-xl mx-auto mt-4 transition-al h-fit z-[80]",
                 {
                     "bg-green-100 w-20 border-green-400 text-green-800": type === "success",
                     "bg-red-100 w-20 border-red-400 text-red-800": type === "error",
                 }
             )}
         >
-            <div>
+            <div className="z-[80]">
                 <p className="font-semibold">{message}</p>
                 {subMessage && <p className="text-sm">{subMessage}</p>}
             </div>

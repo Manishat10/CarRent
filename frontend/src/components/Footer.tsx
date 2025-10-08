@@ -1,12 +1,11 @@
 import React from "react";
-
-interface FooterProps {
-    role: string;
-}
-const Footer: React.FC<FooterProps> = ({ role }) => {
+import { useSelector } from "react-redux";
+import { RootState } from "../store";
+const Footer: React.FC = () => {
+    const role = useSelector((state: RootState) => state.user.user?.role) as string;
     const roleLinksMap: Record<string, string[]> = {
         Visitor: ["Home", "Cars"],
-        Client: ["Cars", "Feedback", "My Bookings"],
+        Client: ["Home", "Cars", "My Bookings"],
         Admin: ["Dashboard"],
         Support: ["Booking", "Cars", "Clients"]
     };
@@ -14,8 +13,8 @@ const Footer: React.FC<FooterProps> = ({ role }) => {
     const links = roleLinksMap[role] || [];
 
     return (
-        <div className="bg-beige p-8">
-            <footer className="w-full bg-[#FFFBF4] flex flex-col justify-between relative py-6 px-4 lg:px-0 border-t border-[#D9D9D9]">
+        <div className="p-8">
+            <footer className="w-full bg-[#FFFBF3] flex flex-col justify-between relative py-6 px-4 lg:px-0 border-t border-[#D9D9D9]">
 
                 {/* Inner Container */}
                 <div className="w-full mx-auto flex justify-between items-center flex-wrap gap-4 lg:h-[36px]">
@@ -31,7 +30,7 @@ const Footer: React.FC<FooterProps> = ({ role }) => {
                         {links.map((link) => (
                             <a
                                 key={link}
-                                href="#"
+                                href={`${link.replace(/\s+/g, "").toLowerCase()}`}
                             >
                                 {link}
                             </a>

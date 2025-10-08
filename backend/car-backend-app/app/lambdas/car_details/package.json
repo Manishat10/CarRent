@@ -1,0 +1,12 @@
+{
+  "name": "car_details",
+  "version": "1.0.0",
+  "description": "lambda function for car_Selection",
+  "main": "index.js",
+  "scripts": {},
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "mongodb":"^6.16.0"
+  }
+}
